@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type { ReactNode } from "react";
 
 import { TitleCheckProgress } from "@/app/components/check-progress";
 import { useCheckStatus } from "@/app/components/check-status-provider";
-import { useCompaniesRevision } from "@/app/components/companies-revision";
+import { useCompaniesBoardLink } from "@/app/components/companies-board-link";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { isBusy } from "@/lib/checks/status-poller";
 import {
@@ -126,24 +133,6 @@ export function CompaniesBoard({
     wasCheckRunning.current = isCheckRunning;
   }, [isCheckRunning, tab, shownCount, query]);
 
-  // A company added or changed from the header (companies-revision.tsx). The
-  // ref starts with the value on mount, so opening the page does not re-read.
-  const { revision } = useCompaniesRevision();
-  const seenRevision = useRef(revision);
-
-  useEffect(() => {
-    if (seenRevision.current === revision) {
-      return;
-    }
-
-    seenRevision.current = revision;
-    void reloadCompaniesAction(tab, shownCount, query).then((result) => {
-      if (!result.ok) return;
-      setItems(result.items);
-      setCursor(result.nextCursor);
-    });
-  }, [revision, tab, shownCount, query]);
-
   /**
    * The row an action touched replaces its previous version.
    *
@@ -223,6 +212,17 @@ export function CompaniesBoard({
       });
     },
     [applyRow, tab, query, showActionFailed],
+  );
+
+  // Add company in the header does the same as the button on this page. A layout
+  // effect: `addRow` changes after every Server Action, and the header's effect that
+  // hands over the Save result runs before this component's ordinary effects - it
+  // would find the handlers already removed and not yet set again.
+  const { register } = useCompaniesBoardLink();
+
+  useLayoutEffect(
+    () => register(tab, { onAdded: addRow, onSourceAdded: applyRow }),
+    [register, tab, addRow, applyRow],
   );
 
   /**

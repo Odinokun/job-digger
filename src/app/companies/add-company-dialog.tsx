@@ -85,9 +85,8 @@ interface AddCompanyDialogProps {
   /** Platform names for the findings list - the same as on the company cards. */
   platformLabels: Record<CareerPlatform, string>;
   /**
-   * The button that opens the modal. The Companies page renders the text button
-   * next to its list; the header renders an icon button, and the modal opens
-   * from any page.
+   * The button that opens the modal. Without it, the text button of the Companies
+   * page; the header passes its own (`header-add-company.tsx`).
    */
   renderTrigger?: (open: () => void) => ReactNode;
 }
