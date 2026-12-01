@@ -1,9 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useTransition } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import type { ReactNode } from "react";
 
+import { TitleCheckProgress } from "@/app/components/check-progress";
 import { useCheckStatus } from "@/app/components/check-status-provider";
+import { useCompaniesBoardLink } from "@/app/components/companies-board-link";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { isBusy } from "@/lib/checks/status-poller";
 import {
@@ -205,6 +214,17 @@ export function CompaniesBoard({
     [applyRow, tab, query, showActionFailed],
   );
 
+  // Add company in the header does the same as the button on this page. A layout
+  // effect: `addRow` changes after every Server Action, and the header's effect that
+  // hands over the Save result runs before this component's ordinary effects - it
+  // would find the handlers already removed and not yet set again.
+  const { register } = useCompaniesBoardLink();
+
+  useLayoutEffect(
+    () => register(tab, { onAdded: addRow, onSourceAdded: applyRow }),
+    [register, tab, addRow, applyRow],
+  );
+
   /**
    * Read as list saved a recipe: the company row is replaced with a fresh one,
    * and if the company left the tab (Needs attention, Not tracked → Tracked),
@@ -241,9 +261,12 @@ export function CompaniesBoard({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">
-          {title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">
+            {title}
+          </h1>
+          <TitleCheckProgress />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* Check all on Tracked and Needs attention: Not tracked never takes
               part in a general check, and on Needs attention the check shows

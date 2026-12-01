@@ -105,6 +105,17 @@ goes back to its previous state and a failure notification appears.
 In `components/`:
 
 - `app-header.tsx` - the header with the app name and the menu; a server component.
+- `header-add-company.tsx` - the Add company button in the header, next to the menu,
+  on every screen width: a text button from md, a plus sign below it. Its size and style
+  match Mark all as read. It opens the same modal as the Companies page
+  (`add-company-dialog.tsx`), from any page, and stays on the current page after Save.
+  On the Companies page the result goes to the list through `companies-board-link.tsx`;
+  elsewhere the first check runs without a button. A client component. Tested in
+  `e2e/header-add-company.spec.ts`.
+- `companies-board-link.tsx` - the link from the header to the open Companies page,
+  whose rows live in its state. The page registers the handlers of its own Add button,
+  so the new row appears at once and its card runs the first check. The provider wraps
+  the header and the page in `layout.tsx`.
 - `use-action-failed-toast.ts` - a hook for the notification about an unexpected
   action failure ([Errors](#errors)).
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
@@ -120,10 +131,13 @@ In `components/`:
   that is `revalidatePath("/", "layout")`. Changes made by the queue rather than by
   the user arrive through polling - see `check-status-provider.tsx`: after a general
   check it refreshes the page, and the header with it.
-- `check-progress.tsx` - the "Checking 37/120" indicator in the header while a
-  general check runs; a client component that takes its state from `useCheckStatus`.
-  The wrapper with `role="status"` always exists and only its text appears: a screen
-  reader announces changes only in a region that was already on the page.
+- `check-progress.tsx` - the "Checking 37/120" indicator while a general check runs.
+  `CheckProgress` in the header is visible from lg; below lg it does not fit next to the
+  Add company button, so `TitleCheckProgress` shows it after the page title (Jobs,
+  Companies, History, Settings). Client components that take their state from
+  `useCheckStatus`. The header wrapper with `role="status"` exists on every width and
+  only its text appears: a screen reader announces changes only in a region that was
+  already on the page. The copy after the title is hidden from screen readers.
 - `check-summary.tsx` - the summary of a general check as a "Check finished" toast
   with the numbers; a client component in the root layout. A successful one closes by
   itself after 20 s (paused while the mouse is over it); one with failed sources stays,
@@ -271,6 +285,8 @@ The Companies page keeps its own components next to it, in `companies/`:
 - `companies-list.tsx` - the company list and the Load more button; a client component
   ([Long lists](#long-lists)). Above the list stands an `h2` with the tab name that only
   screen readers see ([Accessibility](#accessibility)).
+- `platform-labels.ts` - the platform names for the cards, the modal and the header button,
+  one list for all three.
 - `add-company-dialog.tsx` - the Add button and the add modal; a client component. The
   result of Save is handled exactly once (a ref): the effect also re-runs when `onAdded`
   changes identity after a Server Action, and the repeat overwrote the row from the

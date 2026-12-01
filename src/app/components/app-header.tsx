@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { getPlatformLabels } from "@/app/companies/platform-labels";
+
 import { CheckProgress } from "./check-progress";
+import { HeaderAddCompany } from "./header-add-company";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 import { getAttentionCount, getUnreadCount } from "./header-counts";
@@ -17,6 +20,9 @@ const sections = [
 
 export async function AppHeader() {
   const t = await getTranslations("Nav");
+  const platformLabels = getPlatformLabels(
+    await getTranslations("CompaniesPage"),
+  );
   const [unread, attention] = await Promise.all([
     getUnreadCount(),
     getAttentionCount(),
@@ -66,8 +72,14 @@ export async function AppHeader() {
             <NavLink key={item.href} {...item} />
           ))}
         </nav>
-        <CheckProgress />
-        <MobileNav label={t("menu")} items={items} />
+        {/* One group on the right edge: `ml-auto` on the indicator alone lost its
+            effect where the indicator is hidden. `relative` holds the indicator
+            that only screen readers see below lg. */}
+        <div className="relative ml-auto flex items-center gap-4">
+          <CheckProgress />
+          <HeaderAddCompany platformLabels={platformLabels} />
+          <MobileNav label={t("menu")} items={items} />
+        </div>
       </div>
     </header>
   );

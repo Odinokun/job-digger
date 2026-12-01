@@ -223,3 +223,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Root README for an outside reader](public-readme.md)                                      | done      |
 | [Flaky e2e/csv.spec.ts](csv-e2e-flake.md)                                                  | done      |
 | [Vacancy row on a phone](vacancy-row-mobile.md)                                            | done      |
+| [Add Company button in the header](header-add-company.md)                                  | done      |

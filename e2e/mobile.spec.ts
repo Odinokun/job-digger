@@ -33,7 +33,10 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
 
   // A company with a long career page nothing can read: it lives on Not tracked and
   // shows the address on the card.
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
   await addDialog.getByLabel("Company website").fill("acme.example");
   await addDialog.getByLabel("Company name").fill("Acme");
@@ -68,7 +71,10 @@ test("on a phone the date and actions of every vacancy are under the title, on t
   page,
 }) => {
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
   await addDialog
     .getByLabel("Company website")

@@ -33,7 +33,10 @@ test("an open Jobs page shows vacancies found by a check started elsewhere", asy
 
   const other = await context.newPage();
   await other.goto("/companies");
-  await other.getByRole("button", { name: "Add company" }).click();
+  await other
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const dialog = other.getByRole("dialog", { name: "Add company" });
   await dialog.getByLabel("Company website").fill(LEVER.url);
   await dialog.getByLabel("Company website").blur();

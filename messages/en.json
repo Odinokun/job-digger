@@ -7,6 +7,7 @@
     "history": "History",
     "settings": "Settings",
     "menu": "Menu",
+    "addCompany": "Add company",
     "checking": "Checking {checked}/{total}"
   },
   "JobsPage": {

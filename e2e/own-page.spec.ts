@@ -20,7 +20,10 @@ test("an own career page is read as a list after the user confirms its links", a
   test.setTimeout(60_000);
 
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
   await addDialog
     .getByLabel("Company website")

@@ -35,7 +35,10 @@ async function addCompany(
   page: Page,
   company: { url: string; name: string },
 ): Promise<void> {
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const dialog = page.getByRole("dialog", { name: "Add company" });
 
   await dialog.getByLabel("Company website").fill(company.url);

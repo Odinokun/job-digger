@@ -28,7 +28,10 @@ test("Find pages turns a company site into tracked vacancies", async ({
   test.setTimeout(60_000);
 
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const dialog = page.getByRole("dialog", { name: "Add company" });
 
   await dialog.getByLabel("Company website").fill(SITE);

@@ -21,7 +21,10 @@ test("adds a company from one address, edits it and deletes it", async ({
   await page.goto("/companies");
 
   // Adding: one pasted address fills in the other fields.
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
 
   await addDialog
@@ -96,7 +99,10 @@ test("a name typed right after the address replaces the suggestion", async ({
   page,
 }) => {
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
 
   await addDialog.getByLabel("Company website").fill("https://acme.example");
