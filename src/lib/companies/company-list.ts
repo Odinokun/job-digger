@@ -47,6 +47,22 @@ export const COMPANIES_TABS = [
  */
 export type CompaniesTab = (typeof COMPANIES_TABS)[number];
 
+/** Orders of the company list: by name, or the last added first. */
+export const COMPANIES_SORTS = ["name", "recent"] as const;
+
+export type CompaniesSort = (typeof COMPANIES_SORTS)[number];
+
+/** The cookie that remembers the chosen order, one for all tabs. */
+export const COMPANIES_SORT_COOKIE_NAME = "companies-sort";
+
+/** The order from an untrusted value; anything unknown is the order by name. */
+export function parseCompaniesSort(value: unknown): CompaniesSort {
+  return typeof value === "string" &&
+    (COMPANIES_SORTS as readonly string[]).includes(value)
+    ? (value as CompaniesSort)
+    : "name";
+}
+
 export type CompanySource = {
   id: string;
   url: string;
@@ -95,6 +111,12 @@ export type CompanyListItem = {
    * ago").
    */
   lastCheckedAt: Date | null;
+  /**
+   * When the company was added: the database time with microseconds as text
+   * (`dbTimeText`). Not a `Date`, which keeps only milliseconds: both the cursor and
+   * the client order need the exact moment, and the text compares as it is.
+   */
+  addedAt: string;
 };
 
 /**
@@ -142,6 +164,21 @@ export function compareCompanyRows(
   const byName = left.name.localeCompare(right.name, "en");
 
   return byName === 0 ? left.id.localeCompare(right.id) : byName;
+}
+
+/**
+ * The recently added order: the same as the query sets (`order by created_at desc,
+ * name, id`). Companies of one CSV import share the moment, hence the name.
+ */
+export function compareRecentCompanyRows(
+  left: CompanyListItem,
+  right: CompanyListItem,
+): number {
+  if (left.addedAt !== right.addedAt) {
+    return left.addedAt > right.addedAt ? -1 : 1;
+  }
+
+  return compareCompanyRows(left, right);
 }
 
 /**

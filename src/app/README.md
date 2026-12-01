@@ -45,7 +45,8 @@ in the sections below and in the READMEs of the server code.
   status Not checked, Not found, Unsupported, Check failed or Possible page; an
   empty Not tracked is the goal. Needs attention is a view across both
   (`needsAttentionSubquery` in `server/companies/list.ts`), and All lists every
-  company alphabetically, with search. Removing the last source in Edit moves the
+  company, with search. Cards go by name or recently added first; there are only these
+  two orders. Removing the last source in Edit moves the
   company to Not tracked with the status Not checked. There is no separate page for
   a source.
 - **Removing a source** in Edit also removes its vacancies, favorites included, the
@@ -261,6 +262,13 @@ The Companies page keeps its own components next to it, in `companies/`:
 - `companies-tabs.tsx` - the Tracked / Not tracked / Needs attention / All tabs; a
   server component. Needs attention shows only when such companies exist or the tab is
   open. All lists every company and comes last, as on Jobs (task companies-search).
+- `company-sort.tsx` - the order of the cards, A-Z or Recently added, under the tabs; a
+  client component (task companies-sorting). The choice lives in the `companies-sort`
+  cookie, one for all tabs. `setCompaniesSortAction` writes it, Next re-renders the page
+  in the same response, and the board starts over from the first batch; `useOptimistic`
+  moves the pressed button at once. Load more sends the order along and waits while it
+  changes, because a cursor fits only the order it was made in. Hidden when there are
+  no companies to sort.
 - `company-search.tsx` - search by name, only on the All tab; a client component. The
   magnifier (`IconButton`) opens a HeroUI `SearchField`, the cross closes it and clears
   the search, Escape in the field clears the text. The server searches (`listCompanies`,
@@ -940,8 +948,8 @@ the markup only.
 **Every action returns the row it touched.** A page refresh does not touch the list - it
 is built from its own state - so Add and Edit return a `CompanyListItem` for the current
 tab, or `null` if the company no longer belongs there, and the board replaces exactly
-that row and re-sorts what is shown (`compareCompanyRows`). `revalidatePath` stays for
-the tab counts, which the server renders. Resetting the whole list instead is not an
+that row and re-sorts what is shown (`compareCompanyRows` or `compareRecentCompanyRows`,
+by the chosen order). `revalidatePath` stays for the tab counts, which the server renders. Resetting the whole list instead is not an
 option: a user who scrolled to the two-hundredth company would be sent back to the first
 fifty.
 

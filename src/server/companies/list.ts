@@ -2,6 +2,7 @@ import {
   and,
   asc,
   count,
+  desc,
   eq,
   exists,
   gte,
@@ -20,7 +21,9 @@ import {
   companies,
   vacancies,
 } from "../db/schema.ts";
+import { DB_TIME_PATTERN, dbTimeText } from "../db/time.ts";
 import type {
+  CompaniesSort,
   CompaniesTab,
   CompanyListItem,
   CompanySource,
@@ -135,10 +138,84 @@ function nameCondition(query: string | undefined): SQL | undefined {
   return ilike(companies.name, `%${text.replace(/[\\%_]/g, "\\$&")}%`);
 }
 
+/** The length of the time `dbTimeText` gives. */
+const DB_TIME_LENGTH = "2026-01-01T00:00:00.000000Z".length;
+
+/**
+ * Whether the text is a time PostgreSQL can read. The pattern alone lets through
+ * a month 99 or February 30, and the query would fail on those.
+ */
+function isDbTime(text: string): boolean {
+  if (!DB_TIME_PATTERN.test(text)) {
+    return false;
+  }
+
+  const time = new Date(text);
+
+  return (
+    !Number.isNaN(time.getTime()) &&
+    time.toISOString().slice(0, 19) === text.slice(0, 19)
+  );
+}
+
+/**
+ * The rows after the cursor, in the order of the list.
+ *
+ * By name it is a row comparison, not two conditions joined by OR: in PostgreSQL
+ * `(a, b) > (x, y)` is exactly "the next row in the same order", and it matches
+ * `ORDER BY name, id`.
+ *
+ * Recently added goes down by time but up by name, which a row comparison cannot
+ * say, so the time is compared separately. Its cursor key is the time and the name
+ * in one string (`cursorKey`): the time has a fixed length.
+ */
+function afterCursor(
+  sort: CompaniesSort,
+  cursor: Cursor | null,
+): SQL | undefined {
+  if (cursor === null) {
+    return undefined;
+  }
+
+  if (sort === "name") {
+    return sql`(${companies.name}, ${companies.id}) > (${cursor.key}, ${cursor.id}::uuid)`;
+  }
+
+  const time = cursor.key.slice(0, DB_TIME_LENGTH);
+  const name = cursor.key.slice(DB_TIME_LENGTH);
+
+  // A cursor of the other order: start from the beginning, as with a corrupted one.
+  if (!isDbTime(time)) {
+    return undefined;
+  }
+
+  return or(
+    sql`${companies.createdAt} < ${time}::timestamptz`,
+    sql`${companies.createdAt} = ${time}::timestamptz and (${companies.name}, ${companies.id}) > (${name}, ${cursor.id}::uuid)`,
+  );
+}
+
+/** The sort key of a row, as `afterCursor` reads it. */
+function cursorKey(
+  sort: CompaniesSort,
+  row: Pick<CompanyListItem, "name" | "addedAt">,
+): string {
+  return sort === "name" ? row.name : `${row.addedAt}${row.name}`;
+}
+
+/** The columns of a list row that come from the company itself. */
+const COMPANY_ROW = {
+  id: companies.id,
+  name: companies.name,
+  url: companies.url,
+  discoveryStatus: companies.discoveryStatus,
+  addedAt: dbTimeText(companies.createdAt),
+};
+
 /**
  * A page of companies of one tab for one user.
  *
- * `after` is the cursor of the last row shown; without it the start of the list
+ * `sort` is the order; a cursor fits only the order it was made in. `after` is the cursor of the last row shown; without it the start of the list
  * is read. The value comes from the client, so it goes through `parseCursor`: an
  * unusable cursor means "start from the beginning", not an error. `query` is the
  * search by name (the All tab); the next page asks for it the same way.
@@ -149,43 +226,37 @@ export async function listCompanies(
     userId,
     tab,
     query,
+    sort = "name",
     limit = DEFAULT_LIMIT,
     after,
   }: {
     userId: string;
     tab: CompaniesTab;
     query?: string;
+    sort?: CompaniesSort;
     limit?: number;
     after?: Cursor | null;
   },
 ): Promise<CompanyListPage> {
-  const cursor = parseCursor(after);
-
   const rows = await db
-    .select({
-      id: companies.id,
-      name: companies.name,
-      url: companies.url,
-      discoveryStatus: companies.discoveryStatus,
-    })
+    .select(COMPANY_ROW)
     .from(companies)
     .where(
       and(
         eq(companies.userId, userId),
         tabCondition(db, tab),
         nameCondition(query),
-        // A row comparison, not two conditions joined by OR: in PostgreSQL
-        // `(a, b) > (x, y)` is exactly "the next row in the same order", and it
-        // matches `ORDER BY name, id`.
-        cursor
-          ? sql`(${companies.name}, ${companies.id}) > (${cursor.key}, ${cursor.id}::uuid)`
-          : undefined,
+        afterCursor(sort, parseCursor(after)),
       ),
     )
-    // The code sets the order, not the database: the list reads alphabetically by
-    // name, and `id` makes the order unambiguous for equal names - without it the
-    // cursor would lose rows at the page boundary.
-    .orderBy(asc(companies.name), asc(companies.id))
+    // The code sets the order, not the database: `id` makes it unambiguous for equal
+    // names - without it the cursor would lose rows at the page boundary. Companies of
+    // one CSV import share `created_at`, so recently added falls back to the name.
+    .orderBy(
+      ...(sort === "recent" ? [desc(companies.createdAt)] : []),
+      asc(companies.name),
+      asc(companies.id),
+    )
     // One row beyond the page is a cheaper way to learn there is more than a
     // separate `count` for every Load more.
     .limit(limit + 1);
@@ -196,7 +267,8 @@ export async function listCompanies(
 
   return {
     items: await attachDetails(db, visible),
-    nextCursor: hasMore && last ? { key: last.name, id: last.id } : null,
+    nextCursor:
+      hasMore && last ? { key: cursorKey(sort, last), id: last.id } : null,
   };
 }
 
@@ -366,12 +438,7 @@ export async function findCompanyInTab(
   }: { userId: string; companyId: string; tab: CompaniesTab },
 ): Promise<CompanyListItem | null> {
   const rows = await db
-    .select({
-      id: companies.id,
-      name: companies.name,
-      url: companies.url,
-      discoveryStatus: companies.discoveryStatus,
-    })
+    .select(COMPANY_ROW)
     .from(companies)
     .where(
       and(

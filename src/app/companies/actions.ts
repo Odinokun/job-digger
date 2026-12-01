@@ -1,8 +1,12 @@
 "use server";
 
+import { cookies } from "next/headers";
+
 import { runAction } from "@/app/action-result";
 import { revalidateHeaderCounts } from "@/app/components/header-counts";
 import {
+  COMPANIES_SORT_COOKIE_NAME,
+  parseCompaniesSort,
   parseCompaniesTab,
   type CompanyListItem,
 } from "@/lib/companies/company-list";
@@ -223,6 +227,7 @@ export async function loadMoreCompaniesAction(
   tab: unknown,
   after: unknown,
   query: unknown,
+  sort: unknown,
 ): Promise<LoadMoreCompaniesResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
@@ -232,6 +237,9 @@ export async function loadMoreCompaniesAction(
       userId: user.id,
       tab: parseCompaniesTab(tab),
       query: searchQuery(query),
+      // From the client, not the cookie: the cursor fits only the order it was made
+      // in, and another browser tab may have changed the cookie since.
+      sort: parseCompaniesSort(sort),
       // `listCompanies` cleans `after` itself through `parseCursor`.
       after: after as Cursor | null,
     });
@@ -242,6 +250,25 @@ export async function loadMoreCompaniesAction(
   }
 
   return { ok: true, ...outcome.value };
+}
+
+/** A year, like the theme and the language: the choice stays until it is changed. */
+const SORT_COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+
+/**
+ * Remembers the order of company cards (task companies-sorting). Setting a cookie in a
+ * Server Action makes Next re-render the page in the same response, so the list comes
+ * back in the new order without `router.refresh()`
+ * (node_modules/next/dist/docs/01-app/02-guides/server-actions.md).
+ */
+export async function setCompaniesSortAction(sort: unknown): Promise<void> {
+  const store = await cookies();
+
+  store.set(COMPANIES_SORT_COOKIE_NAME, parseCompaniesSort(sort), {
+    path: "/",
+    maxAge: SORT_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
 }
 
 /** No more rows than this in one re-read - a guard against a bogus number. */
@@ -257,6 +284,7 @@ export async function reloadCompaniesAction(
   tab: unknown,
   shown: unknown,
   query: unknown,
+  sort: unknown,
 ): Promise<LoadMoreCompaniesResult> {
   const limit =
     typeof shown === "number" && Number.isInteger(shown) && shown > 0
@@ -271,6 +299,7 @@ export async function reloadCompaniesAction(
       userId: user.id,
       tab: parseCompaniesTab(tab),
       query: searchQuery(query),
+      sort: parseCompaniesSort(sort),
       limit,
     });
   });

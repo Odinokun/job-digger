@@ -74,8 +74,9 @@ export function CompanySearch({ query, labels }: CompanySearchProps) {
   }
 
   return (
-    // The field spans the row next to the cross.
-    <div className="flex w-full items-center gap-2">
+    // The field spans the row next to the cross and the order buttons; on a phone
+    // there is no room for both, and the buttons wrap to the next line.
+    <div className="flex min-w-60 flex-1 items-center gap-2">
       {/* The label is for screen readers only: the magnifier in the field
           already says it is a search. The placeholder is an example name with
           "e.g.", as rule 4 asks. The group is 32 px tall, like the magnifier

@@ -225,5 +225,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Vacancy row on a phone](vacancy-row-mobile.md)                                            | done      |
 | [Applied button in Favorites](vacancy-applied-button.md)                                   | done      |
 | [Add Company button in the header](header-add-company.md)                                  | done      |
-| [Sorting company cards](companies-sorting.md)                                              | backlog   |
+| [Sorting company cards](companies-sorting.md)                                              | done      |
 | [Company filters above the tabs](companies-filters.md)                                     | backlog   |

@@ -2,9 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import {
   compareCompanyRows,
+  compareRecentCompanyRows,
   isTrackedCompany,
   matchesCompanySearch,
   notReadSourceCount,
+  parseCompaniesSort,
   parseCompaniesTab,
   type CompanyListItem,
   type CompanySource,
@@ -34,6 +36,20 @@ describe("parseCompaniesTab", () => {
   });
 });
 
+describe("parseCompaniesSort", () => {
+  it("reads the recently added order", () => {
+    expect(parseCompaniesSort("recent")).toBe("recent");
+  });
+
+  it("falls back to the order by name for anything else", () => {
+    // The value comes from a cookie or a Server Action argument.
+    expect(parseCompaniesSort("name")).toBe("name");
+    expect(parseCompaniesSort(undefined)).toBe("name");
+    expect(parseCompaniesSort("Recent")).toBe("name");
+    expect(parseCompaniesSort(["recent"])).toBe("name");
+  });
+});
+
 describe("matchesCompanySearch", () => {
   // The same rule as in the list query (src/server/companies/list.ts): a row added
   // or changed during a search stays in the shown list only if the server would
@@ -57,7 +73,11 @@ describe("matchesCompanySearch", () => {
 });
 
 describe("compareCompanyRows", () => {
-  const row = (name: string, id: string): CompanyListItem => ({
+  const row = (
+    name: string,
+    id: string,
+    addedAt = "2026-11-01T10:00:00.000000Z",
+  ): CompanyListItem => ({
     id,
     name,
     url: `https://${name.toLowerCase()}.com`,
@@ -65,6 +85,29 @@ describe("compareCompanyRows", () => {
     sources: [],
     vacancies: { total: 0, favorites: 0 },
     lastCheckedAt: null,
+    addedAt,
+  });
+
+  it("puts the newest company first in the recently added order", () => {
+    const sorted = [
+      row("Acme", "a", "2026-11-01T10:00:00.000001Z"),
+      row("Bosch", "b", "2026-11-01T10:00:00.000003Z"),
+      row("Cisco", "c", "2026-11-01T10:00:00.000002Z"),
+    ].sort(compareRecentCompanyRows);
+
+    expect(sorted.map((company) => company.name)).toEqual([
+      "Bosch",
+      "Cisco",
+      "Acme",
+    ]);
+  });
+
+  it("orders companies added at the same moment by name, then by id", () => {
+    const sorted = [row("Zeta", "a"), row("Acme", "c"), row("Acme", "b")].sort(
+      compareRecentCompanyRows,
+    );
+
+    expect(sorted.map((company) => company.id)).toEqual(["b", "c", "a"]);
   });
 
   it("orders by name the way the database does", () => {
