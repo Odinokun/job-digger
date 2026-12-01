@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
-import { CheckProgress } from "@/app/components/check-progress";
+import { TitleCheckProgress } from "@/app/components/check-progress";
 import { listCheckRuns } from "@/server/checks/history";
 import { getDb } from "@/server/db/client";
 import { getSystemUser } from "@/server/db/system-user";
@@ -20,7 +20,7 @@ export default async function HistoryPage() {
         <h1 className="font-display text-3xl font-semibold tracking-tight">
           {t("title")}
         </h1>
-        <CheckProgress className="md:hidden" />
+        <TitleCheckProgress />
       </div>
       {items.length === 0 ? (
         // No button: checks are started only from the Companies page.

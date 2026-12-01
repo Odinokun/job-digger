@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 
-import { CheckProgress } from "@/app/components/check-progress";
+import { TitleCheckProgress } from "@/app/components/check-progress";
 import { useCheckStatus } from "@/app/components/check-status-provider";
 import { useCompaniesRevision } from "@/app/components/companies-revision";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
@@ -265,7 +265,7 @@ export function CompaniesBoard({
           <h1 className="font-display text-3xl font-semibold tracking-tight">
             {title}
           </h1>
-          <CheckProgress className="md:hidden" />
+          <TitleCheckProgress />
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* Check all on Tracked and Needs attention: Not tracked never takes
