@@ -74,7 +74,10 @@ interface CompaniesBoardProps {
   query: string;
   /** The filters from the URL, one set for all tabs. */
   filters: CompaniesFilter[];
-  filterLabels: { group: string } & Record<CompaniesFilter, string>;
+  filterLabels: { group: string; button: string } & Record<
+    CompaniesFilter,
+    string
+  >;
   searchLabels: {
     open: string;
     field: string;
@@ -422,24 +425,22 @@ export function CompaniesBoard({
       {/* The same row on every tab, an empty one too, so that nothing jumps between
           tabs; without companies there is nothing to narrow or sort. */}
       {hasCompanies || items.length > 0 ? (
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           <CompanyFilters
             chosen={chosenFilters}
             onChange={chooseFilters}
             labels={filterLabels}
           />
-          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
-            <CompanySearch
-              query={query}
-              onSearch={search}
-              labels={searchLabels}
-            />
-            <CompanySort
-              current={chosenSort}
-              onChange={chooseSort}
-              labels={sortLabels}
-            />
-          </div>
+          <CompanySort
+            current={chosenSort}
+            onChange={chooseSort}
+            labels={sortLabels}
+          />
+          <CompanySearch
+            query={query}
+            onSearch={search}
+            labels={searchLabels}
+          />
         </div>
       ) : null}
 

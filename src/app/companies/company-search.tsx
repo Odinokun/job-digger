@@ -1,7 +1,7 @@
 "use client";
 
 import { Magnifier, Xmark } from "@gravity-ui/icons";
-import { SearchField } from "@heroui/react";
+import { Button, SearchField } from "@heroui/react";
 import { useEffect, useState } from "react";
 
 import { IconButton } from "@/app/components/icon-button";
@@ -18,7 +18,7 @@ interface CompanySearchProps {
 }
 
 /**
- * Company search by name (task companies-search), one for all tabs: the magnifier
+ * Company search by name (task companies-search), one for all tabs: the button
  * opens the field, and the list filters while the user types.
  *
  * The server searches, not the shown list: there are hundreds of companies, and
@@ -50,28 +50,28 @@ export function CompanySearch({ query, onSearch, labels }: CompanySearchProps) {
 
   if (!isOpen) {
     return (
-      <IconButton
+      <Button
         size="sm"
         variant="tertiary"
-        label={labels.open}
+        className="w-full md:ml-auto md:w-auto"
         onPress={() => {
           setWasOpenedHere(true);
           setIsOpen(true);
         }}
       >
         <Magnifier />
-      </IconButton>
+        {labels.open}
+      </Button>
     );
   }
 
   return (
-    // The field spans the row next to the cross and the order buttons; on a phone
-    // there is no room for both, and the buttons wrap to the next line.
-    <div className="flex min-w-60 flex-1 items-center gap-2">
+    // Next to the filters and the order; on a phone on a line of its own, like the
+    // button, so that nothing moves when the search opens.
+    <div className="flex w-full items-center gap-2 md:w-auto md:flex-1">
       {/* The label is for screen readers only: the magnifier in the field
           already says it is a search. The placeholder is an example name with
-          "e.g.", as rule 4 asks. The group is 32 px tall, like the magnifier
-          button: otherwise the field is 4 px taller than the button, and the
+          "e.g.", as rule 4 asks. The group is as tall as the button: otherwise the
           list under it would jump as soon as search opened. */}
       <SearchField
         aria-label={labels.field}
@@ -80,7 +80,7 @@ export function CompanySearch({ query, onSearch, labels }: CompanySearchProps) {
         autoFocus={wasOpenedHere}
         className="min-w-0 flex-1"
       >
-        <SearchField.Group className="h-8">
+        <SearchField.Group className="h-9 md:h-8">
           <SearchField.SearchIcon />
           <SearchField.Input
             placeholder={labels.placeholder}

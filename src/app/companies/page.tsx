@@ -113,6 +113,7 @@ export default async function CompaniesPage({
       filters={filters}
       filterLabels={{
         group: t("filters.label"),
+        button: t("filters.button"),
         "link-only": t("filters.linkOnly"),
         errors: t("filters.errors"),
         unsupported: t("filters.unsupported"),

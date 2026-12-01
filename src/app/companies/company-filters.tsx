@@ -1,6 +1,6 @@
 "use client";
 
-import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { ListBox, Select } from "@heroui/react";
 
 import {
   COMPANIES_FILTERS,
@@ -9,16 +9,17 @@ import {
 } from "@/lib/companies/company-list";
 
 interface CompanyFiltersProps {
-  /** The filters shown as pressed. */
+  /** The filters shown as chosen. */
   chosen: CompaniesFilter[];
   onChange: (filters: CompaniesFilter[]) => void;
-  labels: { group: string } & Record<CompaniesFilter, string>;
+  labels: { group: string; button: string } & Record<CompaniesFilter, string>;
 }
 
 /**
- * Filters of the company list (task companies-filters), any number at once. Detached
- * buttons, unlike the order next to them: there only one is pressed. They wrap on a
- * phone, where the Ukrainian labels do not fit in one line.
+ * Filters of the company list (task companies-filters), any number at once. The
+ * trigger shows how many are on, not which: the names do not fit next to the order on
+ * a phone, and the width must not change with the choice. The height is that of a
+ * small button: 36 px on a phone, 32 px from `md`.
  */
 export function CompanyFilters({
   chosen,
@@ -26,20 +27,32 @@ export function CompanyFilters({
   labels,
 }: CompanyFiltersProps) {
   return (
-    <ToggleButtonGroup
-      size="sm"
-      isDetached
+    <Select
       selectionMode="multiple"
-      selectedKeys={new Set(chosen)}
-      onSelectionChange={(keys) => onChange(parseCompaniesFilters([...keys]))}
+      value={chosen}
+      onChange={(keys) => onChange(parseCompaniesFilters(keys))}
       aria-label={labels.group}
-      className="flex-wrap justify-start"
+      className="min-w-32 flex-1 md:w-36 md:flex-none"
     >
-      {COMPANIES_FILTERS.map((filter) => (
-        <ToggleButton key={filter} id={filter}>
-          {labels[filter]}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
+      <Select.Trigger className="h-9 min-h-0 items-center py-0 md:h-8">
+        <Select.Value className="truncate text-sm">
+          {chosen.length > 0
+            ? `${labels.button} (${chosen.length})`
+            : labels.button}
+        </Select.Value>
+        <Select.Indicator />
+      </Select.Trigger>
+      {/* The border: in the dark theme the list has the fill of the cards under it. */}
+      <Select.Popover placement="bottom start" className="border">
+        <ListBox selectionMode="multiple">
+          {COMPANIES_FILTERS.map((filter) => (
+            <ListBox.Item key={filter} id={filter} textValue={labels[filter]}>
+              {labels[filter]}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }

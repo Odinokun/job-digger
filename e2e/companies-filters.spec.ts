@@ -28,11 +28,17 @@ async function addCompany(page: Page, name: string, careerPage?: string) {
   await expect(dialog).toBeHidden();
 }
 
+/** Presses the filters in the select, one after another, and closes it. */
+async function toggleFilters(page: Page, ...names: string[]) {
+  await page.getByRole("button", { name: "Filter companies" }).click();
+  for (const name of names) await page.getByRole("option", { name }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("listbox")).toHaveCount(0);
+}
+
 test("filters narrow every tab together with the search", async ({ page }) => {
   const tabs = page.getByRole("navigation", { name: "Company lists" });
-  const filters = page.getByRole("toolbar", { name: "Filter companies" });
-  const linkOnly = filters.getByRole("button", { name: "Link only" });
-  const unsupported = filters.getByRole("button", { name: "Unsupported page" });
+  const filters = page.getByRole("button", { name: "Filter companies" });
 
   await page.goto("/companies?tab=not-tracked");
   // Nothing to narrow yet.
@@ -49,8 +55,8 @@ test("filters narrow every tab together with the search", async ({ page }) => {
   );
 
   // One filter: the list, the tab numbers and the address follow.
-  await unsupported.click();
-  await expect(unsupported).toHaveAttribute("aria-pressed", "true");
+  await toggleFilters(page, "Unsupported page");
+  await expect(filters).toContainText("Filters (1)");
   await expect(companyCard(page, "Unread Filter")).toBeVisible();
   await expect(companyCard(page, "Linked Filter")).toHaveCount(0);
   await expect(companyCard(page, "Plain Filter")).toHaveCount(0);
@@ -64,7 +70,8 @@ test("filters narrow every tab together with the search", async ({ page }) => {
   await expect(companyCard(page, "Late Filter")).toHaveCount(0);
 
   // Two filters: both have to be met.
-  await linkOnly.click();
+  await toggleFilters(page, "Link only");
+  await expect(filters).toContainText("Filters (2)");
   await expect(
     page.getByText("No company on this tab matches the filters."),
   ).toBeVisible();
@@ -73,28 +80,28 @@ test("filters narrow every tab together with the search", async ({ page }) => {
     "Needs attention (0)",
   );
 
-  await unsupported.click();
+  await toggleFilters(page, "Unsupported page");
   await expect(companyCard(page, "Linked Filter")).toBeVisible();
   await expect(companyCard(page, "Unread Filter")).toHaveCount(0);
 
   // The filter and the search are kept on other tabs and after a reload.
-  await page.getByRole("button", { name: "Search companies" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   const field = page.getByRole("searchbox", { name: "Company name" });
   await field.fill("linked");
   await expect(page).toHaveURL(/q=linked&filter=link-only$/);
   await tabs.getByRole("link", { name: /^All/ }).click();
   await expect(page).toHaveURL(/tab=all&q=linked&filter=link-only$/);
-  await expect(linkOnly).toHaveAttribute("aria-pressed", "true");
+  await expect(filters).toContainText("Filters (1)");
   await expect(field).toHaveValue("linked");
   await expect(companyCard(page, "Linked Filter")).toBeVisible();
 
   await page.reload();
-  await expect(linkOnly).toHaveAttribute("aria-pressed", "true");
+  await expect(filters).toContainText("Filters (1)");
   await expect(field).toHaveValue("linked");
 
   // Nothing is left without the search and the filter.
   await page.getByRole("button", { name: "Close search" }).click();
-  await linkOnly.click();
+  await toggleFilters(page, "Link only");
   await expect(page).toHaveURL(/\/companies\?tab=all$/);
   await expect(tabs.getByRole("link", { name: /^All/ })).toHaveText("All (4)");
   await expect(companyCard(page, "Late Filter")).toBeVisible();
@@ -104,12 +111,22 @@ test("a filter pressed right after typing keeps the search", async ({
   page,
 }) => {
   await page.goto("/companies?tab=all");
-  await page.getByRole("button", { name: "Search companies" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   await page.getByRole("searchbox", { name: "Company name" }).fill("linked");
-  await page
-    .getByRole("toolbar", { name: "Filter companies" })
-    .getByRole("button", { name: "Link only" })
-    .click();
+  await toggleFilters(page, "Link only");
 
   await expect(page).toHaveURL(/tab=all&q=linked&filter=link-only$/);
+});
+
+test("two filters pressed at once are both kept", async ({ page }) => {
+  await page.goto("/companies?tab=all");
+  await toggleFilters(page, "Link only", "Has errors");
+
+  await expect(page).toHaveURL(/tab=all&filter=link-only,errors$/);
+  await page.getByRole("link", { name: "Jobs" }).first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jobs");
+  await page.goBack();
+  await expect(
+    page.getByRole("button", { name: "Filter companies" }),
+  ).toContainText("Filters (2)");
 });

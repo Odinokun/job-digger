@@ -1,6 +1,6 @@
 "use client";
 
-import { ToggleButton, ToggleButtonGroup } from "@heroui/react";
+import { ListBox, Select } from "@heroui/react";
 
 import {
   COMPANIES_SORTS,
@@ -17,29 +17,34 @@ interface CompanySortProps {
 
 /**
  * The order of company cards: by name or the last added first (task
- * companies-sorting). `size="sm"` has the height of the search button next to it:
- * 32 px, on a phone 36 px.
+ * companies-sorting). The minimum width fits the longest label, so the row does not
+ * move when the order changes. The height is that of a small button, as in
+ * `company-filters.tsx`.
  */
 export function CompanySort({ current, onChange, labels }: CompanySortProps) {
   return (
-    <ToggleButtonGroup
-      size="sm"
-      selectionMode="single"
-      disallowEmptySelection
-      selectedKeys={new Set([current])}
-      onSelectionChange={(keys) => {
-        const [first] = [...keys];
-
-        onChange(parseCompaniesSort(first));
-      }}
+    <Select
+      value={current}
+      onChange={(key) => onChange(parseCompaniesSort(key))}
       aria-label={labels.group}
+      className="min-w-44 flex-1 md:w-48 md:flex-none"
     >
-      {COMPANIES_SORTS.map((sort, index) => (
-        <ToggleButton key={sort} id={sort}>
-          {index > 0 ? <ToggleButtonGroup.Separator /> : null}
-          {labels[sort]}
-        </ToggleButton>
-      ))}
-    </ToggleButtonGroup>
+      <Select.Trigger className="h-9 min-h-0 items-center py-0 md:h-8">
+        <Select.Value className="truncate text-sm">
+          {labels[current]}
+        </Select.Value>
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover placement="bottom start" className="border">
+        <ListBox>
+          {COMPANIES_SORTS.map((sort) => (
+            <ListBox.Item key={sort} id={sort} textValue={labels[sort]}>
+              {labels[sort]}
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
   );
 }

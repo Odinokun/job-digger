@@ -276,28 +276,31 @@ The Companies page keeps its own components next to it, in `companies/`:
   numbers count only what they found. The number in the menu, Check all and Find new pages
   go by all companies.
 - `company-filters.tsx` - Link only, Has errors and Unsupported page (task
-  companies-filters); a client component on HeroUI `ToggleButtonGroup` with
-  `selectionMode="multiple"`. A company has to meet every pressed filter. The filters live
-  in the URL (`?filter=errors,link-only`). They share the row under the tabs with the
-  search and the order, and the row is the same on every tab; it is hidden while there are
-  no companies at all. `companies-board.tsx` changes the address for both the search and
-  the filters, building it from the last one asked for, so a filter pressed while a search
+  companies-filters); a client component on HeroUI `Select` with
+  `selectionMode="multiple"`. The trigger shows how many filters are on, not which: the
+  names do not fit next to the order on a phone. A company has to meet every chosen
+  filter. The filters live in the URL (`?filter=link-only,errors`). They share the row
+  under the tabs with the order and the search, and the row is the same on every tab; it
+  is hidden while there are no companies at all. On a phone the two selects take one line
+  and the search the next; at 320 px each has a line of its own. Widths do not depend on
+  the choice, so nothing moves. `companies-board.tsx` changes the address for both the search and
+  the filters, building it from the last one asked for, so a filter chosen while a search
   is still loading does not drop it. A row that stops matching (`matchesCompanyFilters`)
   leaves the shown list. `applyRow` reads the search and the filters through a ref and
   stays the same function: the Edit dialog has it in effect dependencies and would hand
   over its old row again.
 - `company-sort.tsx` - the order of the cards, A-Z or Recently added, under the tabs; a
-  client component (task companies-sorting). The choice lives in the `companies-sort`
+  client component on HeroUI `Select` (task companies-sorting). The choice lives in the `companies-sort`
   cookie, one for all tabs. `setCompaniesSortAction` writes it, Next re-renders the page
   in the same response, and the board starts over from the first batch; `useOptimistic`
-  moves the pressed button at once. Load more sends the order along and waits while it
+  changes the select at once. Load more sends the order along and waits while it
   changes, because a cursor fits only the order it was made in.
 - `company-search.tsx` - search by name, one for all tabs; a client component. The
-  magnifier (`IconButton`) opens a HeroUI `SearchField`, the cross closes it and clears
+  Search button opens a HeroUI `SearchField`, the cross closes it and clears
   the search, Escape in the field clears the text. The server searches (`listCompanies`,
   `query`), because only the first 50 companies are loaded. The search lives in the URL
   (`?q=...`) and changes through `router.replace` after a 300 ms pause in
-  typing, not on every letter. The field takes the focus only when the magnifier opened
+  typing, not on every letter. The field takes the focus only when the button opened
   it, not on another tab or after a reload. On a new search, filter or order
   `companies-board.tsx` resets the list to
   the first batch not with a `key`, as on a tab change, but by resetting state during
@@ -305,9 +308,9 @@ The Companies page keeps its own components next to it, in `companies/`:
   Edit stays in the shown list only if it matches the search (`matchesCompanySearch`,
   the same rule as in the query). The field label is only an `aria-label`: the
   magnifier in the field already says it is a search; the placeholder is an example
-  name, "e.g. Bosch" (rule 4). The field spans the row next to the cross and is 32 px
-  tall like the magnifier button (`h-8` on the group, `h-full` on the field): HeroUI's
-  default 36 px moved the list by 4 px as soon as search opened.
+  name, "e.g. Bosch" (rule 4). The field spans the row next to the cross and is as tall
+  as the button, 36 px on a phone and 32 px from `md` (`h-9 md:h-8` on the group, `h-full`
+  on the field): otherwise the list would move as soon as search opened.
 - `company-card.tsx` - the card of one company, on HeroUI `Card`. Next to a source
   whose last check failed: "Last ok: 12 days ago" or "Never checked successfully" - after
   a failure the vacancies are not deleted, and without this date dead sources would

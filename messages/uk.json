@@ -64,7 +64,7 @@
     "notTracked": "Без джерел",
     "attention": "Потребують уваги",
     "all": "Усі",
-    "search": "Шукати компанії",
+    "search": "Пошук",
     "searchLabel": "Назва компанії",
     "searchPlaceholder": "напр. Bosch",
     "closeSearch": "Закрити пошук",
@@ -74,6 +74,7 @@
       "recent": "Нещодавно додані"
     },
     "filters": {
+      "button": "Фільтри",
       "label": "Фільтри компаній",
       "linkOnly": "Лише посилання",
       "errors": "Є помилки",
