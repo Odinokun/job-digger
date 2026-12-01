@@ -26,9 +26,11 @@ export default async function CompaniesLoading() {
         <Skeleton className="h-4 w-28 rounded" />
       </div>
 
-      {/* The order buttons. */}
-      <div className="mt-4 flex justify-end">
-        <Skeleton className="h-9 w-44 rounded md:h-8" />
+      {/* The filters, the order and the search; sizes as in the components. */}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Skeleton className="h-9 min-w-32 flex-1 rounded md:h-8 md:w-36 md:flex-none" />
+        <Skeleton className="h-9 min-w-44 flex-1 rounded md:h-8 md:w-48 md:flex-none" />
+        <Skeleton className="h-9 w-full rounded md:ml-auto md:h-8 md:w-24" />
       </div>
 
       <ul className="mt-6 grid gap-4">

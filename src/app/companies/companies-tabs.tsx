@@ -1,21 +1,28 @@
 import Link from "next/link";
 
-import type { CompaniesTab } from "@/lib/companies/company-list";
+import {
+  companiesHref,
+  type CompaniesView,
+} from "@/lib/companies/company-list";
 
 interface CompaniesTabsProps {
-  current: CompaniesTab;
+  /** What is shown now: a tab link changes the tab and keeps the search and the filters. */
+  view: CompaniesView;
   label: string;
+  /** What the tabs show: with a search or filters, only the companies found. */
   counts: Record<CountKey, number>;
+  /** Whether any company needs attention, found or not. */
+  hasAttention: boolean;
   labels: Record<CountKey, string>;
 }
 
 type CountKey = "tracked" | "notTracked" | "attention" | "all";
 
 const TAB_LINKS = [
-  { tab: "tracked", href: "/companies", key: "tracked" },
-  { tab: "not-tracked", href: "/companies?tab=not-tracked", key: "notTracked" },
-  { tab: "attention", href: "/companies?tab=attention", key: "attention" },
-  { tab: "all", href: "/companies?tab=all", key: "all" },
+  { tab: "tracked", key: "tracked" },
+  { tab: "not-tracked", key: "notTracked" },
+  { tab: "attention", key: "attention" },
+  { tab: "all", key: "all" },
 ] as const;
 
 /**
@@ -27,13 +34,15 @@ const TAB_LINKS = [
  * Tabs - which would also make the page a client page.
  *
  * Needs attention (task 6.11) shows only when such companies exist or the tab is
- * open: normally it is not there at all. All lists every company with a name
- * search (task companies-search) and comes last, as on Jobs.
+ * open: normally it is not there at all. A search or filters do not hide it, so the
+ * tabs do not move while the list narrows. All lists every company and comes last, as
+ * on Jobs.
  */
 export function CompaniesTabs({
-  current,
+  view,
   label,
   counts,
+  hasAttention,
   labels,
 }: CompaniesTabsProps) {
   return (
@@ -44,17 +53,17 @@ export function CompaniesTabs({
       aria-label={label}
       className="flex [scrollbar-width:none] gap-4 overflow-x-auto shadow-[inset_0_-1px_0_var(--border)] sm:gap-6"
     >
-      {TAB_LINKS.map(({ tab, href, key }) => {
-        const isActive = tab === current;
+      {TAB_LINKS.map(({ tab, key }) => {
+        const isActive = tab === view.tab;
 
-        if (tab === "attention" && counts.attention === 0 && !isActive) {
+        if (tab === "attention" && !hasAttention && !isActive) {
           return null;
         }
 
         return (
           <Link
             key={tab}
-            href={href}
+            href={companiesHref({ ...view, tab })}
             aria-current={isActive ? "page" : undefined}
             className={
               isActive

@@ -36,7 +36,7 @@ test("finds a company by name on the All tab", async ({ page }) => {
   await expect(companyCard(page, "Beta Search")).toBeVisible();
 
   // The magnifier opens the field, and the list narrows while the person types.
-  await page.getByRole("button", { name: "Search companies" }).click();
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   const field = page.getByRole("searchbox", { name: "Company name" });
   await expect(field).toBeFocused();
   await field.fill("ALPHA");
@@ -53,7 +53,7 @@ test("finds a company by name on the All tab", async ({ page }) => {
   // Nothing found - the page says what exactly is missing.
   await field.fill("zzz-search");
   await expect(
-    page.getByText("No company name contains “zzz-search”."),
+    page.getByText("No company name on this tab contains “zzz-search”."),
   ).toBeVisible();
 
   // The cross closes the search and brings back the whole list.

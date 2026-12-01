@@ -2,6 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import { eq, sql } from "drizzle-orm";
 
+import type {
+  CompaniesFilter,
+  CompaniesTab,
+} from "../../lib/companies/company-list.ts";
 import type { Cursor } from "../../lib/pagination/cursor.ts";
 import {
   careerSources,
@@ -542,6 +546,136 @@ describe("company search", () => {
 
     expect(next.items.map((company) => company.name)).toEqual(["Acme Labs"]);
     expect(next.nextCursor).toBeNull();
+  });
+});
+
+describe("company filters", () => {
+  /** A company with sources that differ only in the fields the filters look at. */
+  async function insertWithSources(
+    userId: string,
+    name: string,
+    sources: Partial<typeof careerSources.$inferInsert>[],
+  ) {
+    const company = await insertUntracked(userId, name);
+
+    for (const [index, values] of sources.entries()) {
+      const url = `https://${name.toLowerCase()}.com/careers/${index}`;
+
+      await testDb.insert(careerSources).values({
+        companyId: company.id,
+        url,
+        normalizedUrl: normalizedSourceUrl(url),
+        platform: "greenhouse",
+        ...values,
+      });
+    }
+  }
+
+  const FAILED = { lastCheckedAt: new Date(), consecutiveFailures: 1 };
+  const UNSUPPORTED = { platform: "unsupported", isTracked: false } as const;
+  const LINK_ONLY = { ...UNSUPPORTED, isReferenceOnly: true };
+
+  async function seedCompanies() {
+    const user = await seedSystemUser(testDb);
+    await insertWithSources(user.id, "Failed", [FAILED]);
+    await insertWithSources(user.id, "Healthy", [
+      { lastCheckedAt: new Date(), consecutiveFailures: 0 },
+    ]);
+    await insertWithSources(user.id, "Linked", [LINK_ONLY]);
+    await insertWithSources(user.id, "Mixed", [FAILED, LINK_ONLY, UNSUPPORTED]);
+    await insertWithSources(user.id, "Stopped", [
+      { ...FAILED, isTracked: false },
+    ]);
+    await insertWithSources(user.id, "Unread", [UNSUPPORTED]);
+    // The mark stayed after the page got a recipe: the page is read now.
+    await insertWithSources(user.id, "Recipe", [
+      { platform: "own_page", isReferenceOnly: true },
+    ]);
+
+    return user.id;
+  }
+
+  async function namesFound(
+    userId: string,
+    filters: CompaniesFilter[],
+    tab: CompaniesTab = "all",
+  ) {
+    const { items } = await listCompanies(testDb, { userId, tab, filters });
+
+    return items.map((company) => company.name);
+  }
+
+  it("finds companies with a page marked as link only", async () => {
+    const userId = await seedCompanies();
+
+    expect(await namesFound(userId, ["link-only"])).toEqual([
+      "Linked",
+      "Mixed",
+    ]);
+  });
+
+  it("finds companies with a tracked source whose last check failed", async () => {
+    const userId = await seedCompanies();
+
+    expect(await namesFound(userId, ["errors"])).toEqual(["Failed", "Mixed"]);
+  });
+
+  it("finds companies with an unsupported page not marked as link only", async () => {
+    const userId = await seedCompanies();
+
+    expect(await namesFound(userId, ["unsupported"])).toEqual([
+      "Mixed",
+      "Unread",
+    ]);
+  });
+
+  it("needs every chosen filter", async () => {
+    const userId = await seedCompanies();
+
+    expect(
+      await namesFound(userId, ["link-only", "errors", "unsupported"]),
+    ).toEqual(["Mixed"]);
+  });
+
+  it("narrows the tab, not replaces it", async () => {
+    const userId = await seedCompanies();
+
+    expect(await namesFound(userId, ["link-only"], "not-tracked")).toEqual([
+      "Linked",
+    ]);
+  });
+
+  it("keeps the filters on the next portion", async () => {
+    const userId = await seedCompanies();
+    const asked = {
+      userId,
+      tab: "all" as const,
+      filters: ["errors" as const],
+      limit: 1,
+    };
+
+    const first = await listCompanies(testDb, asked);
+    const next = await listCompanies(testDb, {
+      ...asked,
+      after: first.nextCursor,
+    });
+
+    expect(next.items.map((company) => company.name)).toEqual(["Mixed"]);
+    expect(next.nextCursor).toBeNull();
+  });
+
+  it("counts every tab with the filters and the search", async () => {
+    const userId = await seedCompanies();
+
+    expect(
+      await countCompaniesByTab(testDb, userId, { filters: ["link-only"] }),
+    ).toEqual({ tracked: 1, notTracked: 1, attention: 1, all: 2 });
+    expect(
+      await countCompaniesByTab(testDb, userId, {
+        filters: ["link-only"],
+        query: "link",
+      }),
+    ).toEqual({ tracked: 0, notTracked: 1, attention: 0, all: 1 });
   });
 });
 

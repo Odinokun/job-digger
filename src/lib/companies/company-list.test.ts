@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  companiesHref,
   compareCompanyRows,
   compareRecentCompanyRows,
   isTrackedCompany,
+  matchesCompanyFilters,
   matchesCompanySearch,
   notReadSourceCount,
+  parseCompaniesFilters,
   parseCompaniesSort,
   parseCompaniesTab,
   type CompanyListItem,
@@ -69,6 +72,51 @@ describe("matchesCompanySearch", () => {
 
   it("ignores spaces around the query", () => {
     expect(matchesCompanySearch("Acme", " acme ")).toBe(true);
+  });
+});
+
+describe("parseCompaniesFilters", () => {
+  it("reads several filters from the address", () => {
+    expect(parseCompaniesFilters("link-only,errors")).toEqual([
+      "link-only",
+      "errors",
+    ]);
+  });
+
+  it("reads a list, as a Server Action gets it", () => {
+    expect(parseCompaniesFilters(["unsupported"])).toEqual(["unsupported"]);
+  });
+
+  it("gives every filter once and always in the same order", () => {
+    expect(parseCompaniesFilters("errors,link-only,errors")).toEqual([
+      "link-only",
+      "errors",
+    ]);
+  });
+
+  it("leaves out anything unknown", () => {
+    expect(parseCompaniesFilters("errors,hacked")).toEqual(["errors"]);
+    expect(parseCompaniesFilters([42, null, "errors"])).toEqual(["errors"]);
+    expect(parseCompaniesFilters(undefined)).toEqual([]);
+    expect(parseCompaniesFilters({})).toEqual([]);
+  });
+});
+
+describe("companiesHref", () => {
+  it("leaves out everything that is the default", () => {
+    expect(companiesHref({ tab: "tracked", query: " ", filters: [] })).toBe(
+      "/companies",
+    );
+  });
+
+  it("keeps the tab, the search and the filters", () => {
+    expect(
+      companiesHref({
+        tab: "not-tracked",
+        query: " R&D ",
+        filters: ["link-only", "errors"],
+      }),
+    ).toBe("/companies?tab=not-tracked&q=R%26D&filter=link-only,errors");
   });
 });
 
@@ -168,5 +216,50 @@ describe("company sources", () => {
     const reference = { ...unsupported, isReferenceOnly: true };
 
     expect(notReadSourceCount([unsupported, reference])).toBe(1);
+  });
+
+  // The same rules as in the list query (src/server/companies/list.ts).
+  describe("matchesCompanyFilters", () => {
+    const linkOnly = { ...unsupported, isReferenceOnly: true };
+    const failed = source({ lastCheck: "failed" });
+
+    it("matches everything without filters", () => {
+      expect(matchesCompanyFilters([], [])).toBe(true);
+    });
+
+    it("finds a page marked as link only", () => {
+      expect(matchesCompanyFilters([linkOnly], ["link-only"])).toBe(true);
+      expect(matchesCompanyFilters([unsupported], ["link-only"])).toBe(false);
+    });
+
+    it("ignores the mark on a page that is read now", () => {
+      const nowRead = { ...linkOnly, platform: "own_page" as const };
+
+      expect(matchesCompanyFilters([nowRead], ["link-only"])).toBe(false);
+    });
+
+    it("finds a tracked source whose last check failed", () => {
+      expect(matchesCompanyFilters([failed], ["errors"])).toBe(true);
+      expect(
+        matchesCompanyFilters([{ ...failed, isTracked: false }], ["errors"]),
+      ).toBe(false);
+      expect(
+        matchesCompanyFilters([source({ lastCheck: "ok" })], ["errors"]),
+      ).toBe(false);
+    });
+
+    it("finds an unsupported page that is not marked as link only", () => {
+      expect(matchesCompanyFilters([unsupported], ["unsupported"])).toBe(true);
+      expect(matchesCompanyFilters([linkOnly], ["unsupported"])).toBe(false);
+    });
+
+    it("needs every filter, each met by any of the sources", () => {
+      expect(
+        matchesCompanyFilters([failed, linkOnly], ["link-only", "errors"]),
+      ).toBe(true);
+      expect(matchesCompanyFilters([failed], ["link-only", "errors"])).toBe(
+        false,
+      );
+    });
   });
 });
