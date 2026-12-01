@@ -74,7 +74,10 @@ test.beforeAll(async ({ browser }) => {
   const page = await browser.newPage();
 
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const dialog = page.getByRole("dialog", { name: "Add company" });
   await dialog.getByLabel("Company website").fill("discord.com");
   await dialog.getByLabel("Company name").fill("Discord");
@@ -99,7 +102,10 @@ test.beforeAll(async ({ browser }) => {
   // A page nothing can read: the card on Not tracked shows the Unsupported page
   // label as orange text.
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   await dialog.getByLabel("Company website").fill("acme.example");
   await dialog.getByLabel("Company name").fill("Acme");
   await dialog.getByLabel("Career page").fill("acme.example/careers");
@@ -129,7 +135,10 @@ test("every page has no WCAG A/AA violations in both themes", async ({
 
     await test.step(`${colorScheme} Add company dialog`, async () => {
       await page.goto("/companies");
-      await page.getByRole("button", { name: "Add company" }).click();
+      await page
+        .getByRole("main")
+        .getByRole("button", { name: "Add company" })
+        .click();
       await expect(
         page.getByRole("dialog", { name: "Add company" }),
       ).toBeVisible();

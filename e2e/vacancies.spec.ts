@@ -26,7 +26,10 @@ test("a Greenhouse board turns into unread vacancies that can be read and favori
 }) => {
   // Adding: the board address gives the name itself, Greenhouse is supported.
   await page.goto("/companies");
-  await page.getByRole("button", { name: "Add company" }).click();
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
   const addDialog = page.getByRole("dialog", { name: "Add company" });
 
   await addDialog.getByLabel("Company website").fill(BOARD_URL);
