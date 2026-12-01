@@ -34,6 +34,8 @@
     "markAsUnread": "Mark as unread",
     "favorite": "Favorite",
     "unfavorite": "Remove from Favorites",
+    "markAsApplied": "Mark as applied",
+    "unmarkApplied": "Remove applied mark",
     "loading": "Loading vacancies…",
     "markAllRead": {
       "open": "Mark all as read",

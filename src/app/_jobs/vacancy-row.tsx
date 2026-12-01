@@ -1,6 +1,6 @@
 "use client";
 
-import { Chip } from "@heroui/react";
+import { Chip, cn } from "@heroui/react";
 import { useFormatter, useTranslations } from "next-intl";
 
 import type {
@@ -12,9 +12,13 @@ import { VacancyActions } from "./vacancy-actions";
 
 /**
  * One row of the Jobs list: the title as a link to the original, the company,
- * the location, the discovery date and the Read and Favorite actions. An unread
+ * the location, the discovery date and the row actions. An unread
  * vacancy has a bolder title and a dot in the attention colour before it - on
  * the All and Favorites tabs that is what sets it apart from a read one.
+ *
+ * On Favorites an applied vacancy is muted: it needs no more action, but stays in its
+ * place. Muted text, not `opacity`: opacity would also fade the buttons and bring the
+ * contrast below 4.5:1 (task vacancy-applied-button).
  *
  * The title, company and location come from other sites, so they render only as
  * text - JSX escapes them itself. The link opens in a new tab with
@@ -23,11 +27,14 @@ import { VacancyActions } from "./vacancy-actions";
 interface VacancyRowProps {
   vacancy: VacancyListItem;
   onMark: (patch: VacancyPatch) => void;
+  /** Whether the Applied mark is shown and offered - only on the Favorites tab. */
+  showsApplied: boolean;
 }
 
-export function VacancyRow({ vacancy, onMark }: VacancyRowProps) {
+export function VacancyRow({ vacancy, onMark, showsApplied }: VacancyRowProps) {
   const t = useTranslations("JobsPage");
   const format = useFormatter();
+  const isMuted = showsApplied && vacancy.isApplied;
 
   // From `sm` (640px) the date and the actions are always on the right: a long
   // title wraps inside the left block (`min-w-0`) instead of pushing them to a
@@ -61,11 +68,11 @@ export function VacancyRow({ vacancy, onMark }: VacancyRowProps) {
               href={vacancy.url}
               target="_blank"
               rel="noopener noreferrer"
-              className={
-                vacancy.isRead
-                  ? "underline-offset-2 hover:underline"
-                  : "font-semibold underline-offset-2 hover:underline"
-              }
+              className={cn(
+                "underline-offset-2 hover:underline",
+                !vacancy.isRead && "font-semibold",
+                isMuted && "text-muted",
+              )}
             >
               {vacancy.title}
             </a>
@@ -79,7 +86,7 @@ export function VacancyRow({ vacancy, onMark }: VacancyRowProps) {
             a separator between them (audit, B3) - before, both had the same
             colour and read as one phrase. */}
           <div className="flex flex-wrap gap-x-2 text-hint text-muted">
-            <span className="font-medium text-foreground">
+            <span className={cn("font-medium", !isMuted && "text-foreground")}>
               {vacancy.companyName}
             </span>
             <span aria-hidden>·</span>
@@ -98,7 +105,11 @@ export function VacancyRow({ vacancy, onMark }: VacancyRowProps) {
         >
           {format.dateTime(vacancy.firstDetectedAt, { dateStyle: "medium" })}
         </time>
-        <VacancyActions vacancy={vacancy} onMark={onMark} />
+        <VacancyActions
+          vacancy={vacancy}
+          onMark={onMark}
+          showsApplied={showsApplied}
+        />
       </div>
     </div>
   );
