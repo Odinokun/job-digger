@@ -87,11 +87,20 @@ While a page reads its data, placeholders stand in for it:
 
 - `loading.tsx` - the Jobs placeholder: the real heading, the tabs and eight HeroUI
   `Skeleton` rows shaped like `_jobs/vacancy-row.tsx`;
-- `companies/loading.tsx` - the same for Companies: four cards.
+- `companies/loading.tsx` - the same for Companies: four cards;
+- `settings/loading.tsx` - the same for Settings: the real section headings.
+
+Every page needs its own: without one Next takes the nearest up the tree, the Jobs
+placeholder with the Jobs heading.
 
 Next shows `loading.tsx` at once on navigation and swaps in the page when it is
 ready (`node_modules/next/dist/docs/01-app/03-api-reference/03-file-conventions/loading.md`).
 Screen readers get `aria-busy` and a hidden `role="status"` with text.
+
+**The page does not move sideways between screens.** Room for the scrollbar is reserved
+(`scrollbar-gutter: stable` on `html` in `globals.css`): otherwise the centred content
+shifts by half the scrollbar between a page that scrolls and one that does not.
+`e2e/layout-shift.spec.ts` checks this with visible scrollbars.
 
 **We draw the button spinner ourselves.** `isPending` on a HeroUI `Button` only
 disables clicks (`status-pending` = `pointer-events-none`) and adds no spinner. As in

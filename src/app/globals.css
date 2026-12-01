@@ -209,6 +209,14 @@
   --backdrop: rgba(0, 0, 0, 0.8);
 }
 
+/* Room for the scrollbar is always reserved: otherwise a page that scrolls is narrower
+   than one that does not, and the centred content jumps between them. Scrollbars laid
+   over the content (macOS without a mouse, phones) take no room, and this changes
+   nothing there. */
+html {
+  scrollbar-gutter: stable;
+}
+
 /* The card. This overrides a library class, not a token: in HeroUI `.card` has
    only a shadow, no border at all, and its radius equals the button's
    (components/card.css). When HeroUI is updated this block has to be reread - that
