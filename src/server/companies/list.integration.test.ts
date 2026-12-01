@@ -649,10 +649,10 @@ describe("company filters", () => {
     const userId = await seedCompanies();
     const asked = {
       userId,
-      tab: "all",
-      filters: ["errors"],
+      tab: "all" as const,
+      filters: ["errors" as const],
       limit: 1,
-    } as const;
+    };
 
     const first = await listCompanies(testDb, asked);
     const next = await listCompanies(testDb, {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
@@ -17,9 +18,12 @@ import { useCompaniesBoardLink } from "@/app/components/companies-board-link";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { isBusy } from "@/lib/checks/status-poller";
 import {
+  companiesHref,
   compareCompanyRows,
   compareRecentCompanyRows,
+  matchesCompanyFilters,
   matchesCompanySearch,
+  type CompaniesFilter,
   type CompaniesSort,
   type CompaniesTab,
   type CompanyListItem,
@@ -38,6 +42,7 @@ import { AddCompanyDialog } from "./add-company-dialog";
 import { CheckAllButton } from "./check-all-button";
 import { FindNewPagesButton } from "./find-new-pages-button";
 import { CompaniesList } from "./companies-list";
+import { CompanyFilters } from "./company-filters";
 import { CompanySearch } from "./company-search";
 import { CompanySort } from "./company-sort";
 
@@ -60,11 +65,16 @@ interface CompaniesBoardProps {
   hasTracked: boolean;
   /** Whether Not tracked has at least one company - otherwise Find new pages is disabled. */
   hasNotTracked: boolean;
+  /** Whether there is any company at all - otherwise there is nothing to narrow or sort. */
+  hasCompanies: boolean;
   /** The order from the cookie - the one `initialItems` came in. */
   sort: CompaniesSort;
   sortLabels: { group: string } & Record<CompaniesSort, string>;
-  /** The name search on the All tab; an empty string on the other tabs. */
+  /** The name search from the URL, one for all tabs; an empty string is no search. */
   query: string;
+  /** The filters from the URL, one set for all tabs. */
+  filters: CompaniesFilter[];
+  filterLabels: { group: string } & Record<CompaniesFilter, string>;
   searchLabels: {
     open: string;
     field: string;
@@ -101,24 +111,28 @@ export function CompaniesBoard({
   statusLabels,
   hasTracked,
   hasNotTracked,
+  hasCompanies,
   sort,
   sortLabels,
   query,
+  filters,
+  filterLabels,
   searchLabels,
 }: CompaniesBoardProps) {
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
 
-  // A new search or order means a new list from the first batch. Not through `key`,
-  // as with the tab: remounting would take focus off the search field mid-typing, or
-  // off the order button just pressed. The state is reset during render when the
-  // prop changes
+  // A new search, filter or order means a new list from the first batch. Not through
+  // `key`, as with the tab: remounting would take focus off the search field
+  // mid-typing, or off the button just pressed. The state is reset during render when
+  // the prop changes
   // (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
-  const [shownQuery, setShownQuery] = useState(query);
-  const [shownSort, setShownSort] = useState(sort);
-  if (query !== shownQuery || sort !== shownSort) {
-    setShownQuery(query);
-    setShownSort(sort);
+  const listKey = JSON.stringify([query, filters, sort]);
+  // The filters come as a new array on every server render; this one changes only
+  // with its value, so it is safe in dependencies.
+  const [shown, setShown] = useState({ listKey, filters });
+  if (listKey !== shown.listKey) {
+    setShown({ listKey, filters });
     setItems(initialItems);
     setCursor(initialCursor);
   }
@@ -126,10 +140,49 @@ export function CompaniesBoard({
   // The pressed button changes at once; the list follows with the server response.
   const [isSorting, startSorting] = useTransition();
   const [chosenSort, setChosenSort] = useOptimistic(sort);
-  const latestSort = useRef(sort);
+  const shownFilters = shown.filters;
+  // What is shown by the time a response arrives.
+  const latest = useRef({ listKey, sort, query, filters });
   useEffect(() => {
-    latestSort.current = sort;
-  }, [sort]);
+    latest.current = { listKey, sort, query, filters: shownFilters };
+  }, [listKey, sort, query, shownFilters]);
+
+  // The search and the filters live in the URL together, and either may change while
+  // the other is still on its way: the next address is built from the last one asked
+  // for, not from the one shown.
+  const router = useRouter();
+  const [isNarrowing, startNarrowing] = useTransition();
+  const [chosenFilters, setChosenFilters] = useOptimistic(filters);
+  const asked = useRef({ query, filters });
+  useEffect(() => {
+    // Not while a newer address is on its way: that would drop its half of the change.
+    if (!isNarrowing) asked.current = { query, filters: shownFilters };
+  }, [isNarrowing, query, shownFilters]);
+
+  /** `replace`, not `push`: every letter would end up in the browser history. */
+  const narrow = useCallback(
+    (change: { query?: string; filters?: CompaniesFilter[] }) => {
+      const next = { ...asked.current, ...change };
+      asked.current = next;
+
+      startNarrowing(() => {
+        setChosenFilters(next.filters);
+        router.replace(companiesHref({ tab, ...next }), { scroll: false });
+      });
+    },
+    [router, tab, setChosenFilters],
+  );
+
+  const search = useCallback(
+    (text: string) => narrow({ query: text }),
+    [narrow],
+  );
+
+  const chooseFilters = useCallback(
+    (next: CompaniesFilter[]) => narrow({ filters: next }),
+    [narrow],
+  );
+
   // A new company whose card should start the first check by itself (task 5.09).
   const [firstCheckId, setFirstCheckId] = useState<string | null>(null);
   const showActionFailed = useActionFailedToast();
@@ -144,17 +197,22 @@ export function CompaniesBoard({
   // loaded batches.
   useEffect(() => {
     if (wasCheckRunning.current && !isCheckRunning) {
-      void reloadCompaniesAction(tab, shownCount, query, sort).then(
-        (result) => {
-          // The order changed meanwhile: the list has been read again in the new one.
-          if (!result.ok || latestSort.current !== sort) return;
-          setItems(result.items);
-          setCursor(result.nextCursor);
-        },
-      );
+      void reloadCompaniesAction(
+        tab,
+        shownCount,
+        query,
+        sort,
+        shownFilters,
+      ).then((result) => {
+        // The search, a filter or the order changed meanwhile: the list has been
+        // read again with the new one.
+        if (!result.ok || latest.current.listKey !== listKey) return;
+        setItems(result.items);
+        setCursor(result.nextCursor);
+      });
     }
     wasCheckRunning.current = isCheckRunning;
-  }, [isCheckRunning, tab, shownCount, query, sort]);
+  }, [isCheckRunning, tab, shownCount, query, sort, shownFilters, listKey]);
 
   const chooseSort = useCallback(
     (next: CompaniesSort) => {
@@ -167,6 +225,20 @@ export function CompaniesBoard({
   );
 
   /**
+   * Whether the list would show the row now. Through the ref, so that `applyRow`
+   * stays the same function: the Edit dialog hands its result over in an effect that
+   * depends on it, and a new function would put an old row back.
+   */
+  const matches = useCallback((row: CompanyListItem) => {
+    const { query, filters } = latest.current;
+
+    return (
+      matchesCompanySearch(row.name, query) &&
+      matchesCompanyFilters(row.sources, filters)
+    );
+  }, []);
+
+  /**
    * The row an action touched replaces its previous version.
    *
    * Only the row, not the whole list: a re-read would drop the loaded batches,
@@ -177,25 +249,25 @@ export function CompaniesBoard({
    * The name or the date added sets the position, so what is shown is re-sorted in
    * the same order as the query. A company that comes after everything
    * loaded stays at the end of the list until the next read from the server puts
-   * it in place. During a search, a row whose name does not match the search (a
-   * company added or renamed in Edit) is removed too - the server would not have
-   * shown it either.
+   * it in place. A row that does not match the search or the filters (a company
+   * renamed in Edit, or one whose check has just passed under Has errors) is removed
+   * too - the server would not have shown it either.
    */
   const applyRow = useCallback(
     (companyId: string, row: CompanyListItem | null) => {
       setItems((shown) => {
         const without = shown.filter((company) => company.id !== companyId);
 
-        return row && matchesCompanySearch(row.name, query)
+        return row && matches(row)
           ? [...without, row].sort(
-              latestSort.current === "recent"
+              latest.current.sort === "recent"
                 ? compareRecentCompanyRows
                 : compareCompanyRows,
             )
           : without;
       });
     },
-    [query],
+    [matches],
   );
 
   /**
@@ -230,12 +302,12 @@ export function CompaniesBoard({
       }
 
       // A card that stayed in the list starts the first check by itself (on All a
-      // tracked company is in the list too, if it matches the search); otherwise
-      // the check starts from here.
+      // tracked company is in the list too), if it matches the search and the filters;
+      // otherwise the check starts from here.
       const isShown =
         added !== null &&
         (tab === "tracked" || tab === "all") &&
-        matchesCompanySearch(added.name, query);
+        matches(added);
 
       if (isShown) {
         setFirstCheckId(firstCheck);
@@ -248,7 +320,7 @@ export function CompaniesBoard({
         }
       });
     },
-    [applyRow, tab, query, showActionFailed],
+    [applyRow, tab, matches, showActionFailed],
   );
 
   // Add company in the header does the same as the button on this page. A layout
@@ -278,24 +350,43 @@ export function CompaniesBoard({
   );
 
   const loadMore = useCallback(() => {
-    // While the order is changing, the cursor still belongs to the old one, and the
+    // While the list is changing, the cursor still belongs to the old one, and the
     // batch would be appended to the new list.
-    if (!cursor || isSorting) {
+    if (!cursor || isSorting || isNarrowing) {
       return;
     }
 
     startTransition(async () => {
-      const result = await loadMoreCompaniesAction(tab, cursor, query, sort);
+      const result = await loadMoreCompaniesAction(
+        tab,
+        cursor,
+        query,
+        sort,
+        shownFilters,
+      );
 
       if (!result.ok) {
         showActionFailed();
         return;
       }
 
+      // The list has changed meanwhile, for example the typing has reached the URL.
+      if (latest.current.listKey !== listKey) return;
+
       setItems((shown) => [...shown, ...result.items]);
       setCursor(result.nextCursor);
     });
-  }, [cursor, isSorting, tab, query, sort, showActionFailed]);
+  }, [
+    cursor,
+    isSorting,
+    isNarrowing,
+    tab,
+    query,
+    sort,
+    shownFilters,
+    listKey,
+    showActionFailed,
+  ]);
 
   return (
     <>
@@ -328,21 +419,27 @@ export function CompaniesBoard({
 
       <div className="mt-4">{tabs}</div>
 
-      {/* Search only on the All tab. The order stays during a search that found
-          nothing, so the row does not jump; without companies there is nothing to
-          sort. */}
-      {tab === "all" || items.length > 0 ? (
-        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
-          {tab === "all" ? (
-            <CompanySearch query={query} labels={searchLabels} />
-          ) : null}
-          {items.length > 0 || query !== "" ? (
+      {/* The same row on every tab, an empty one too, so that nothing jumps between
+          tabs; without companies there is nothing to narrow or sort. */}
+      {hasCompanies || items.length > 0 ? (
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+          <CompanyFilters
+            chosen={chosenFilters}
+            onChange={chooseFilters}
+            labels={filterLabels}
+          />
+          <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-2">
+            <CompanySearch
+              query={query}
+              onSearch={search}
+              labels={searchLabels}
+            />
             <CompanySort
               current={chosenSort}
               onChange={chooseSort}
               labels={sortLabels}
             />
-          ) : null}
+          </div>
         </div>
       ) : null}
 
@@ -350,7 +447,7 @@ export function CompaniesBoard({
         tab={tab}
         items={items}
         hasMore={cursor !== null}
-        isLoadingMore={isPending || isSorting}
+        isLoadingMore={isPending || isSorting || isNarrowing}
         onLoadMore={loadMore}
         onSaved={applyRow}
         onDeleted={removeRow}

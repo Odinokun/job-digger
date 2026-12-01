@@ -2,8 +2,7 @@
 
 import { Magnifier, Xmark } from "@gravity-ui/icons";
 import { SearchField } from "@heroui/react";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState } from "react";
 
 import { IconButton } from "@/app/components/icon-button";
 
@@ -13,47 +12,36 @@ const TYPING_PAUSE_MS = 300;
 interface CompanySearchProps {
   /** The search from the page URL - what the list shows now. */
   query: string;
+  /** Puts the search into the page URL; has to be stable between renders. */
+  onSearch: (query: string) => void;
   labels: { open: string; field: string; placeholder: string; close: string };
 }
 
-/** The All tab URL with the search; an empty search means no parameter. */
-function hrefOf(query: string): string {
-  const text = query.trim();
-
-  return text === ""
-    ? "/companies?tab=all"
-    : `/companies?tab=all&q=${encodeURIComponent(text)}`;
-}
-
 /**
- * Company search by name on the All tab (task companies-search): the magnifier
+ * Company search by name (task companies-search), one for all tabs: the magnifier
  * opens the field, and the list filters while the user types.
  *
  * The server searches, not the shown list: there are hundreds of companies, and
- * only the first 50 are loaded. The search lives in the URL (`?tab=all&q=...`),
- * like the tab, so it survives a reload; `router.replace`, not `push`, so that
- * every letter does not end up in the browser history. The list is re-read after
- * a pause in typing, not on every letter.
+ * only the first 50 are loaded. The search lives in the URL (`?q=...`), like the
+ * tab, so it survives a reload. The list is re-read after a pause in typing, not on
+ * every letter.
  */
-export function CompanySearch({ query, labels }: CompanySearchProps) {
-  const router = useRouter();
+export function CompanySearch({ query, onSearch, labels }: CompanySearchProps) {
   const [isOpen, setIsOpen] = useState(query !== "");
+  // Focus only for a field the user has just opened: on another tab or after a reload
+  // an open field must not take it.
+  const [wasOpenedHere, setWasOpenedHere] = useState(false);
   const [value, setValue] = useState(query);
-  const [, startNavigation] = useTransition();
 
   useEffect(() => {
     if (value.trim() === query.trim()) {
       return;
     }
 
-    const timer = setTimeout(() => {
-      startNavigation(() => {
-        router.replace(hrefOf(value), { scroll: false });
-      });
-    }, TYPING_PAUSE_MS);
+    const timer = setTimeout(() => onSearch(value), TYPING_PAUSE_MS);
 
     return () => clearTimeout(timer);
-  }, [value, query, router]);
+  }, [value, query, onSearch]);
 
   function close() {
     setValue("");
@@ -66,7 +54,10 @@ export function CompanySearch({ query, labels }: CompanySearchProps) {
         size="sm"
         variant="tertiary"
         label={labels.open}
-        onPress={() => setIsOpen(true)}
+        onPress={() => {
+          setWasOpenedHere(true);
+          setIsOpen(true);
+        }}
       >
         <Magnifier />
       </IconButton>
@@ -86,7 +77,7 @@ export function CompanySearch({ query, labels }: CompanySearchProps) {
         aria-label={labels.field}
         value={value}
         onChange={setValue}
-        autoFocus
+        autoFocus={wasOpenedHere}
         className="min-w-0 flex-1"
       >
         <SearchField.Group className="h-8">

@@ -73,8 +73,16 @@
       "name": "A-Z",
       "recent": "Recently added"
     },
+    "filters": {
+      "label": "Filter companies",
+      "linkOnly": "Link only",
+      "errors": "Has errors",
+      "unsupported": "Unsupported page"
+    },
     "emptyAll": "No companies yet.",
-    "emptySearch": "No company name contains “{query}”.",
+    "emptySearch": "No company name on this tab contains “{query}”.",
+    "emptyFilters": "No company on this tab matches the filters.",
+    "emptySearchAndFilters": "No company on this tab matches the filters and has “{query}” in its name.",
     "emptyTracked": "No company is tracked yet.",
     "emptyNotTracked": "Every company has at least one career page that is tracked.",
     "emptyAttention": "Nothing needs attention: every career page is read and none keeps failing.",

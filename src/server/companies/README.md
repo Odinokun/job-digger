@@ -120,7 +120,7 @@ cost more, and the button needs only the fact.
 ([`lib/pagination`](../../lib/pagination/cursor.ts)): an unusable value means "start from
 the beginning", not an error.
 
-**Name search** (`query`, the All tab, task companies-search) is `ilike` on
+**Name search** (`query`, on every tab, task companies-search) is `ilike` on
 `companies.name`: the name contains the search string regardless of case. `%`, `_` and `\`
 in the string are escaped with a backslash, so "50%" looks for exactly "50%", not for
 everything. The string is trimmed at the edges and to 100 characters; an empty one adds no
@@ -128,6 +128,16 @@ condition. The next batch asks for the same `query`; the cursor does not depend 
 search. The All tab is `tabCondition` without a condition; its number in
 `countCompaniesByTab` is `count(*)`. The same rule on the client is `matchesCompanySearch`
 (`src/lib/companies/company-list.ts`).
+
+**Filters** (`filters`, task companies-filters) are one `exists` on `career_sources` each,
+joined with `and`: every filter needs a source of its own, not one source for all. So Link
+only with Unsupported page finds a company that has both kinds of page. `errors` is the
+rule of the Has errors badge, where one failure is enough; Needs attention needs two.
+`link-only` and `unsupported` split the unread pages by the Link only mark. The mark stays
+on a page that got a recipe later, so `link-only` also asks for the platform. As with the
+search, the cursor does not depend on them, and the client repeats the rules in
+`matchesCompanyFilters`. With `query` or `filters`, `countCompaniesByTab` counts only the
+companies found; the page asks for the full numbers separately.
 
 **`findCompanyInTab` reads one row separately.** After saving in the Edit modal or adding a
 company, the list replaces exactly that row without re-reading the loaded batches. `null`

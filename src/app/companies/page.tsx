@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 
 import {
   COMPANIES_SORT_COOKIE_NAME,
+  parseCompaniesFilters,
   parseCompaniesSort,
   parseCompaniesTab,
   type DiscoveryStatus,
@@ -35,8 +36,10 @@ export default async function CompaniesPage({
   const t = await getTranslations("CompaniesPage");
   const params = await searchParams;
   const tab = parseCompaniesTab(params.tab);
-  // Search only on the All tab; `q` in the URL of another tab is ignored.
-  const query = tab === "all" && typeof params.q === "string" ? params.q : "";
+  const query = typeof params.q === "string" ? params.q : "";
+  const filters = parseCompaniesFilters(params.filter);
+  const isSearching = query.trim() !== "";
+  const isNarrowed = isSearching || filters.length > 0;
 
   const sort = parseCompaniesSort(
     (await cookies()).get(COMPANIES_SORT_COOKIE_NAME)?.value,
@@ -44,9 +47,11 @@ export default async function CompaniesPage({
 
   const db = getDb();
   const user = await getSystemUser(db);
-  const [{ items: companies, nextCursor }, counts] = await Promise.all([
-    listCompanies(db, { userId: user.id, tab, query, sort }),
-    countCompaniesByTab(db, user.id),
+  const totals = countCompaniesByTab(db, user.id);
+  const [{ items: companies, nextCursor }, total, found] = await Promise.all([
+    listCompanies(db, { userId: user.id, tab, query, filters, sort }),
+    totals,
+    isNarrowed ? countCompaniesByTab(db, user.id, { query, filters }) : totals,
   ]);
 
   const platformLabels = getPlatformLabels(t);
@@ -67,9 +72,10 @@ export default async function CompaniesPage({
       title={t("title")}
       tabs={
         <CompaniesTabs
-          current={tab}
+          view={{ tab, query, filters }}
           label={t("tabsLabel")}
-          counts={counts}
+          counts={found}
+          hasAttention={total.attention > 0}
           labels={{
             tracked: t("tracked"),
             notTracked: t("notTracked"),
@@ -80,20 +86,23 @@ export default async function CompaniesPage({
       }
       initialItems={companies}
       initialCursor={nextCursor}
-      // An empty search result explains what was not found instead of saying
-      // "no companies yet".
+      // An empty result of a search or filters says so instead of "no companies yet":
+      // both stay on when the tab changes and are easy to forget.
       emptyLabel={
-        query.trim() === ""
-          ? t(EMPTY_LABELS[tab])
-          : t("emptySearch", { query: query.trim() })
+        isSearching
+          ? t(filters.length > 0 ? "emptySearchAndFilters" : "emptySearch", {
+              query: query.trim(),
+            })
+          : t(filters.length > 0 ? "emptyFilters" : EMPTY_LABELS[tab])
       }
       listHeading={t(TAB_LABELS[tab])}
       loadMoreLabel={t("loadMore")}
       noSourcesLabel={t("noSources")}
       platformLabels={platformLabels}
       statusLabels={statusLabels}
-      hasTracked={counts.tracked > 0}
-      hasNotTracked={counts.notTracked > 0}
+      hasTracked={total.tracked > 0}
+      hasNotTracked={total.notTracked > 0}
+      hasCompanies={total.all > 0}
       sort={sort}
       sortLabels={{
         group: t("sort.label"),
@@ -101,6 +110,13 @@ export default async function CompaniesPage({
         recent: t("sort.recent"),
       }}
       query={query}
+      filters={filters}
+      filterLabels={{
+        group: t("filters.label"),
+        "link-only": t("filters.linkOnly"),
+        errors: t("filters.errors"),
+        unsupported: t("filters.unsupported"),
+      }}
       searchLabels={{
         open: t("search"),
         field: t("searchLabel"),

@@ -20,7 +20,7 @@ The server side of companies (duplicates in the database, lists, adding):
 | `suggest.ts`  | `suggestCompanyFields` - suggestions for the modal fields from one address       |
 | `career-source.ts` | `prepareCareerSource` - a source's address, label, platform and duplicate within the company |
 | `name.ts`     | `normalizeCompanyName` and `sameCompanyName` - when two names are one company    |
-| `company-list.ts` | List row types, the tab and `discovery_status` enums, `parseCompaniesTab`, the list orders (`COMPANIES_SORTS`, `parseCompaniesSort`, the cookie name, `compareCompanyRows`, `compareRecentCompanyRows`), `matchesCompanySearch` - the All tab search rule on the client, the same as in the query |
+| `company-list.ts` | List row types, the tab and `discovery_status` enums, `parseCompaniesTab`, the list orders (`COMPANIES_SORTS`, `parseCompaniesSort`, the cookie name, `compareCompanyRows`, `compareRecentCompanyRows`), the filters (`COMPANIES_FILTERS`, `parseCompaniesFilters`), `companiesHref` - the page address with the tab, search and filters, `matchesCompanySearch` and `matchesCompanyFilters` - the search and filter rules on the client, the same as in the query |
 | `company-status.ts` | `companyCheckStatus` - the status on Tracked: OK, Has errors, Checking or nothing before the first check; `cardStatusBadge` - which state gets the card's single coloured badge, while unread pages are shown as text (UI audit, A6) |
 
 ## Why this is not in `src/server`

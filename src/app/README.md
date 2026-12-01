@@ -45,7 +45,8 @@ in the sections below and in the READMEs of the server code.
   status Not checked, Not found, Unsupported, Check failed or Possible page; an
   empty Not tracked is the goal. Needs attention is a view across both
   (`needsAttentionSubquery` in `server/companies/list.ts`), and All lists every
-  company, with search. Cards go by name or recently added first; there are only these
+  company. One search by name and one set of filters work on every tab; an empty tab says
+  when they are the reason. Cards go by name or recently added first; there are only these
   two orders. Removing the last source in Edit moves the
   company to Not tracked with the status Not checked. There is no separate page for
   a source.
@@ -270,20 +271,35 @@ The Companies page keeps its own components next to it, in `companies/`:
 
 - `companies-tabs.tsx` - the Tracked / Not tracked / Needs attention / All tabs; a
   server component. Needs attention shows only when such companies exist or the tab is
-  open. All lists every company and comes last, as on Jobs (task companies-search).
+  open; a search or filters do not hide it. All lists every company and comes last, as on
+  Jobs (task companies-search). A tab link keeps the search and the filters, and the
+  numbers count only what they found. The number in the menu, Check all and Find new pages
+  go by all companies.
+- `company-filters.tsx` - Link only, Has errors and Unsupported page (task
+  companies-filters); a client component on HeroUI `ToggleButtonGroup` with
+  `selectionMode="multiple"`. A company has to meet every pressed filter. The filters live
+  in the URL (`?filter=errors,link-only`). They share the row under the tabs with the
+  search and the order, and the row is the same on every tab; it is hidden while there are
+  no companies at all. `companies-board.tsx` changes the address for both the search and
+  the filters, building it from the last one asked for, so a filter pressed while a search
+  is still loading does not drop it. A row that stops matching (`matchesCompanyFilters`)
+  leaves the shown list. `applyRow` reads the search and the filters through a ref and
+  stays the same function: the Edit dialog has it in effect dependencies and would hand
+  over its old row again.
 - `company-sort.tsx` - the order of the cards, A-Z or Recently added, under the tabs; a
   client component (task companies-sorting). The choice lives in the `companies-sort`
   cookie, one for all tabs. `setCompaniesSortAction` writes it, Next re-renders the page
   in the same response, and the board starts over from the first batch; `useOptimistic`
   moves the pressed button at once. Load more sends the order along and waits while it
-  changes, because a cursor fits only the order it was made in. Hidden when there are
-  no companies to sort.
-- `company-search.tsx` - search by name, only on the All tab; a client component. The
+  changes, because a cursor fits only the order it was made in.
+- `company-search.tsx` - search by name, one for all tabs; a client component. The
   magnifier (`IconButton`) opens a HeroUI `SearchField`, the cross closes it and clears
   the search, Escape in the field clears the text. The server searches (`listCompanies`,
   `query`), because only the first 50 companies are loaded. The search lives in the URL
-  (`?tab=all&q=...`) and changes through `router.replace` after a 300 ms pause in
-  typing, not on every letter. On a new search `companies-board.tsx` resets the list to
+  (`?q=...`) and changes through `router.replace` after a 300 ms pause in
+  typing, not on every letter. The field takes the focus only when the magnifier opened
+  it, not on another tab or after a reload. On a new search, filter or order
+  `companies-board.tsx` resets the list to
   the first batch not with a `key`, as on a tab change, but by resetting state during
   render - remounting would take the focus away from the field. A row after Add or
   Edit stays in the shown list only if it matches the search (`matchesCompanySearch`,
@@ -735,7 +751,7 @@ on every element, so `border-b` already gives a line in the theme colour.
 
 **The Companies tabs are navigation, not `Tabs`.** The tab lives in the URL
 (`/companies`, `/companies?tab=not-tracked`, `?tab=attention`, `?tab=all`, with the
-search as `&q=...`), so it can be reloaded and sent as a link, and the list stays a
+search as `&q=...` and the filters as `&filter=...`), so it can be reloaded and sent as a link, and the list stays a
 server list. The semantics are also more honest: `nav` + `aria-current` describe moving
 between pages, while `role="tablist"` promises switching content in place. HeroUI
 `Tabs` is also `"use client"`.
@@ -943,7 +959,7 @@ first 50 companies in a server component, and the Server Action
 [`lib/pagination`](../lib/pagination/cursor.ts).
 
 **The list is a client component, because Load more adds rows to those already
-shown.** The cost: the extra rows disappear on reload, since the URL keeps only the tab.
+shown.** The cost: the extra rows disappear on reload, since the URL does not keep their number.
 Tabs, on the other hand, live in the URL, so switching between Tracked and Not tracked
 reads its own first batch from the server.
 

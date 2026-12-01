@@ -17,8 +17,8 @@ interface CompanySortProps {
 
 /**
  * The order of company cards: by name or the last added first (task
- * companies-sorting). `size="sm"` has the height of the search button next to it on
- * the All tab: 32 px, on a phone 36 px.
+ * companies-sorting). `size="sm"` has the height of the search button next to it:
+ * 32 px, on a phone 36 px.
  */
 export function CompanySort({ current, onChange, labels }: CompanySortProps) {
   return (

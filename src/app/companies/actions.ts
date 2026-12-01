@@ -6,6 +6,7 @@ import { runAction } from "@/app/action-result";
 import { revalidateHeaderCounts } from "@/app/components/header-counts";
 import {
   COMPANIES_SORT_COOKIE_NAME,
+  parseCompaniesFilters,
   parseCompaniesSort,
   parseCompaniesTab,
   type CompanyListItem,
@@ -220,14 +221,15 @@ function searchQuery(value: unknown): string | undefined {
  * The arguments come from the client and are not protected by anything: a
  * Server Action can be reached with a direct POST request, not only through the
  * button (Next docs, "Server Functions are reachable via direct POST
- * requests"). So the tab, the cursor and the search are parsed here, and the
- * user is taken on the server - it is never passed from the client.
+ * requests"). So the tab, the cursor, the search and the filters are parsed here,
+ * and the user is taken on the server - it is never passed from the client.
  */
 export async function loadMoreCompaniesAction(
   tab: unknown,
   after: unknown,
   query: unknown,
   sort: unknown,
+  filters: unknown,
 ): Promise<LoadMoreCompaniesResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
@@ -237,6 +239,7 @@ export async function loadMoreCompaniesAction(
       userId: user.id,
       tab: parseCompaniesTab(tab),
       query: searchQuery(query),
+      filters: parseCompaniesFilters(filters),
       // From the client, not the cookie: the cursor fits only the order it was made
       // in, and another browser tab may have changed the cookie since.
       sort: parseCompaniesSort(sort),
@@ -285,6 +288,7 @@ export async function reloadCompaniesAction(
   shown: unknown,
   query: unknown,
   sort: unknown,
+  filters: unknown,
 ): Promise<LoadMoreCompaniesResult> {
   const limit =
     typeof shown === "number" && Number.isInteger(shown) && shown > 0
@@ -299,6 +303,7 @@ export async function reloadCompaniesAction(
       userId: user.id,
       tab: parseCompaniesTab(tab),
       query: searchQuery(query),
+      filters: parseCompaniesFilters(filters),
       sort: parseCompaniesSort(sort),
       limit,
     });
