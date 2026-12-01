@@ -250,6 +250,7 @@
   },
   "SettingsPage": {
     "title": "Settings",
+    "loading": "Loading settings…",
     "appearance": {
       "title": "Appearance",
       "label": "Appearance",
