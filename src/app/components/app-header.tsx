@@ -72,7 +72,9 @@ export async function AppHeader() {
             <NavLink key={item.href} {...item} />
           ))}
         </nav>
-        <CheckProgress />
+        {/* From the md width only: on a phone the indicator goes after the page
+            title, where it does not squeeze the header (task header-add-company). */}
+        <CheckProgress className="ml-auto hidden md:block" />
         {/* Shown on every screen width, phones included (task header-add-company). */}
         <HeaderAddCompany platformLabels={platformLabels} />
         <MobileNav label={t("menu")} items={items} />

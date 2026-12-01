@@ -12,6 +12,7 @@ import { getLocale } from "next-intl/server";
 import "./globals.css";
 import { AppHeader } from "./components/app-header";
 import { CheckStatusProvider } from "./components/check-status-provider";
+import { CompaniesRevisionProvider } from "./components/companies-revision";
 import { CheckSummary } from "./components/check-summary";
 import { getUnreadCount } from "./components/header-counts";
 import { ThemeScript } from "./theme-script";
@@ -91,13 +92,15 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {/* Both the header and the pages need the general check state, so the
               provider wraps both. */}
           <CheckStatusProvider initialUnread={unread}>
-            <AppHeader />
-            {/* 64rem is the stock max-w-5xl token. Companies go in one column,
-                and at 80rem the vacancy rows and the History table stretched so
-                far that the date and the buttons came loose from the title. The
-                header keeps the same width. */}
-            <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
-            <CheckSummary />
+            <CompaniesRevisionProvider>
+              <AppHeader />
+              {/* 64rem is the stock max-w-5xl token. Companies go in one column,
+                  and at 80rem the vacancy rows and the History table stretched so
+                  far that the date and the buttons came loose from the title. The
+                  header keeps the same width. */}
+              <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+              <CheckSummary />
+            </CompaniesRevisionProvider>
           </CheckStatusProvider>
           {/* The notification region. Without the `queue` prop it takes the
               global queue - the same one `toast` writes to from any component. */}

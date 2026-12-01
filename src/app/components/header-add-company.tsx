@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "@gravity-ui/icons";
+import { Button } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useCallback } from "react";
 
@@ -10,30 +11,36 @@ import type { CareerPlatform } from "@/lib/companies/platform";
 
 import { IconButton } from "./icon-button";
 import { useActionFailedToast } from "./use-action-failed-toast";
+import { useCompaniesRevision } from "./companies-revision";
 
 /**
  * The header's Add company button and the modal it opens (task
  * header-add-company). The modal opens from any page and stays on the current one
  * after Save.
  *
- * The header is not a list, so the rows that come back from the modal have
- * nowhere to go: only the first check matters. It starts the way it does on the
- * Companies page when the card is not shown - without a button; the action's
- * response updates the header counters.
+ * The button has the same size and style as Mark all as read on the Jobs page.
+ * On a phone it is a plus sign only, to leave room for the menu and the check
+ * indicator.
+ *
+ * The header is not a list. A new company goes to the Companies page through the
+ * revision counter, and only the first check runs here, as on the Companies page
+ * without a button; the action's response updates the header counters.
  */
 interface HeaderAddCompanyProps {
   platformLabels: Record<CareerPlatform, string>;
 }
 
-// The header has no list to update after a source is added to an existing company.
-const ignoreSourceAdded = () => {};
-
 export function HeaderAddCompany({ platformLabels }: HeaderAddCompanyProps) {
   const t = useTranslations("Nav");
   const showActionFailed = useActionFailedToast();
+  const { bump } = useCompaniesRevision();
 
   const handleAdded = useCallback(
-    (_added: unknown, firstCheck: string | null) => {
+    (added: unknown, firstCheck: string | null) => {
+      if (added !== null) {
+        bump();
+      }
+
       if (firstCheck === null) {
         return;
       }
@@ -44,19 +51,35 @@ export function HeaderAddCompany({ platformLabels }: HeaderAddCompanyProps) {
         }
       });
     },
-    [showActionFailed],
+    [bump, showActionFailed],
   );
 
   return (
     <AddCompanyDialog
       tab="all"
       onAdded={handleAdded}
-      onSourceAdded={ignoreSourceAdded}
+      onSourceAdded={bump}
       platformLabels={platformLabels}
       renderTrigger={(open) => (
-        <IconButton variant="secondary" label={t("addCompany")} onPress={open}>
-          <Plus />
-        </IconButton>
+        <>
+          <Button
+            size="sm"
+            variant="secondary"
+            className="max-md:hidden"
+            onPress={open}
+          >
+            {t("addCompany")}
+          </Button>
+          <IconButton
+            size="sm"
+            variant="secondary"
+            label={t("addCompany")}
+            className="md:hidden"
+            onPress={open}
+          >
+            <Plus />
+          </IconButton>
+        </>
       )}
     />
   );

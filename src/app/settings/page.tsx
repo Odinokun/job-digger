@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { CheckProgress } from "@/app/components/check-progress";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { isSupportedLocale, defaultLocale } from "@/i18n/config";
@@ -28,9 +29,12 @@ export default async function SettingsPage() {
 
   return (
     <>
-      <h1 className="font-display text-3xl font-semibold tracking-tight">
-        {t("title")}
-      </h1>
+      <div className="flex flex-wrap items-center gap-4">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">
+          {t("title")}
+        </h1>
+        <CheckProgress className="md:hidden" />
+      </div>
 
       <section className="mt-8 flex flex-col gap-3">
         <h2 className="font-display text-lg font-semibold tracking-tight">

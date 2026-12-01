@@ -5,6 +5,7 @@ import { useNow } from "next-intl";
 import Link from "next/link";
 import { useCallback, useOptimistic, useState, useTransition } from "react";
 
+import { CheckProgress } from "@/app/components/check-progress";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import type { Cursor } from "@/lib/pagination/cursor";
 import {
@@ -276,9 +277,12 @@ export function JobsBoard({
 
   return (
     <>
-      <h1 className="font-display text-3xl font-semibold tracking-tight">
-        {title}
-      </h1>
+      <div className="flex flex-wrap items-center gap-4">
+        <h1 className="font-display text-3xl font-semibold tracking-tight">
+          {title}
+        </h1>
+        <CheckProgress className="md:hidden" />
+      </div>
 
       <div className="mt-4">
         <JobsTabs

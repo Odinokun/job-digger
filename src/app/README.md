@@ -105,11 +105,15 @@ goes back to its previous state and a failure notification appears.
 In `components/`:
 
 - `app-header.tsx` - the header with the app name and the menu; a server component.
-- `header-add-company.tsx` - the Add company icon button in the header, next to the
-  menu, on every screen width. It opens the same modal as the Companies page
+- `header-add-company.tsx` - the Add company button in the header, next to the menu,
+  on every screen width: a text button from md, a plus sign below it. Its size and style
+  match Mark all as read. It opens the same modal as the Companies page
   (`add-company-dialog.tsx`), from any page, and stays on the current page after Save.
-  The header has no list, so only the first check of a new company runs (as on the
-  Companies page, without a button). A client component.
+  The Companies list is re-read through `companies-revision.tsx`; the first check of a
+  new company runs without a button, as on the Companies page. A client component.
+- `companies-revision.tsx` - a counter that the header raises after a company is added
+  or a source is attached, so the Companies page re-reads its rows (the rows live in its
+  state). The provider wraps the header and the page in `layout.tsx`.
 - `use-action-failed-toast.ts` - a hook for the notification about an unexpected
   action failure ([Errors](#errors)).
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
@@ -125,8 +129,10 @@ In `components/`:
   that is `revalidatePath("/", "layout")`. Changes made by the queue rather than by
   the user arrive through polling - see `check-status-provider.tsx`: after a general
   check it refreshes the page, and the header with it.
-- `check-progress.tsx` - the "Checking 37/120" indicator in the header while a
-  general check runs; a client component that takes its state from `useCheckStatus`.
+- `check-progress.tsx` - the "Checking 37/120" indicator while a general check runs.
+  In the header from md width; below md it sits after the page title (Jobs, Companies,
+  History, Settings), because next to the Add company button it wrapped onto two lines
+  on a phone. A client component that takes its state from `useCheckStatus`.
   The wrapper with `role="status"` always exists and only its text appears: a screen
   reader announces changes only in a region that was already on the page.
 - `check-summary.tsx` - the summary of a general check as a "Check finished" toast

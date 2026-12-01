@@ -12,7 +12,7 @@ import { useCheckStatus } from "./check-status-provider";
  * (`check-status-provider.tsx`), and after Check all its response does, so the
  * indicator appears at once.
  */
-export function CheckProgress() {
+export function CheckProgress({ className }: { className?: string }) {
   const t = useTranslations("Nav");
   const { status } = useCheckStatus();
   const run = status?.run;
@@ -20,7 +20,7 @@ export function CheckProgress() {
   return (
     // The live region always exists and only its text appears: a screen reader
     // announces a change only in a region that was already on the page.
-    <div role="status" className="ml-auto text-sm text-muted">
+    <div role="status" className={`text-sm text-muted ${className ?? ""}`}>
       {run ? (
         <span className="flex items-center gap-2">
           <Spinner color="current" size="sm" />

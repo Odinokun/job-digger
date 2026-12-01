@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import type { ReactNode } from "react";
 
+import { CheckProgress } from "@/app/components/check-progress";
 import { useCheckStatus } from "@/app/components/check-status-provider";
+import { useCompaniesRevision } from "@/app/components/companies-revision";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { isBusy } from "@/lib/checks/status-poller";
 import {
@@ -124,6 +126,24 @@ export function CompaniesBoard({
     wasCheckRunning.current = isCheckRunning;
   }, [isCheckRunning, tab, shownCount, query]);
 
+  // A company added or changed from the header (companies-revision.tsx). The
+  // ref starts with the value on mount, so opening the page does not re-read.
+  const { revision } = useCompaniesRevision();
+  const seenRevision = useRef(revision);
+
+  useEffect(() => {
+    if (seenRevision.current === revision) {
+      return;
+    }
+
+    seenRevision.current = revision;
+    void reloadCompaniesAction(tab, shownCount, query).then((result) => {
+      if (!result.ok) return;
+      setItems(result.items);
+      setCursor(result.nextCursor);
+    });
+  }, [revision, tab, shownCount, query]);
+
   /**
    * The row an action touched replaces its previous version.
    *
@@ -241,9 +261,12 @@ export function CompaniesBoard({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">
-          {title}
-        </h1>
+        <div className="flex flex-wrap items-center gap-4">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">
+            {title}
+          </h1>
+          <CheckProgress className="md:hidden" />
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           {/* Check all on Tracked and Needs attention: Not tracked never takes
               part in a general check, and on Needs attention the check shows
