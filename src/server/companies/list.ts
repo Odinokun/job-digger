@@ -8,6 +8,7 @@ import {
   gte,
   ilike,
   inArray,
+  isNotNull,
   notExists,
   or,
   sql,
@@ -23,6 +24,7 @@ import {
 } from "../db/schema.ts";
 import { DB_TIME_PATTERN, dbTimeText } from "../db/time.ts";
 import type {
+  CompaniesFilter,
   CompaniesSort,
   CompaniesTab,
   CompanyListItem,
@@ -117,6 +119,50 @@ function tabCondition(db: NodePgDatabase, tab: CompaniesTab): SQL {
   const tracked = trackedSourceSubquery(db, companies.id);
 
   return tab === "tracked" ? exists(tracked) : notExists(tracked);
+}
+
+/**
+ * What a source has to be for the company to meet a filter (task companies-filters).
+ * The same rules on the client are in `matchesCompanyFilters`.
+ */
+const FILTER_SOURCES: Record<CompaniesFilter, SQL | undefined> = {
+  // The mark stays on a page that got a recipe later, hence the platform too.
+  "link-only": and(
+    eq(careerSources.platform, "unsupported"),
+    eq(careerSources.isReferenceOnly, true),
+  ),
+  // As the Has errors badge: one failure is enough, unlike on Needs attention.
+  errors: and(
+    eq(careerSources.isTracked, true),
+    isNotNull(careerSources.lastCheckedAt),
+    gte(careerSources.consecutiveFailures, 1),
+  ),
+  unsupported: and(
+    eq(careerSources.platform, "unsupported"),
+    eq(careerSources.isReferenceOnly, false),
+  ),
+};
+
+/** The condition for a company to meet every chosen filter. */
+function filterCondition(
+  db: NodePgDatabase,
+  filters: CompaniesFilter[] = [],
+): SQL | undefined {
+  return and(
+    ...filters.map((filter) =>
+      exists(
+        db
+          .select({ one: sql`1` })
+          .from(careerSources)
+          .where(
+            and(
+              eq(careerSources.companyId, companies.id),
+              FILTER_SOURCES[filter],
+            ),
+          ),
+      ),
+    ),
+  );
 }
 
 /** A longer search string is cut: no company name is that long. */
@@ -215,10 +261,11 @@ const COMPANY_ROW = {
 /**
  * A page of companies of one tab for one user.
  *
- * `sort` is the order; a cursor fits only the order it was made in. `after` is the cursor of the last row shown; without it the start of the list
- * is read. The value comes from the client, so it goes through `parseCursor`: an
- * unusable cursor means "start from the beginning", not an error. `query` is the
- * search by name (the All tab); the next page asks for it the same way.
+ * `sort` is the order; a cursor fits only the order it was made in. `after` is the
+ * cursor of the last row shown; without it the start of the list is read. The value
+ * comes from the client, so it goes through `parseCursor`: an unusable cursor means
+ * "start from the beginning", not an error. `query` is the search by name and
+ * `filters` narrow the tab; the next page asks for both the same way.
  */
 export async function listCompanies(
   db: NodePgDatabase,
@@ -226,6 +273,7 @@ export async function listCompanies(
     userId,
     tab,
     query,
+    filters,
     sort = "name",
     limit = DEFAULT_LIMIT,
     after,
@@ -233,6 +281,7 @@ export async function listCompanies(
     userId: string;
     tab: CompaniesTab;
     query?: string;
+    filters?: CompaniesFilter[];
     sort?: CompaniesSort;
     limit?: number;
     after?: Cursor | null;
@@ -246,6 +295,7 @@ export async function listCompanies(
         eq(companies.userId, userId),
         tabCondition(db, tab),
         nameCondition(query),
+        filterCondition(db, filters),
         afterCursor(sort, parseCursor(after)),
       ),
     )
@@ -394,11 +444,13 @@ async function countVacancies(
 /**
  * How many companies each tab has. All the numbers are in the tab names at
  * once, so they are counted in one query. `attention` is also the number in the
- * menu next to Companies.
+ * menu next to Companies. A search and filters narrow every number, as they narrow
+ * the lists.
  */
 export async function countCompaniesByTab(
   db: NodePgDatabase,
   userId: string,
+  { query, filters }: { query?: string; filters?: CompaniesFilter[] } = {},
 ): Promise<{
   tracked: number;
   notTracked: number;
@@ -417,7 +469,13 @@ export async function countCompaniesByTab(
       all: count(),
     })
     .from(companies)
-    .where(eq(companies.userId, userId));
+    .where(
+      and(
+        eq(companies.userId, userId),
+        nameCondition(query),
+        filterCondition(db, filters),
+      ),
+    );
 
   return row ?? { tracked: 0, notTracked: 0, attention: 0, all: 0 };
 }

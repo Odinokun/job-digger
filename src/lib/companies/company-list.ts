@@ -30,8 +30,7 @@ export type DiscoveryStatus = (typeof DISCOVERY_STATUSES)[number];
 /**
  * Tabs of the Companies page. `attention` is Needs attention (task 6.11): a slice
  * over the other two, and a company in it stays in its Tracked or Not tracked too.
- * `all` is all of the user's companies, with search by name (task
- * companies-search).
+ * `all` is all of the user's companies.
  */
 export const COMPANIES_TABS = [
   "tracked",
@@ -61,6 +60,52 @@ export function parseCompaniesSort(value: unknown): CompaniesSort {
     (COMPANIES_SORTS as readonly string[]).includes(value)
     ? (value as CompaniesSort)
     : "name";
+}
+
+/**
+ * Filters of the company list, in the order of their buttons. Combined with "and":
+ * a company has to meet every chosen one, each through any of its sources.
+ */
+export const COMPANIES_FILTERS = [
+  "link-only",
+  "errors",
+  "unsupported",
+] as const;
+
+export type CompaniesFilter = (typeof COMPANIES_FILTERS)[number];
+
+/**
+ * The filters from an untrusted value: an address parameter (`link-only,errors`) or
+ * a Server Action argument (a list). Anything unknown is left out.
+ */
+export function parseCompaniesFilters(value: unknown): CompaniesFilter[] {
+  const names: unknown[] =
+    typeof value === "string"
+      ? value.split(",")
+      : Array.isArray(value)
+        ? value
+        : [];
+
+  return COMPANIES_FILTERS.filter((filter) => names.includes(filter));
+}
+
+/** What the Companies page shows - everything that lives in its address. */
+export type CompaniesView = {
+  tab: CompaniesTab;
+  query: string;
+  filters: CompaniesFilter[];
+};
+
+/** The address of a Companies view; whatever is the default is left out. */
+export function companiesHref({ tab, query, filters }: CompaniesView): string {
+  const text = query.trim();
+  const params = [
+    ...(tab === "tracked" ? [] : [`tab=${tab}`]),
+    ...(text === "" ? [] : [`q=${encodeURIComponent(text)}`]),
+    ...(filters.length === 0 ? [] : [`filter=${filters.join(",")}`]),
+  ];
+
+  return params.length === 0 ? "/companies" : `/companies?${params.join("&")}`;
 }
 
 export type CompanySource = {
@@ -120,7 +165,7 @@ export type CompanyListItem = {
 };
 
 /**
- * Whether the All tab search would find a company with this name - the same rule
+ * Whether the search by name would find a company with this name - the same rule
  * as in the list query (`src/server/companies/list.ts`): the name contains the
  * search string, ignoring case, and an empty string finds everything. The client
  * needs it: a row added or changed during a search stays in the shown list only if
@@ -206,4 +251,27 @@ export function isNotReadSource(source: CompanySource): boolean {
  */
 export function notReadSourceCount(sources: CompanySource[]): number {
   return sources.filter(isNotReadSource).length;
+}
+
+/** The filter rules; the same ones for the database are in `filterCondition`. */
+const FILTER_RULES: Record<
+  CompaniesFilter,
+  (source: CompanySource) => boolean
+> = {
+  "link-only": (source) =>
+    source.platform === "unsupported" && source.isReferenceOnly,
+  errors: (source) => source.isTracked && source.lastCheck === "failed",
+  unsupported: isNotReadSource,
+};
+
+/**
+ * Whether a company with these sources meets every filter - the same rule as in the
+ * list query (`src/server/companies/list.ts`). The client needs it for a row changed
+ * while filters are on, like `matchesCompanySearch`.
+ */
+export function matchesCompanyFilters(
+  sources: CompanySource[],
+  filters: CompaniesFilter[],
+): boolean {
+  return filters.every((filter) => sources.some(FILTER_RULES[filter]));
 }
