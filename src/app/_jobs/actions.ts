@@ -15,6 +15,7 @@ import {
   countUnread,
   markAllRead,
   markAllUnread,
+  setVacancyApplied,
   setVacancyFavorite,
   setVacancyRead,
 } from "@/server/vacancies/marks";
@@ -111,6 +112,23 @@ export async function setVacancyFavoriteAction(
       isFavorite,
       favoritedAt: favoritedAt as Date | null | undefined,
     });
+  });
+}
+
+/** Mark as applied / Remove applied mark - the same as Read. */
+export async function setVacancyAppliedAction(
+  vacancyId: unknown,
+  isApplied: unknown,
+): Promise<VacancyMarkResult> {
+  if (typeof vacancyId !== "string" || typeof isApplied !== "boolean") {
+    return { ok: false };
+  }
+
+  return markResult(async () => {
+    const db = getDb();
+    const user = await getSystemUser(db);
+
+    return setVacancyApplied(db, { userId: user.id, vacancyId, isApplied });
   });
 }
 

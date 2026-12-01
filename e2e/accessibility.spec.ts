@@ -92,12 +92,27 @@ test.beforeAll(async ({ browser }) => {
     companyCard(page, "Discord").getByText(/Last checked/),
   ).toBeVisible({ timeout: 15_000 });
 
-  // A favorite vacancy: on Favorites axe sees its state.
+  // Two favorite vacancies, one of them applied: on Favorites axe sees both states.
   await page.goto("/");
-  await page.getByRole("button", { name: "Favorite" }).first().click();
+  const favorite = page.getByRole("button", { name: "Favorite", exact: true });
+  await favorite.first().click();
+  await favorite.first().click();
   await expect(
     page.getByRole("button", { name: "Remove from Favorites" }),
+  ).toHaveCount(2);
+  await page
+    .getByRole("navigation", { name: "Job lists" })
+    .getByRole("link", { name: /^Favorites/ })
+    .click();
+  // The mark shows before the server answers, and leaving the page would abort it.
+  const saved = page.waitForResponse(
+    (response) => response.request().headers()["next-action"] !== undefined,
+  );
+  await page.getByRole("button", { name: "Mark as applied" }).first().click();
+  await expect(
+    page.getByRole("button", { name: "Remove applied mark" }),
   ).toBeVisible();
+  await (await saved).finished();
 
   // A page nothing can read: the card on Not tracked shows the Unsupported page
   // label as orange text.

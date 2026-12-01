@@ -167,6 +167,7 @@ describe("listVacancies rows", () => {
         isRead: false,
         isFavorite: false,
         favoritedAt: null,
+        isApplied: false,
         closedAt: null,
       },
     ]);

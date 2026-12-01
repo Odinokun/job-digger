@@ -23,6 +23,7 @@ import {
 
 import {
   loadMoreVacanciesAction,
+  setVacancyAppliedAction,
   setVacancyFavoriteAction,
   setVacancyReadAction,
 } from "./actions";
@@ -97,13 +98,13 @@ export function JobsBoard({
     }
   }
   const [isPending, startTransition] = useTransition();
-  // A separate transition for Read and Favorite: otherwise the Load more button
+  // A separate transition for the row actions: otherwise the Load more button
   // would spin while an action on a row is running.
   const [, startMark] = useTransition();
   const showActionFailed = useActionFailedToast();
 
   /**
-   * The optimistic list: a Read or Favorite action shows at once, before the
+   * The optimistic list: a row action shows at once, before the
    * server answers. While the action runs, React shows `items` with the change
    * applied; when it ends, `items` alone again. So on failure the row goes back
    * by itself, because `items` updates only on success
@@ -162,7 +163,7 @@ export function JobsBoard({
 
   const showUndo = useUndoNotice();
 
-  /** Read or Favorite for a row: at once in the UI, then on the server. */
+  /** Read, Favorite or Applied for a row: at once in the UI, then on the server. */
   const mark = useCallback(
     (patch: VacancyPatch) => {
       const before = items.find((item) => item.id === patch.id);
@@ -170,11 +171,13 @@ export function JobsBoard({
       startMark(async () => {
         addPatch(patch);
 
-        const { isRead, isFavorite } = patch.changes;
+        const { isRead, isFavorite, isApplied } = patch.changes;
         const result =
           isRead !== undefined
             ? await setVacancyReadAction(patch.id, isRead)
-            : await setVacancyFavoriteAction(patch.id, isFavorite);
+            : isApplied !== undefined
+              ? await setVacancyAppliedAction(patch.id, isApplied)
+              : await setVacancyFavoriteAction(patch.id, isFavorite);
 
         if (!result.ok) {
           showActionFailed();
@@ -326,7 +329,11 @@ export function JobsBoard({
               <ul className="mt-2 divide-y">
                 {group.items.map((vacancy) => (
                   <li key={vacancy.id}>
-                    <VacancyRow vacancy={vacancy} onMark={mark} />
+                    <VacancyRow
+                      vacancy={vacancy}
+                      onMark={mark}
+                      showsApplied={tab === "favorites"}
+                    />
                   </li>
                 ))}
               </ul>

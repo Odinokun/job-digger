@@ -1,5 +1,5 @@
 /**
- * The user's marks on a vacancy: Read and Favorite.
+ * The user's marks on a vacancy: Read, Favorite and Applied.
  *
  * Each action changes only its own field - only a check writes the title, the
  * address and the dates (README, "Concurrent changes"). The vacancy is looked up
@@ -112,6 +112,30 @@ export async function setVacancyFavorite(
           : favoritedAt,
     })
     .where(own);
+
+  return findVacancy(db, { userId, vacancyId });
+}
+
+/**
+ * Mark as applied / Not applied. Returns the updated row, or `null` if the vacancy
+ * does not exist. The mark does not depend on the star: a vacancy removed from
+ * Favorites and added again is still applied (task vacancy-applied-button).
+ */
+export async function setVacancyApplied(
+  db: NodePgDatabase,
+  { userId, vacancyId, isApplied }: VacancyRef & { isApplied: boolean },
+): Promise<VacancyListItem | null> {
+  if (!isUuid(vacancyId)) return null;
+
+  await db
+    .update(vacancies)
+    .set({ isApplied })
+    .where(
+      and(
+        eq(vacancies.id, vacancyId),
+        inArray(vacancies.sourceId, ownSources(db, userId)),
+      ),
+    );
 
   return findVacancy(db, { userId, vacancyId });
 }

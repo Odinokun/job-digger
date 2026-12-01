@@ -33,7 +33,9 @@ in the sections below and in the READMEs of the server code.
   active one, so Unread + Read = All. Favorites holds the starred ones, including
   those gone from the site (Closed). The counter next to Jobs and in the browser tab
   title equals the Unread tab: an unread Closed vacancy is not counted. Opening a
-  vacancy does not change its Read status.
+  vacancy does not change its Read status. Mark as applied is offered only on
+  Favorites, and only there an applied vacancy is muted; it stays in its place (task
+  vacancy-applied-button).
 - **Jobs - what is not there:** filters by company, location or employment type, a
   choice of sort order, a vacancy export, a keyword filter at save time (every
   vacancy of a source is kept: the main use case is small companies), and
@@ -96,7 +98,7 @@ the Loading example of the Button docs, the button gets a render prop with
 `<Spinner color="current" size="sm" />`. Load more (Jobs and Companies) and Check now
 work this way. The modal buttons (Save, Delete) have no spinner yet.
 
-**Read and Favorite do not wait for the server** - they are optimistic, see
+**Read, Favorite and Applied do not wait for the server** - they are optimistic, see
 `_jobs/vacancy-actions.tsx` below. Checked by hand: with the database down, the row
 goes back to its previous state and a failure notification appears.
 
@@ -211,7 +213,9 @@ The Jobs page lives at the root, so its components are in the private folder
 - `_jobs/vacancy-row.tsx` - a vacancy row: the title as a link, company, location (or
   "—"), the absolute discovery date, the Closed badge, a bolder title and a dot in the
   attention colour for unread ones, and the card background under the mouse with a
-  smooth transition (task 6.19); a client component because of `useFormatter`.
+  smooth transition (task 6.19); a client component because of `useFormatter`. An
+  applied vacancy on Favorites has its title and company in `text-muted`: `opacity`
+  would take the text below 4.5:1 and fade the buttons too.
 - `_jobs/undo-notice.ts` - the `useUndoNotice` hook: a notification with an Undo
   button after Mark as read and Remove from Favorites (task vacancy-undo-toast): the
   action, the vacancy title, 8 seconds. While the pointer or focus is on the
@@ -222,8 +226,9 @@ The Jobs page lives at the root, so its components are in the private folder
   at module level, like the `toast` queue itself. Undo in `jobs-board.tsx` restores the
   marks from before the action, together with the date added to favorites (empty for
   old favorites), and the row goes back to its place (`placeVacancy`).
-- `_jobs/vacancy-actions.tsx` - the icon buttons Mark as read / unread and Favorite /
-  Remove from Favorites in the row; a client component. The actions are
+- `_jobs/vacancy-actions.tsx` - the icon buttons Mark as read / unread, Favorite /
+  Remove from Favorites and, on Favorites only, Mark as applied / Remove applied mark in
+  the row; a client component. The actions are
   **optimistic**: `jobs-board.tsx` applies the change through `useOptimistic`
   (`patchVacancy`) at once and updates the real list only on success - on failure the
   row goes back by itself and a notification appears. A row that no longer belongs to
@@ -235,8 +240,8 @@ The Jobs page lives at the root, so its components are in the private folder
   everything recorded up to that boundary in one query, and vacancies found while the
   dialog is open stay Unread. Mark all as unread has no boundary, since a check never
   adds anything to Read.
-- `_jobs/actions.ts` - the page's Server Actions: Load more, Read and Favorite, counting
-  and marking for Mark all as read and Mark all as unread. Read and Favorite call
+- `_jobs/actions.ts` - the page's Server Actions: Load more, Read, Favorite and Applied,
+  counting and marking for Mark all as read and Mark all as unread. The row actions call
   `revalidatePath("/")` after a successful write. The row leaves the tab before the
   write, so the user can switch to another tab while the action is still running - and
   without this would see a list read before the write there (task 3.22; the E2E
@@ -494,8 +499,8 @@ Azure matches the browser's own ring on links, so focus looks the same everywher
 
 **The `--highlight` token is the attention colour for fills** (tasks 4.14 and
 one-orange). It marks what is waiting for the user: the Closed badge, warnings, the
-indicator of the "N new vacancies" toast. The filled Favorites star and the unread row
-marker are the attention colour too, but through the darker `--attention` (below). It is
+indicator of the "N new vacancies" toast. The filled Favorites star, the filled Applied
+icon and the unread row marker are the attention colour too, but through the darker `--attention` (below). It is
 not for navigation or state: the active tab is not painted with it, otherwise the signal
 fades. In the dark scheme it is #ffb100, in the light one `lab(74 37.05 75.51)` (≈
 #ff9918). The utilities `bg-highlight`, `text-highlight` and `text-highlight-foreground`
@@ -520,7 +525,7 @@ scheme the number has the colour of errors, but it is the only text of that colo
 the menu.
 
 **The `--attention` token - orange for text and icons** (the Unsupported page caption on
-a company card, the filled Favorites star, the unread row marker). Before the UI audit
+a company card, the filled Favorites star and Applied icon, the unread row marker). Before the UI audit
 this text used `--counter`, that is red in the light scheme, and an unread page looked
 like an error; red is only for errors (audit, A6). In the dark scheme it is highlight
 itself. In the light one it is #b15900 (accessibility audit): 4.88:1 against a card,

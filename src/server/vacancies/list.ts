@@ -29,6 +29,7 @@ export const VACANCY_ROW = {
   isRead: vacancies.isRead,
   isFavorite: vacancies.isFavorite,
   favoritedAt: vacancies.favoritedAt,
+  isApplied: vacancies.isApplied,
   closedAt: vacancies.closedAt,
 };
 

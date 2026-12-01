@@ -1,6 +1,13 @@
 "use client";
 
-import { Check, Envelope, Star, StarFill } from "@gravity-ui/icons";
+import {
+  Check,
+  Comment,
+  CommentFill,
+  Envelope,
+  Star,
+  StarFill,
+} from "@gravity-ui/icons";
 import { useTranslations } from "next-intl";
 
 import { IconButton } from "@/app/components/icon-button";
@@ -14,10 +21,12 @@ interface VacancyActionsProps {
   vacancy: VacancyListItem;
   /** An action on the row: the page applies it - at once and optimistically. */
   onMark: (patch: VacancyPatch) => void;
+  /** Whether to offer the Applied toggle - only on the Favorites tab. */
+  showsApplied: boolean;
 }
 
 /**
- * The Jobs row actions: the Read and Favorite toggles.
+ * The Jobs row actions: the Read, Applied and Favorite toggles.
  *
  * Icon-only buttons are `IconButton`, with a tooltip on hover. The label says
  * what will happen, not the current state: "Mark as read" on an unread one.
@@ -27,7 +36,11 @@ interface VacancyActionsProps {
  *
  * Opening the original is the link in the title itself, and it does not change Read.
  */
-export function VacancyActions({ vacancy, onMark }: VacancyActionsProps) {
+export function VacancyActions({
+  vacancy,
+  onMark,
+  showsApplied,
+}: VacancyActionsProps) {
   const t = useTranslations("JobsPage");
 
   return (
@@ -42,6 +55,26 @@ export function VacancyActions({ vacancy, onMark }: VacancyActionsProps) {
       >
         {vacancy.isRead ? <Envelope /> : <Check />}
       </IconButton>
+      {showsApplied ? (
+        <IconButton
+          size="sm"
+          variant="tertiary"
+          label={vacancy.isApplied ? t("unmarkApplied") : t("markAsApplied")}
+          onPress={() =>
+            onMark({
+              id: vacancy.id,
+              changes: { isApplied: !vacancy.isApplied },
+            })
+          }
+        >
+          {/* Filled in the attention colour, like the star (the author's decision). */}
+          {vacancy.isApplied ? (
+            <CommentFill className="text-attention" />
+          ) : (
+            <Comment />
+          )}
+        </IconButton>
+      ) : null}
       <IconButton
         size="sm"
         variant="tertiary"
