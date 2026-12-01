@@ -26,6 +26,11 @@ export default async function CompaniesLoading() {
         <Skeleton className="h-4 w-28 rounded" />
       </div>
 
+      {/* The order buttons. */}
+      <div className="mt-4 flex justify-end">
+        <Skeleton className="h-9 w-44 rounded md:h-8" />
+      </div>
+
       <ul className="mt-6 grid gap-4">
         {Array.from({ length: CARDS }, (_, card) => (
           <li key={card} className="flex flex-col gap-4 rounded-2xl border p-4">

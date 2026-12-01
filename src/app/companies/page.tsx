@@ -1,6 +1,9 @@
 import { getTranslations } from "next-intl/server";
+import { cookies } from "next/headers";
 
 import {
+  COMPANIES_SORT_COOKIE_NAME,
+  parseCompaniesSort,
   parseCompaniesTab,
   type DiscoveryStatus,
 } from "@/lib/companies/company-list";
@@ -35,10 +38,14 @@ export default async function CompaniesPage({
   // Search only on the All tab; `q` in the URL of another tab is ignored.
   const query = tab === "all" && typeof params.q === "string" ? params.q : "";
 
+  const sort = parseCompaniesSort(
+    (await cookies()).get(COMPANIES_SORT_COOKIE_NAME)?.value,
+  );
+
   const db = getDb();
   const user = await getSystemUser(db);
   const [{ items: companies, nextCursor }, counts] = await Promise.all([
-    listCompanies(db, { userId: user.id, tab, query }),
+    listCompanies(db, { userId: user.id, tab, query, sort }),
     countCompaniesByTab(db, user.id),
   ]);
 
@@ -87,6 +94,12 @@ export default async function CompaniesPage({
       statusLabels={statusLabels}
       hasTracked={counts.tracked > 0}
       hasNotTracked={counts.notTracked > 0}
+      sort={sort}
+      sortLabels={{
+        group: t("sort.label"),
+        name: t("sort.name"),
+        recent: t("sort.recent"),
+      }}
       query={query}
       searchLabels={{
         open: t("search"),

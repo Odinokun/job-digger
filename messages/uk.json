@@ -68,6 +68,11 @@
     "searchLabel": "Назва компанії",
     "searchPlaceholder": "напр. Bosch",
     "closeSearch": "Закрити пошук",
+    "sort": {
+      "label": "Сортування компаній",
+      "name": "А-Я",
+      "recent": "Нещодавно додані"
+    },
     "emptyAll": "Компаній поки немає.",
     "emptySearch": "Жодна назва компанії не містить «{query}».",
     "emptyTracked": "Жодна компанія ще не відстежується.",

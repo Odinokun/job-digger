@@ -68,6 +68,11 @@
     "searchLabel": "Company name",
     "searchPlaceholder": "e.g. Bosch",
     "closeSearch": "Close search",
+    "sort": {
+      "label": "Sort companies",
+      "name": "A-Z",
+      "recent": "Recently added"
+    },
     "emptyAll": "No companies yet.",
     "emptySearch": "No company name contains “{query}”.",
     "emptyTracked": "No company is tracked yet.",

@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useOptimistic,
   useRef,
   useState,
   useTransition,
@@ -17,7 +18,9 @@ import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { isBusy } from "@/lib/checks/status-poller";
 import {
   compareCompanyRows,
+  compareRecentCompanyRows,
   matchesCompanySearch,
+  type CompaniesSort,
   type CompaniesTab,
   type CompanyListItem,
   type CompanySource,
@@ -29,12 +32,14 @@ import {
   checkCompanyNowAction,
   loadMoreCompaniesAction,
   reloadCompaniesAction,
+  setCompaniesSortAction,
 } from "./actions";
 import { AddCompanyDialog } from "./add-company-dialog";
 import { CheckAllButton } from "./check-all-button";
 import { FindNewPagesButton } from "./find-new-pages-button";
 import { CompaniesList } from "./companies-list";
 import { CompanySearch } from "./company-search";
+import { CompanySort } from "./company-sort";
 
 interface CompaniesBoardProps {
   tab: CompaniesTab;
@@ -55,6 +60,9 @@ interface CompaniesBoardProps {
   hasTracked: boolean;
   /** Whether Not tracked has at least one company - otherwise Find new pages is disabled. */
   hasNotTracked: boolean;
+  /** The order from the cookie - the one `initialItems` came in. */
+  sort: CompaniesSort;
+  sortLabels: { group: string } & Record<CompaniesSort, string>;
   /** The name search on the All tab; an empty string on the other tabs. */
   query: string;
   searchLabels: {
@@ -93,23 +101,35 @@ export function CompaniesBoard({
   statusLabels,
   hasTracked,
   hasNotTracked,
+  sort,
+  sortLabels,
   query,
   searchLabels,
 }: CompaniesBoardProps) {
   const [items, setItems] = useState(initialItems);
   const [cursor, setCursor] = useState(initialCursor);
 
-  // A new search means a new list from the first batch. Not through `key`, as
-  // with the tab: remounting would take focus off the search field mid-typing.
-  // The state is reset during render when the prop changes
+  // A new search or order means a new list from the first batch. Not through `key`,
+  // as with the tab: remounting would take focus off the search field mid-typing, or
+  // off the order button just pressed. The state is reset during render when the
+  // prop changes
   // (https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes).
   const [shownQuery, setShownQuery] = useState(query);
-  if (query !== shownQuery) {
+  const [shownSort, setShownSort] = useState(sort);
+  if (query !== shownQuery || sort !== shownSort) {
     setShownQuery(query);
+    setShownSort(sort);
     setItems(initialItems);
     setCursor(initialCursor);
   }
   const [isPending, startTransition] = useTransition();
+  // The pressed button changes at once; the list follows with the server response.
+  const [isSorting, startSorting] = useTransition();
+  const [chosenSort, setChosenSort] = useOptimistic(sort);
+  const latestSort = useRef(sort);
+  useEffect(() => {
+    latestSort.current = sort;
+  }, [sort]);
   // A new company whose card should start the first check by itself (task 5.09).
   const [firstCheckId, setFirstCheckId] = useState<string | null>(null);
   const showActionFailed = useActionFailedToast();
@@ -124,14 +144,27 @@ export function CompaniesBoard({
   // loaded batches.
   useEffect(() => {
     if (wasCheckRunning.current && !isCheckRunning) {
-      void reloadCompaniesAction(tab, shownCount, query).then((result) => {
-        if (!result.ok) return;
-        setItems(result.items);
-        setCursor(result.nextCursor);
-      });
+      void reloadCompaniesAction(tab, shownCount, query, sort).then(
+        (result) => {
+          // The order changed meanwhile: the list has been read again in the new one.
+          if (!result.ok || latestSort.current !== sort) return;
+          setItems(result.items);
+          setCursor(result.nextCursor);
+        },
+      );
     }
     wasCheckRunning.current = isCheckRunning;
-  }, [isCheckRunning, tab, shownCount, query]);
+  }, [isCheckRunning, tab, shownCount, query, sort]);
+
+  const chooseSort = useCallback(
+    (next: CompaniesSort) => {
+      startSorting(async () => {
+        setChosenSort(next);
+        await setCompaniesSortAction(next);
+      });
+    },
+    [setChosenSort],
+  );
 
   /**
    * The row an action touched replaces its previous version.
@@ -141,8 +174,8 @@ export function CompaniesBoard({
    * first fifty. `null` means the company does not belong to this tab - the row
    * is removed (or not added).
    *
-   * The name sets the alphabetical position, so what is shown is re-sorted in
-   * the same order as the query. A company whose name comes after everything
+   * The name or the date added sets the position, so what is shown is re-sorted in
+   * the same order as the query. A company that comes after everything
    * loaded stays at the end of the list until the next read from the server puts
    * it in place. During a search, a row whose name does not match the search (a
    * company added or renamed in Edit) is removed too - the server would not have
@@ -154,7 +187,11 @@ export function CompaniesBoard({
         const without = shown.filter((company) => company.id !== companyId);
 
         return row && matchesCompanySearch(row.name, query)
-          ? [...without, row].sort(compareCompanyRows)
+          ? [...without, row].sort(
+              latestSort.current === "recent"
+                ? compareRecentCompanyRows
+                : compareCompanyRows,
+            )
           : without;
       });
     },
@@ -241,12 +278,14 @@ export function CompaniesBoard({
   );
 
   const loadMore = useCallback(() => {
-    if (!cursor) {
+    // While the order is changing, the cursor still belongs to the old one, and the
+    // batch would be appended to the new list.
+    if (!cursor || isSorting) {
       return;
     }
 
     startTransition(async () => {
-      const result = await loadMoreCompaniesAction(tab, cursor, query);
+      const result = await loadMoreCompaniesAction(tab, cursor, query, sort);
 
       if (!result.ok) {
         showActionFailed();
@@ -256,7 +295,7 @@ export function CompaniesBoard({
       setItems((shown) => [...shown, ...result.items]);
       setCursor(result.nextCursor);
     });
-  }, [cursor, tab, query, showActionFailed]);
+  }, [cursor, isSorting, tab, query, sort, showActionFailed]);
 
   return (
     <>
@@ -289,10 +328,21 @@ export function CompaniesBoard({
 
       <div className="mt-4">{tabs}</div>
 
-      {/* Search only on the All tab. */}
-      {tab === "all" ? (
-        <div className="mt-4 flex justify-end">
-          <CompanySearch query={query} labels={searchLabels} />
+      {/* Search only on the All tab. The order stays during a search that found
+          nothing, so the row does not jump; without companies there is nothing to
+          sort. */}
+      {tab === "all" || items.length > 0 ? (
+        <div className="mt-4 flex flex-wrap items-center justify-end gap-2">
+          {tab === "all" ? (
+            <CompanySearch query={query} labels={searchLabels} />
+          ) : null}
+          {items.length > 0 || query !== "" ? (
+            <CompanySort
+              current={chosenSort}
+              onChange={chooseSort}
+              labels={sortLabels}
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -300,7 +350,7 @@ export function CompaniesBoard({
         tab={tab}
         items={items}
         hasMore={cursor !== null}
-        isLoadingMore={isPending}
+        isLoadingMore={isPending || isSorting}
         onLoadMore={loadMore}
         onSaved={applyRow}
         onDeleted={removeRow}
