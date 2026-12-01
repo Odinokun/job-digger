@@ -7,6 +7,7 @@
     "history": "Історія",
     "settings": "Налаштування",
     "menu": "Меню",
+    "addCompany": "Додати компанію",
     "checking": "Перевірка {checked}/{total}"
   },
   "JobsPage": {

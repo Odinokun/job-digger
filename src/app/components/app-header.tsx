@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { getPlatformLabels } from "@/app/companies/platform-labels";
+
 import { CheckProgress } from "./check-progress";
+import { HeaderAddCompany } from "./header-add-company";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 import { getAttentionCount, getUnreadCount } from "./header-counts";
@@ -17,6 +20,9 @@ const sections = [
 
 export async function AppHeader() {
   const t = await getTranslations("Nav");
+  const platformLabels = getPlatformLabels(
+    await getTranslations("CompaniesPage"),
+  );
   const [unread, attention] = await Promise.all([
     getUnreadCount(),
     getAttentionCount(),
@@ -67,6 +73,8 @@ export async function AppHeader() {
           ))}
         </nav>
         <CheckProgress />
+        {/* Shown on every screen width, phones included (task header-add-company). */}
+        <HeaderAddCompany platformLabels={platformLabels} />
         <MobileNav label={t("menu")} items={items} />
       </div>
     </header>

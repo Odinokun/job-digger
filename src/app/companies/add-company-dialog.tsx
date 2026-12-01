@@ -18,6 +18,7 @@ import {
   useState,
   useTransition,
   type FocusEvent,
+  type ReactNode,
 } from "react";
 
 import { WithTooltip } from "@/app/components/icon-button";
@@ -83,6 +84,12 @@ interface AddCompanyDialogProps {
   onSourceAdded: (companyId: string, saved: CompanyListItem | null) => void;
   /** Platform names for the findings list - the same as on the company cards. */
   platformLabels: Record<CareerPlatform, string>;
+  /**
+   * The button that opens the modal. The Companies page renders the text button
+   * next to its list; the header renders an icon button, and the modal opens
+   * from any page.
+   */
+  renderTrigger?: (open: () => void) => ReactNode;
 }
 
 export function AddCompanyDialog({
@@ -90,6 +97,7 @@ export function AddCompanyDialog({
   onAdded,
   onSourceAdded,
   platformLabels,
+  renderTrigger,
 }: AddCompanyDialogProps) {
   const t = useTranslations("CompaniesPage.addCompany");
   const tUrlError = useTranslations("CompaniesPage.urlErrors");
@@ -418,7 +426,11 @@ export function AddCompanyDialog({
 
   return (
     <>
-      <Button onPress={openDialog}>{t("open")}</Button>
+      {renderTrigger ? (
+        renderTrigger(openDialog)
+      ) : (
+        <Button onPress={openDialog}>{t("open")}</Button>
+      )}
 
       <Modal.Backdrop isOpen={overlay.isOpen} onOpenChange={overlay.setOpen}>
         {/* Long content scrolls inside the window: without this

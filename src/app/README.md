@@ -105,6 +105,11 @@ goes back to its previous state and a failure notification appears.
 In `components/`:
 
 - `app-header.tsx` - the header with the app name and the menu; a server component.
+- `header-add-company.tsx` - the Add company icon button in the header, next to the
+  menu, on every screen width. It opens the same modal as the Companies page
+  (`add-company-dialog.tsx`), from any page, and stays on the current page after Save.
+  The header has no list, so only the first check of a new company runs (as on the
+  Companies page, without a button). A client component.
 - `use-action-failed-toast.ts` - a hook for the notification about an unexpected
   action failure ([Errors](#errors)).
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
