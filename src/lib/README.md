@@ -28,7 +28,8 @@ imported into client components, and logic they have to share moves here.
 ## Pagination cursor
 
 Lists are read not by page number but by a cursor - the pair "sort field + id" of
-the last row shown: the company name in Companies, the detection date in Jobs, the
+the last row shown: the company name (or the time it was added and the name) in
+Companies, the detection date in Jobs, the
 start time in History. How the cursor works in a query:
 [`server/companies/README.md`](../server/companies/README.md#lists-for-the-companies-page)
 and [`server/vacancies/README.md`](../server/vacancies/README.md#jobs-lists).

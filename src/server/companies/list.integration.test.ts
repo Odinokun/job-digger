@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
+import type { Cursor } from "../../lib/pagination/cursor.ts";
 import {
   careerSources,
   checkTasks,
@@ -12,10 +13,12 @@ import {
 import { seedSystemUser } from "../db/system-user.ts";
 import { normalizedSourceUrl } from "../db/testing/career-source-values.ts";
 import { testDb } from "../db/testing/test-db.ts";
+import { DB_TIME_PATTERN } from "../db/time.ts";
 import {
   countCompaniesByTab,
   findCompanyInTab,
   listCompanies,
+  type CompanyListPage,
 } from "./list.ts";
 
 /** A company with a tracked source - it goes to the Tracked tab. */
@@ -340,6 +343,128 @@ describe("listCompanies pagination", () => {
   });
 });
 
+describe("recently added order", () => {
+  /** A tracked company added at a given database time. */
+  async function insertAddedAt(
+    userId: string,
+    name: string,
+    createdAt: string,
+    slug?: string,
+  ) {
+    const company = await insertTracked(userId, name, slug);
+    await testDb
+      .update(companies)
+      .set({ createdAt: sql`${createdAt}::timestamptz` })
+      .where(eq(companies.id, company.id));
+
+    return company;
+  }
+
+  /** Every batch of the list, read one after another. */
+  async function readAll(userId: string, limit: number) {
+    const names: string[] = [];
+    let after: Cursor | null = null;
+
+    do {
+      const page: CompanyListPage = await listCompanies(testDb, {
+        userId,
+        tab: "tracked",
+        sort: "recent",
+        limit,
+        after,
+      });
+      names.push(...page.items.map((company) => company.name));
+      after = page.nextCursor;
+    } while (after !== null);
+
+    return names;
+  }
+
+  it("puts the newest company first", async () => {
+    const user = await seedSystemUser(testDb);
+    await insertAddedAt(user.id, "Acme", "2026-11-02T10:00:00Z");
+    await insertAddedAt(user.id, "Bosch", "2026-11-03T10:00:00Z");
+    await insertAddedAt(user.id, "Cisco", "2026-11-01T10:00:00Z");
+
+    const { items } = await listCompanies(testDb, {
+      userId: user.id,
+      tab: "tracked",
+      sort: "recent",
+    });
+
+    expect(items.map((company) => company.name)).toEqual([
+      "Bosch",
+      "Acme",
+      "Cisco",
+    ]);
+  });
+
+  it("continues after the cursor without a gap or a repeat", async () => {
+    const user = await seedSystemUser(testDb);
+    // Microseconds apart: a cursor from a JS Date would lose the difference.
+    await insertAddedAt(user.id, "Acme", "2026-11-01T10:00:00.000001Z");
+    await insertAddedAt(user.id, "Bosch", "2026-11-01T10:00:00.000003Z");
+    await insertAddedAt(user.id, "Cisco", "2026-11-01T10:00:00.000002Z");
+    await insertAddedAt(user.id, "Delta", "2026-11-05T10:00:00Z");
+
+    expect(await readAll(user.id, 1)).toEqual([
+      "Delta",
+      "Bosch",
+      "Cisco",
+      "Acme",
+    ]);
+  });
+
+  // CSV import writes all its companies in one transaction, so with one time.
+  it("orders companies added at the same moment by name", async () => {
+    const user = await seedSystemUser(testDb);
+    const time = "2026-11-01T10:00:00Z";
+    await insertAddedAt(user.id, "Delta", time);
+    await insertAddedAt(user.id, "Acme", time, "acme-one");
+    await insertAddedAt(user.id, "Cisco", time);
+    await insertAddedAt(user.id, "Acme", time, "acme-two");
+    await insertAddedAt(user.id, "Zeta", "2026-11-02T10:00:00Z");
+
+    for (const limit of [1, 2, 50]) {
+      expect(await readAll(user.id, limit)).toEqual([
+        "Zeta",
+        "Acme",
+        "Acme",
+        "Cisco",
+        "Delta",
+      ]);
+    }
+  });
+
+  it("starts from the beginning when the cursor belongs to the order by name", async () => {
+    const user = await seedSystemUser(testDb);
+    const acme = await insertTracked(user.id, "Acme");
+
+    const { items } = await listCompanies(testDb, {
+      userId: user.id,
+      tab: "tracked",
+      sort: "recent",
+      after: { key: "Acme", id: acme.id },
+    });
+
+    expect(items.map((company) => company.name)).toEqual(["Acme"]);
+  });
+
+  it("starts from the beginning when the cursor time does not exist", async () => {
+    const user = await seedSystemUser(testDb);
+    const acme = await insertTracked(user.id, "Acme");
+
+    const { items } = await listCompanies(testDb, {
+      userId: user.id,
+      tab: "tracked",
+      sort: "recent",
+      after: { key: "2026-99-99T10:00:00.000000ZAcme", id: acme.id },
+    });
+
+    expect(items.map((company) => company.name)).toEqual(["Acme"]);
+  });
+});
+
 describe("All tab", () => {
   it("lists every company of the user, tracked or not, by name", async () => {
     const user = await seedSystemUser(testDb);
@@ -628,6 +753,8 @@ describe("findCompanyInTab", () => {
       ],
       vacancies: { total: 0, favorites: 0 },
       lastCheckedAt: null,
+      // With microseconds, unlike a JS Date: the client sorts by it.
+      addedAt: expect.stringMatching(DB_TIME_PATTERN),
     });
   });
 

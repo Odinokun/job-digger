@@ -90,7 +90,7 @@ name would give a blank row in the company list.
 
 **Indexes are added by hand.** PostgreSQL does not index a foreign key automatically, so
 there is an index on `career_sources.company_id`, and the company list is read by `(user_id,
-name)` - the same pair it is sorted by.
+name)` - the same pair it is sorted by unless the user picks Recently added.
 
 **Vacancies (`vacancies`, task 3.04).**
 

@@ -87,20 +87,30 @@ together by [`lib/companies/company-status.ts`](../../lib/companies/company-stat
 **Both counters are computed in one query**, because both numbers stand in the tab names
 at the same time.
 
-**The code sets the order** (`order by name`), not the database. Without an explicit order
-the sorting test passed by chance - and failed only after the order was checked with a
+**The code sets the order** (by name unless asked otherwise), not the database. Without an
+explicit order the sorting test passed by chance - and failed only after the order was checked with a
 mutation.
 
 **A batch is 50 companies, and a cursor, not a page number, sets where to continue.**
-`listCompanies` takes `after` - the "name + id" pair of the last shown row - and returns
+`listCompanies` takes `after` - the "sort key + id" pair of the last shown row - and returns
 `{ items, nextCursor }`. We do not use `OFFSET`: it shifts when companies are added during
 browsing, so the same company could come twice or not at all.
 
-**The cursor condition compares a pair** `(name, id) > (key, id)` rather than two
+**By name, the cursor condition compares a pair** `(name, id) > (key, id)` rather than two
 conditions joined with `OR`: in PostgreSQL this is exactly "the next row in the same
 order". Hence also `order by name, id` rather than just `name`: the name is not unique, and
 without `id` the order of companies with the same name is undefined, and the cursor would
 lose rows at the batch boundary.
+
+**Recently added** (`sort: "recent"`, task companies-sorting) is `order by created_at desc,
+name, id`. CSV import writes all its companies in one transaction, so they share
+`created_at`, and by `id` alone they would come in a random order. One row comparison cannot
+go down by time and up by name, so the cursor condition compares the time separately. Its
+key is the database time with microseconds (`dbTimeText`) and the name in one string. A key
+without a valid time, for example one from the order by name, means "start from the
+beginning". The client repeats both orders in `compareCompanyRows` and
+`compareRecentCompanyRows`. There is no index on `created_at`: the list is a few hundred
+rows of one user.
 
 **We learn that there is more with one extra row:** the query reads `limit + 1`, and
 `nextCursor` is set only when that row arrived. A separate `count` on every Load more would
