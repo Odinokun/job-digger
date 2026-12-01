@@ -11,6 +11,7 @@ import {
   markAllRead,
   markAllUnread,
   setCompanyVacanciesRead,
+  setVacancyApplied,
   setVacancyFavorite,
   setVacancyRead,
 } from "./marks.ts";
@@ -93,6 +94,7 @@ describe("findVacancy", () => {
       isRead: false,
       isFavorite: false,
       favoritedAt: null,
+      isApplied: false,
       closedAt: null,
     });
   });
@@ -178,6 +180,74 @@ describe("vacancy id from the client", () => {
 });
 
 const CLOSED = new Date("2026-11-18T12:00:00Z");
+
+describe("setVacancyApplied", () => {
+  it("marks a favorite as applied and back, returning the new row", async () => {
+    const { userId, vacancyId } = await seedVacancy({ isFavorite: true });
+
+    const applied = await setVacancyApplied(testDb, {
+      userId,
+      vacancyId,
+      isApplied: true,
+    });
+    expect(applied).toMatchObject({ id: vacancyId, isApplied: true });
+
+    const cancelled = await setVacancyApplied(testDb, {
+      userId,
+      vacancyId,
+      isApplied: false,
+    });
+    expect(cancelled).toMatchObject({ id: vacancyId, isApplied: false });
+  });
+
+  it("changes only the applied mark", async () => {
+    const { userId, vacancyId } = await seedVacancy({ isFavorite: true });
+    const before = await stored(vacancyId);
+
+    await setVacancyApplied(testDb, { userId, vacancyId, isApplied: true });
+
+    expect(await stored(vacancyId)).toEqual({ ...before, isApplied: true });
+  });
+
+  it("survives leaving Favorites and coming back", async () => {
+    const { userId, vacancyId } = await seedVacancy({ isFavorite: true });
+    await setVacancyApplied(testDb, { userId, vacancyId, isApplied: true });
+
+    await setVacancyFavorite(testDb, { userId, vacancyId, isFavorite: false });
+    const back = await setVacancyFavorite(testDb, {
+      userId,
+      vacancyId,
+      isFavorite: true,
+    });
+
+    expect(back).toMatchObject({ isFavorite: true, isApplied: true });
+  });
+
+  it("does nothing to another user's vacancy", async () => {
+    const { vacancyId } = await seedVacancy({ isFavorite: true });
+
+    const result = await setVacancyApplied(testDb, {
+      userId: await stranger(),
+      vacancyId,
+      isApplied: true,
+    });
+
+    expect(result).toBeNull();
+    expect(await stored(vacancyId)).toMatchObject({ isApplied: false });
+  });
+
+  it("answers null for a malformed id instead of failing in the database", async () => {
+    const { userId } = await seedVacancy();
+
+    expect(
+      await setVacancyApplied(testDb, {
+        userId,
+        vacancyId: "not-a-uuid",
+        isApplied: true,
+      }),
+    ).toBeNull();
+  });
+});
 
 describe("setVacancyFavorite", () => {
   it("adds a vacancy to Favorites, returning the new row", async () => {

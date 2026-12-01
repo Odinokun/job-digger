@@ -204,6 +204,9 @@ export const vacancies = pgTable(
     // Favorites added before the column existed have `null`: such vacancies are
     // ordered by detection date (src/server/vacancies/README.md, "Jobs lists").
     favoritedAt: timestamp("favorited_at", { withTimezone: true }),
+    // The user has applied for the vacancy. Set and shown only on the Favorites tab,
+    // but independent of the star: it survives leaving Favorites and coming back.
+    isApplied: boolean("is_applied").notNull().default(false),
     // The Closed mark: a vacancy in Favorites disappeared from the site. A moment,
     // not a yes/no, so it is visible when it closed.
     closedAt: timestamp("closed_at", { withTimezone: true }),

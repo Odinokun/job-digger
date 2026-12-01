@@ -104,6 +104,25 @@ describe("syncSourceVacancies", () => {
     ]);
   });
 
+  it("keeps an application through closing and coming back", async () => {
+    const sourceId = await greenhouseSource();
+    await sync(sourceId, ok(parsed("101")), FIRST_CHECK);
+    await testDb
+      .update(vacancies)
+      .set({ isFavorite: true, isApplied: true })
+      .where(eq(vacancies.sourceId, sourceId));
+
+    await sync(sourceId, ok(), SECOND_CHECK);
+    expect(await rowsOf(sourceId)).toEqual([
+      expect.objectContaining({ isApplied: true, closedAt: SECOND_CHECK }),
+    ]);
+
+    await sync(sourceId, ok(parsed("101")), THIRD_CHECK);
+    expect(await rowsOf(sourceId)).toEqual([
+      expect.objectContaining({ isApplied: true, closedAt: null }),
+    ]);
+  });
+
   it("updates title, url and location of a vacancy with a platform ID", async () => {
     const sourceId = await greenhouseSource();
     await sync(sourceId, ok(parsed("101")), FIRST_CHECK);

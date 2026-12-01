@@ -21,7 +21,7 @@ original opens through the link. The company and the source address come through
 | `duplicates.integration.test.ts` | Duplicates on a real database: case and spaces, the platform's priority, another company, closed ones, parallel sources |
 | `list.ts` | `listVacancies` - a batch of a Jobs tab; `countVacanciesByTab` - the tab counts; `hasAnyVacancy` - whether the user has any vacancies at all |
 | `list.integration.test.ts` | Integration tests of the Jobs lists |
-| `marks.ts` | `findVacancy`, `setVacancyRead`, `setVacancyFavorite`, `countUnread`, `markAllRead`, `setCompanyVacanciesRead` - the user's marks |
+| `marks.ts` | `findVacancy`, `setVacancyRead`, `setVacancyFavorite`, `setVacancyApplied`, `countUnread`, `markAllRead`, `setCompanyVacanciesRead` - the user's marks |
 | `marks.integration.test.ts` | Integration tests of the marks |
 
 ## Cleaned address
@@ -58,14 +58,14 @@ the vacancies of one source. `checkedAt` comes from whoever starts the check (th
 | Event                                         | Action                                                                 |
 | --------------------------------------------- | ---------------------------------------------------------------------- |
 | The vacancy appeared for the first time       | Create it as Unread, discovery date = `checkedAt`                      |
-| Found again                                   | Update `last_seen_at`, leave Read and Favorite alone                   |
-| The title, location or address changed (with an ID) | Update them, leave Read and Favorite alone                       |
+| Found again                                   | Update `last_seen_at`, leave the user's marks alone                    |
+| The title, location or address changed (with an ID) | Update them, leave the user's marks alone                        |
 | The address changed, no ID                    | A different key: the old record disappears, the new one is created as Unread |
 | Gone after a successful check                 | Delete it; one in Favorites stays with `closed_at = checkedAt`         |
 | A successful check without a single vacancy   | The same for every vacancy of the source                               |
 | An incomplete list (`truncated`: the limit or the first page) | Only create and update; mark nothing as gone (task 6.16) |
 | A deleted vacancy came back                   | Created again as a new Unread                                          |
-| A Closed vacancy in Favorites came back       | Remove Closed; Read, Favorite and the discovery date stay              |
+| A Closed vacancy in Favorites came back       | Remove Closed; the user's marks and the discovery date stay            |
 | A Closed vacancy was removed from Favorites   | Delete it like an ordinary gone one, but do not count it "removed" a second time |
 | A check with an error (`ok: false`)           | Change nothing                                                         |
 | The same key twice in one response            | The first one is taken                                                 |
@@ -82,8 +82,8 @@ sources"), then three steps:
 
 1. **Upsert of the found ones:** `INSERT ... ON CONFLICT (source_id, key) DO UPDATE`. It
    updates only the check's fields - `title`, `url`, `location`, `last_seen_at`,
-   `closed_at`. Read and Favorite are the user's fields, and the upsert never writes
-   them. Duplicate keys are removed beforehand: PostgreSQL does not let one command
+   `closed_at`. Read, Favorite and Applied are the user's fields, and the upsert never
+   writes them. Duplicate keys are removed beforehand: PostgreSQL does not let one command
    change a row twice (cardinality violation,
    [documentation](https://www.postgresql.org/docs/current/sql-insert.html#SQL-ON-CONFLICT)).
 2. **The gone ones** - the source's rows with `last_seen_at < checkedAt`, that is those
@@ -218,17 +218,19 @@ always equals the length of the tab's list, and Unread + Read = All.
 
 ## User marks
 
-`marks.ts` changes only the user's fields - `is_read`, `is_favorite` and `favorited_at`;
-only a check writes the title, the address and the other dates. `favorited_at` is the
+`marks.ts` changes only the user's fields - `is_read`, `is_favorite`, `favorited_at` and
+`is_applied`; only a check writes the title, the address and the other dates. `favorited_at` is the
 moment of the first star (`coalesce(favorited_at, now())`): favoriting again does not move
 the vacancy to the top, and Remove from Favorites clears the date. Only a favorite has the
 date - a `check` in the database holds that. The vacancy is looked up through the user's
 company, so an id from the client cannot change someone else's. A malformed id (not a
 UUID) gives `null`, not a database error.
 
-- `setVacancyRead` and `setVacancyFavorite` return the updated Jobs list row (`findVacancy`,
-  the same fields as in `listVacancies` - `VACANCY_ROW`), or `null` if the vacancy is gone:
-  an action on a gone vacancy does nothing, without an error.
+- `setVacancyRead`, `setVacancyFavorite` and `setVacancyApplied` return the updated Jobs
+  list row (`findVacancy`, the same fields as in `listVacancies` - `VACANCY_ROW`), or
+  `null` if the vacancy is gone: an action on a gone vacancy does nothing, without an error.
+- `is_applied` does not depend on the star (task vacancy-applied-button): Remove from
+  Favorites keeps it, and the vacancy added again is still applied.
 - Remove from Favorites for a closed vacancy does **not delete** it (task
   vacancy-undo-toast): it leaves every tab, and the next check of the source deletes it -
   like any vacancy gone from the site outside Favorites. Until then Undo can bring it back.

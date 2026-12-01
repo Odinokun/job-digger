@@ -38,6 +38,8 @@ export type VacancyListItem = {
    * before the app started remembering this.
    */
   favoritedAt: Date | null;
+  /** The user has applied for it. Shown only on the Favorites tab. */
+  isApplied: boolean;
   /** When a vacancy in Favorites disappeared from the site, or `null` if it is active. */
   closedAt: Date | null;
 };
@@ -76,10 +78,15 @@ export function belongsToJobsTab(
   }
 }
 
-/** A change of one vacancy's marks - what a Read or Favorite action promises to do. */
+/**
+ * A change of one vacancy's marks - what a Read, Favorite or Applied action promises
+ * to do.
+ */
 export type VacancyPatch = {
   id: string;
-  changes: Partial<Pick<VacancyListItem, "isRead" | "isFavorite">>;
+  changes: Partial<
+    Pick<VacancyListItem, "isRead" | "isFavorite" | "isApplied">
+  >;
 };
 
 /**

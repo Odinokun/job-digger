@@ -1,0 +1,1 @@
+ALTER TABLE "vacancies" ADD COLUMN "is_applied" boolean DEFAULT false NOT NULL;

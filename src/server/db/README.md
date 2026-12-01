@@ -104,6 +104,8 @@ name)` - the same pair it is sorted by.
   including those in Favorites - the same rule as for Delete company.
 - **`closed_at`, not a flag.** The Closed mark keeps the moment a vacancy disappeared from
   Favorites, so it is visible when it closed.
+- **`is_applied` is a flag** (migration 0026): no screen shows when the user applied. It
+  has no `check` tying it to `is_favorite`, because it survives Remove from Favorites.
 - **There is no user in the table** - it comes through the source and the company, the
   same as for `career_sources` (the decision above).
 - **The Jobs list** is sorted and paginated by `(first_detected_at, id)` - there is a
