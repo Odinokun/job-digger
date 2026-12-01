@@ -271,6 +271,8 @@ The Companies page keeps its own components next to it, in `companies/`:
 - `companies-list.tsx` - the company list and the Load more button; a client component
   ([Long lists](#long-lists)). Above the list stands an `h2` with the tab name that only
   screen readers see ([Accessibility](#accessibility)).
+- `platform-labels.ts` - the platform names for the cards, the modal and the header button,
+  one list for all three.
 - `add-company-dialog.tsx` - the Add button and the add modal; a client component. The
   result of Save is handled exactly once (a ref): the effect also re-runs when `onAdded`
   changes identity after a Server Action, and the repeat overwrote the row from the

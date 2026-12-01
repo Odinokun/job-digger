@@ -2,7 +2,6 @@ import { getTranslations } from "next-intl/server";
 
 import {
   parseCompaniesTab,
-  type CompanySource,
   type DiscoveryStatus,
 } from "@/lib/companies/company-list";
 import { countCompaniesByTab, listCompanies } from "@/server/companies/list";
@@ -11,6 +10,7 @@ import { getSystemUser } from "@/server/db/system-user";
 
 import { CompaniesBoard } from "./companies-board";
 import { CompaniesTabs } from "./companies-tabs";
+import { getPlatformLabels } from "./platform-labels";
 
 const TAB_LABELS = {
   tracked: "tracked",
@@ -42,27 +42,7 @@ export default async function CompaniesPage({
     countCompaniesByTab(db, user.id),
   ]);
 
-  // Written out explicitly, not built in a loop: then a new platform in the
-  // schema breaks the types here at once instead of quietly showing an empty label.
-  const platformLabels: Record<CompanySource["platform"], string> = {
-    greenhouse: t("platforms.greenhouse"),
-    lever: t("platforms.lever"),
-    ashby: t("platforms.ashby"),
-    workday: t("platforms.workday"),
-    peopleforce: t("platforms.peopleforce"),
-    breezy: t("platforms.breezy"),
-    cleverstaff: t("platforms.cleverstaff"),
-    hurma: t("platforms.hurma"),
-    personio: t("platforms.personio"),
-    softgarden: t("platforms.softgarden"),
-    workable: t("platforms.workable"),
-    bamboohr: t("platforms.bamboohr"),
-    pinpoint: t("platforms.pinpoint"),
-    talentadore: t("platforms.talentadore"),
-    schema_org: t("platforms.schemaOrg"),
-    own_page: t("platforms.ownPage"),
-    unsupported: t("platforms.unsupported"),
-  };
+  const platformLabels = getPlatformLabels(t);
 
   const statusLabels: Record<DiscoveryStatus, string> = {
     not_checked: t("statuses.notChecked"),
