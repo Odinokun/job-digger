@@ -25,3 +25,19 @@ Subfolders:
   towards sites, SSRF protection and the fake web server for tests.
 
 New subfolders are created in their own tasks, not ahead of time.
+
+## Background loops
+
+`src/instrumentation.ts` starts two loops when the server starts: the queue worker
+([`queue`](queue/README.md#worker-loop)) and the auto-check schedule
+([`checks`](checks/README.md#auto-check)). They are timers that live as long as the
+server process, so they run only locally.
+
+On Vercel a function lives only while it serves a request, and a loop would stop in
+the middle of a task. There the loops do not start: `shouldRunBackgroundLoops` in
+`background-loops.ts` (test: `background-loops.test.ts`) checks the `VERCEL` variable,
+which Vercel sets at build time and at runtime
+([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
+The project must keep "Enable access to System Environment Variables" on, otherwise
+the variable is missing and the loops start. On Vercel the queue and the schedule are
+driven through routes (tasks 7.02-7.04).
