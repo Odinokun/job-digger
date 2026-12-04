@@ -158,6 +158,7 @@ Worth knowing:
 | `npm run db:seed`          | Create the system user (safe to repeat)                    |
 | `npm run db:seed:demo`     | Add demo companies for manual testing (local only)         |
 | `npm run db:check`         | Check the database connection and show its version         |
+| `npm run db:check:neon`    | The same for Neon, from `.env.neon` ([db README](src/server/db/README.md#neon)) |
 | `npm run db:psql`          | psql in the database container (the database must be up)   |
 
 The scripts of the working instance (`app`, `app:update`, `autostart:*`, `db:backup`) are
