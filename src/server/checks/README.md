@@ -128,7 +128,8 @@ again (task 6.29, [`lib/README.md`](../../lib/README.md#check-status-polling)).
 ## Schedule call
 
 On Vercel there is no server loop (task 7.11), so the schedule is called from outside:
-GitHub Actions sends `POST /api/schedule` once an hour (tasks 7.02, 7.04). The call is
+GitHub Actions sends `POST /api/schedule` once an hour (tasks 7.02, 7.04; the workflow and
+its setup are in the [root README](../../../README.md#schedule)). The call is
 only "is it time?": the interval stays in Settings, and the pass is the same
 `runAutoChecks`, without the startup rule - a function start says nothing about the
 app being opened. The route queues the check and then wakes the
