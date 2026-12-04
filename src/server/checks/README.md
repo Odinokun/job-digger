@@ -26,6 +26,8 @@ the [queue](../queue/README.md), which runs the Check all tasks.
 | `auto-check-scheduler.ts` | `createAutoCheckScheduler` - when to ask the schedule: right at startup and then every minute |
 | `auto-check-scheduler.test.ts` | The order of passes, no overlap, after a failure and after `stop` - on a fake clock |
 | `start-auto-checks.ts` | `startAutoChecks` - starts the schedule from `src/instrumentation.ts` unless `AUTO_CHECK=off` |
+| `schedule-call.ts` | `parseScheduleSecret`, `handleScheduleCall` - the schedule called from outside on Vercel (7.02) |
+| `schedule-call.test.ts` | The secret ENV, a wrong or missing secret, the pass with the right one |
 | `auto-check-env.ts` | `parseAutoCheckEnabled` - the `AUTO_CHECK` variable (`off` turns auto-checks off) |
 | `auto-check-env.test.ts` | `on`/empty, `off`, an invalid value is an error |
 | `auto-check-schedule.test.ts` | Counting from the start, missed time does not pile up, a changed interval applies at once |
