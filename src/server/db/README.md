@@ -19,6 +19,8 @@ of Docker commands: [the root README](../../../README.md#database).
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
+| `vercel-build-plan.ts` | `planVercelBuild` - whether a Vercel build migrates and over which connection ([Migrations on Neon](#migrations-on-neon)) |
+| `vercel-build-plan.test.ts` | Production migrates over the direct connection, preview does not, a missing or pooled connection stops the build |
 | [`testing/`](testing/README.md) | The integration test harness: the test database and a clean state |
 
 The generated migrations are in `drizzle/` at the project root.
