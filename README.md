@@ -104,6 +104,8 @@ the first `npm run test:integration`, only `TEST_DATABASE_URL` in `.env` is need
 ([details](src/server/db/testing/README.md)).
 
 How the schema, migrations and seed work: [`src/server/db/README.md`](src/server/db/README.md).
+Online, the Vercel production build applies the migrations to Neon
+([Migrations on Neon](src/server/db/README.md#migrations-on-neon)).
 The service is described in [`docker-compose.yml`](docker-compose.yml). The database
 listens on `127.0.0.1:5432` and this machine only; if the port is taken by another
 PostgreSQL, change it with `POSTGRES_PORT`. The data lives in the Docker volume `pgdata`
