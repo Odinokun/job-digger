@@ -161,3 +161,26 @@ shared limit the same way as a check - only running it differs. `runTask` hands 
   movement". For the local version with one user this cannot happen; online (stage 7) the
   rule will have to be revisited.
 - Tasks outside runs (Check now, Retry) are not subject to these rules.
+
+## Lease
+
+One queue handler at a time (task 7.12). Locally there is one process and its loop, so
+this is not needed there. On Vercel the hourly schedule, Check all and the queue's
+self-restart can start several functions at once, while politeness towards sites
+(`http/host-limiter.ts`) is counted in the memory of one process: two handlers would hit
+the same host twice as often. Who uses the lease is the Vercel queue handler (task 7.03).
+
+- **A row, not a session advisory lock.** Neon's pooled connection goes through PgBouncer
+  in transaction mode and keeps no session state between transactions
+  ([db README](../db/README.md#neon)). The row is `queue_leases`: the lease name, the
+  holder and `expires_at`.
+- **`acquireQueueLease`** is one upsert. It takes the lease if there is none, if it has
+  expired or if it is the holder's own - the last case renews it. Any other holder gets
+  `false` and leaves. Simultaneous attempts need no extra lock: the primary key lets one
+  insert through, and the rest become an update that matches only an expired lease or
+  their own (the test runs five at once).
+- **`QUEUE_LEASE_TTL_MS` is 60 s**, and the handler renews the lease on every step. A
+  function Vercel stopped without releasing the lease is replaced within a minute, and a
+  lease is never held by a handler that is no longer running for long.
+- **`releaseQueueLease` frees only the holder's own lease.** A handler whose lease expired
+  and was taken over must not free it for a third one.

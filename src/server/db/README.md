@@ -169,6 +169,10 @@ name)` - the same pair it is sorted by unless the user picks Recently added.
 - **The queue index is partial** - `(priority, created_at) where status = 'queued'`: the
   queue always holds a handful of rows, while finished tasks pile up in the thousands.
 
+**The queue lease (`queue_leases`, migration 0027, task 7.12)** belongs to no user, not even
+through another table: the queue and its politeness limits are shared by all users. Why a row and not
+an advisory lock, and the rules: [`queue/README.md`](../queue/README.md#lease).
+
 ## How the database structure changes
 
 1. Edit `schema.ts`.
