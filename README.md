@@ -267,6 +267,30 @@ npm test
 CI=1 npm run test:e2e
 ```
 
+### Schedule
+
+[`.github/workflows/schedule.yml`](.github/workflows/schedule.yml) calls the online app's
+`POST /api/schedule` once an hour, at minute 17 UTC
+([`src/server/checks/README.md`](src/server/checks/README.md#schedule-call)). Vercel Cron
+is not used: on Hobby it runs once a day at most
+([docs](https://vercel.com/docs/cron-jobs/usage-and-pricing)).
+
+- **Setup** (after the first deploy, task 7.08): in the repository settings, Secrets and
+  variables → Actions, the variable `SCHEDULE_URL` holds the production origin without a
+  trailing slash (`https://jobs.example.com`), and the secret `SCHEDULE_SECRET` holds the
+  same value as in Vercel. Without `SCHEDULE_URL` the run is skipped, not failed.
+- **Check by hand:** Actions → Schedule → Run workflow. A green run means the handler
+  answered 200; 401 means the secrets differ, 404 that `SCHEDULE_SECRET` is not set in
+  Vercel.
+- **Runs come late or not at all** under load, especially at the start of an hour
+  ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)).
+  A missed call is harmless: the next one sees that a check is due.
+- **GitHub turns the schedule off after 60 days** without activity in a public
+  repository
+  ([GitHub](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)).
+  The checks then stop quietly. To turn it back on: Actions → Schedule → Enable workflow.
+- **Failure emails** go to whoever last changed the `cron` line.
+
 ## Dependencies
 
 ### Dependency install scripts
