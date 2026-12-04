@@ -194,7 +194,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.08 First deploy to Vercel](7.08-first-vercel-deploy.md)                                 | backlog   |
 | [7.09 Pinned GitHub Actions and Dependabot](7.09-pin-actions-dependabot.md)                | done      |
 | [7.10 Load CSS only for the HeroUI components we use](7.10-heroui-css-subset.md)           | cancelled |
-| [7.11 Background loop only locally](7.11-background-loop-local-only.md)                    | backlog   |
+| [7.11 Background loop only locally](7.11-background-loop-local-only.md)                    | done      |
 | [7.12 One queue chain at a time](7.12-one-queue-chain.md)                                  | backlog   |
 | [7.13 System user data to the author's account](7.13-system-user-to-author.md)             | backlog   |
 | [7.14 Migrations on Neon](7.14-neon-migrations.md)                                         | backlog   |
