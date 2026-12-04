@@ -19,6 +19,10 @@ time, and the worker sets one moment per step.
 | `finish.integration.test.ts`   | Run counters and discarded late results                      |
 | `finalize.ts`                  | `finalizeRuns(db, { now })` - close finished and stuck runs  |
 | `finalize.integration.test.ts` | Both finishing rules and what they leave alone               |
+| `drain.ts` | `drainQueue(options)` - the queue handler on Vercel: one pass within one function's time (7.03) |
+| `drain.integration.test.ts` | A run from tasks to closing, a busy lease, the claim and wait deadlines |
+| `queue-call.ts` | `handleQueueCall` - the `/api/queue` route; `kickQueue` - start a handler on Vercel (7.03) |
+| `queue-call.test.ts` | Off locally and without the secret, 202 and the drain after the response, the next handler, logged failures |
 | `lease.ts` | `acquireQueueLease`, `releaseQueueLease` - one queue handler at a time (7.12) |
 | `lease.integration.test.ts` | Taking, refusing, renewing, taking over an expired lease, concurrent attempts, releasing |
 | `parallel-checks.ts`           | `parseParallelChecks` - the `PARALLEL_SOURCE_CHECKS` ENV, the limit of simultaneous sources |
@@ -168,7 +172,8 @@ One queue handler at a time (task 7.12). Locally there is one process and its lo
 this is not needed there. On Vercel the hourly schedule, Check all and the queue's
 self-restart can start several functions at once, while politeness towards sites
 (`http/host-limiter.ts`) is counted in the memory of one process: two handlers would hit
-the same host twice as often. Who uses the lease is the Vercel queue handler (task 7.03).
+the same host twice as often. Who uses the lease is the Vercel queue handler,
+[`drainQueue`](#draining-on-vercel).
 
 - **A row, not a session advisory lock.** Neon's pooled connection goes through PgBouncer
   in transaction mode and keeps no session state between transactions
@@ -184,3 +189,42 @@ the same host twice as often. Who uses the lease is the Vercel queue handler (ta
   lease is never held by a handler that is no longer running for long.
 - **`releaseQueueLease` frees only the holder's own lease.** A handler whose lease expired
   and was taken over must not free it for a third one.
+
+## Draining on Vercel
+
+On Vercel there is no background loop ([`server/README.md`](../README.md#background-loops)),
+and a function lives only while it serves a request (task 7.03). The queue is run by
+`POST /api/queue` instead: the route answers 202 at once and drains the queue in
+`after()` from `next/server` (`node_modules/next/dist/docs/01-app/03-api-reference/04-functions/after.md`).
+
+- **Who calls it.** Everyone who queues tasks: the schedule call
+  ([`checks/README.md`](../checks/README.md#schedule-call)), and Check all, Find new pages
+  and Retry through `wakeQueueAfterAction` ([`app/README.md`](../../app/README.md#api)).
+  Check now checks on its own, without the queue. The schedule call wakes the queue every
+  hour even when it queued nothing, so tasks a stopped handler left behind are picked up.
+- **`handleQueueCall`** is off (404) where the local loop runs the queue: two handlers in
+  one process would double the load on sites. Otherwise it is guarded by the same
+  `SCHEDULE_SECRET` as the schedule call (`refuseWithoutSecret`): whoever knows the secret
+  can queue checks through the schedule anyway.
+- **The time budget.** On Hobby a function lives up to 300 s, and the work in `after()`
+  counts against the same limit
+  ([docs](https://vercel.com/docs/functions/configuring-functions/duration)); the route
+  sets `maxDuration = 300`. `drainQueue` claims new tasks for `CLAIM_FOR_MS` (4 min) and
+  waits for running ones until `WAIT_FOR_MS` (4.5 min). A task still running then is left
+  behind: if Vercel stops it, `recoverStaleTasks` brings it back.
+- **A step** is the same as in the worker loop - `recoverStaleTasks`, `finalizeRuns`, claims
+  for the free slots - plus renewing the [lease](#lease). A lost lease ends the pass. Queued
+  tasks that cannot be claimed because the shared limit is taken by stuck `running` tasks
+  are waited for until the claim deadline, not given up on: otherwise every handler would
+  start the next one at once.
+- **The result:** `busy` - another handler holds the lease and will take the tasks; `done`;
+  `more` - queued tasks are left, and the route calls `kickQueue` on its own origin to
+  start the next handler. That is the queue's self-restart.
+- **"Is anything left" is checked after the lease is released.** A task queued between the
+  last claim and the release got `busy` from its own handler call, and only this check
+  starts a handler for it.
+- **The address is the origin of the incoming request**, not `VERCEL_URL`: Standard
+  Protection closes the generated `*.vercel.app` address but not the production domain
+  ([docs](https://vercel.com/docs/deployment-protection)).
+- **`kickQueue` never throws.** A refused or failed call goes to the log; the tasks stay
+  queued, and the next hourly schedule call starts a handler.

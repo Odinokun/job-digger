@@ -35,6 +35,7 @@ import { getDb } from "@/server/db/client";
 import { getSystemUser } from "@/server/db/system-user";
 import { httpClient } from "@/server/http/http-client";
 import { setCompanyVacanciesRead } from "@/server/vacancies/marks";
+import { wakeQueueAfterAction } from "@/app/wake-queue";
 
 import type {
   AddCareerSourceFormState,
@@ -384,6 +385,8 @@ export async function startCheckAllAction(): Promise<StartCheckAllResult> {
       now: new Date(),
     });
 
+    if (started.ok) await wakeQueueAfterAction();
+
     return started.ok
       ? {
           ok: true as const,
@@ -414,6 +417,8 @@ export async function startFindNewPagesAction(): Promise<StartFindNewPagesResult
       userId: user.id,
       now: new Date(),
     });
+
+    if (started.ok) await wakeQueueAfterAction();
 
     return started.ok
       ? {

@@ -43,20 +43,42 @@ export async function handleScheduleCall(
   request: Request,
   { rawSecret, runPass }: ScheduleCallOptions,
 ): Promise<Response> {
-  const secret = parseScheduleSecret(rawSecret);
-  const headers = { "Cache-Control": "no-store" };
-
-  if (secret === null) {
-    return Response.json({ error: "not found" }, { status: 404, headers });
-  }
-
-  if (!hasSecret(request.headers.get("authorization"), secret)) {
-    return Response.json({ error: "unauthorized" }, { status: 401, headers });
-  }
+  const refused = refuseWithoutSecret(request, rawSecret);
+  if (refused !== null) return refused;
 
   await runPass();
 
-  return Response.json({ ok: true }, { headers });
+  return Response.json({ ok: true }, { headers: NO_STORE });
+}
+
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/**
+ * The guard shared by the routes GitHub Actions and the app call with
+ * `SCHEDULE_SECRET` (`/api/schedule`, `/api/queue`): 404 while the secret is not
+ * set, 401 without it in `Authorization`, `null` when the call may go on.
+ */
+export function refuseWithoutSecret(
+  request: Request,
+  rawSecret: string | undefined,
+): Response | null {
+  const secret = parseScheduleSecret(rawSecret);
+
+  if (secret === null) {
+    return Response.json(
+      { error: "not found" },
+      { status: 404, headers: NO_STORE },
+    );
+  }
+
+  if (!hasSecret(request.headers.get("authorization"), secret)) {
+    return Response.json(
+      { error: "unauthorized" },
+      { status: 401, headers: NO_STORE },
+    );
+  }
+
+  return null;
 }
 
 /**

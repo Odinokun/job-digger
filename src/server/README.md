@@ -40,4 +40,5 @@ which Vercel sets at build time and at runtime
 ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
 The project must keep "Enable access to System Environment Variables" on, otherwise
 the variable is missing and the loops start. On Vercel the queue and the schedule are
-driven through routes (tasks 7.02-7.04).
+driven through routes: `/api/schedule` ([`checks`](checks/README.md#schedule-call))
+and `/api/queue` ([`queue`](queue/README.md#draining-on-vercel)).

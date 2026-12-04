@@ -26,7 +26,7 @@ the [queue](../queue/README.md), which runs the Check all tasks.
 | `auto-check-scheduler.ts` | `createAutoCheckScheduler` - when to ask the schedule: right at startup and then every minute |
 | `auto-check-scheduler.test.ts` | The order of passes, no overlap, after a failure and after `stop` - on a fake clock |
 | `start-auto-checks.ts` | `startAutoChecks` - starts the schedule from `src/instrumentation.ts` unless `AUTO_CHECK=off` |
-| `schedule-call.ts` | `parseScheduleSecret`, `handleScheduleCall` - the schedule called from outside on Vercel (7.02) |
+| `schedule-call.ts` | `parseScheduleSecret`, `handleScheduleCall`, `refuseWithoutSecret` (shared with `/api/queue`) - the schedule called from outside on Vercel (7.02) |
 | `schedule-call.test.ts` | The secret ENV, a wrong or missing secret, the pass with the right one |
 | `auto-check-env.ts` | `parseAutoCheckEnabled` - the `AUTO_CHECK` variable (`off` turns auto-checks off) |
 | `auto-check-env.test.ts` | `on`/empty, `off`, an invalid value is an error |
@@ -132,8 +132,8 @@ GitHub Actions sends `POST /api/schedule` once an hour (tasks 7.02, 7.04; the wo
 its setup are in the [root README](../../../README.md#schedule)). The call is
 only "is it time?": the interval stays in Settings, and the pass is the same
 `runAutoChecks`, without the startup rule - a function start says nothing about the
-app being opened. The route only queues the check; who runs the queue on Vercel is task
-7.03.
+app being opened. The route queues the check and then wakes the
+[queue handler](../queue/README.md#draining-on-vercel) (task 7.03).
 
 - **The secret** is `SCHEDULE_SECRET` (`.env.example`), sent as
   `Authorization: Bearer <secret>`. `parseScheduleSecret`: empty means the route is off
