@@ -182,7 +182,8 @@ an advisory lock, and the rules: [`queue/README.md`](../queue/README.md#lease).
 2. `npm run db:generate` - Drizzle compares the schema with the snapshot of the previous
    state (`drizzle/meta/*`) and writes the SQL file itself.
 3. Read the generated SQL. It goes into git and is reviewed like ordinary code.
-4. `npm run db:migrate` - applies the migrations the database has not seen yet.
+4. `npm run db:migrate` - applies the migrations the database has not seen yet. On
+   Neon the production build does it ([Migrations on Neon](#migrations-on-neon)).
 
 The database keeps a log of applied migrations in the `drizzle.__drizzle_migrations` table,
 so running `db:migrate` again does nothing.
@@ -282,3 +283,29 @@ schema and migrations are the same; only the connection string differs.
 Checking the connection: the author puts the pooled string into `.env.neon` as
 `DATABASE_URL` (`.env*` never reaches git) and runs `npm run db:check:neon`. Node reads only
 that file, so the local `.env` does not get in the way.
+
+## Migrations on Neon
+
+The Vercel production build applies the migrations itself (task 7.14): `vercel.json` sets
+`buildCommand` to `node src/server/db/vercel-build.ts`, which runs `npm run db:migrate`
+and then `npm run build`. A deployment goes live only after its build succeeds, so new
+code never reaches the production database before its migration.
+
+- **Production only.** `planVercelBuild` checks `VERCEL_ENV`, which Vercel sets at build
+  time too ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
+  A preview build does not migrate: it must not change the production database (task
+  7.15).
+- **The direct connection.** `MIGRATION_DATABASE_URL` holds the direct Neon string, in the
+  Production environment of Vercel only. Only the migration's child process gets it as
+  `DATABASE_URL`; the app keeps the pooled one. A production build without it, or with
+  the pooled string (`-pooler` in the host), stops instead of deploying unmigrated.
+  Errors never print the string.
+- **Old code must survive a new migration.** If the build fails after the migration, the
+  previous deployment should keep serving, now on the new schema (the Vercel docs do not
+  say it in so many words; to confirm on the first deploy, task 7.08). So a migration only adds (a
+  nullable or defaulted column, a new table); removing or renaming goes in a later PR,
+  once no deployed code reads the old name (expand, then contract).
+- **Undoing a bad migration:** Neon's restore on the Free plan reaches back 6 hours
+  ([above](#neon)). Regular backups of the online database are task 7.06.
+- Claude still never runs migrations: locally `npm run db:migrate` is the author's
+  (`app:update` in the working instance), online it is the Vercel build.
