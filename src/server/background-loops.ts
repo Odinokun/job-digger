@@ -7,6 +7,8 @@
  * middle of a task. Vercel sets `VERCEL=1` at build time and at runtime
  * (https://vercel.com/docs/environment-variables/system-environment-variables).
  */
-export function shouldRunBackgroundLoops(env: { VERCEL?: string }): boolean {
+export function shouldRunBackgroundLoops(
+  env: Readonly<Record<string, string | undefined>>,
+): boolean {
   return !env.VERCEL;
 }
