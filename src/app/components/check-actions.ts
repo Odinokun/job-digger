@@ -5,6 +5,7 @@ import { markSummaryShown } from "@/server/checks/check-status";
 import { retryFailedSources } from "@/server/checks/failed-sources";
 import { getDb } from "@/server/db/client";
 import { getSystemUser } from "@/server/db/system-user";
+import { wakeQueueAfterAction } from "@/app/wake-queue";
 
 /**
  * The check summary has been shown - it no longer pops up
@@ -52,11 +53,15 @@ export async function retryFailedSourcesAction(
     const db = getDb();
     const user = await getSystemUser(db);
 
-    return retryFailedSources(db, {
+    const retried = await retryFailedSources(db, {
       userId: user.id,
       sourceIds: sourceIds as string[] | "all",
       now: new Date(),
     });
+
+    if (retried.ok && retried.queued > 0) await wakeQueueAfterAction();
+
+    return retried;
   });
 
   return outcome.ok ? outcome.value : { ok: false, reason: "unexpected" };

@@ -68,8 +68,9 @@ in the sections below and in the READMEs of the server code.
 | `/api/failed-sources` | `api/failed-sources/route.ts` | `FailedSourcesList`: the rows of the Failed Sources Drawer    |
 | `/api/companies-csv`  | `api/companies-csv/route.ts`  | Export CSV - a file with `Content-Disposition: attachment` (task 6.05) |
 | `/api/schedule` (POST) | `api/schedule/route.ts` | One schedule pass on Vercel, called by GitHub Actions with a secret (task 7.02) |
+| `/api/queue` (POST) | `api/queue/route.ts` | 202 at once, then drains the queue on Vercel; called by the app itself with the same secret (task 7.03) |
 
-- **Read only**, except `/api/schedule`. Every data change is a Server Action. Export CSV is a GET as well:
+- **Read only**, except `/api/schedule` and `/api/queue`. Every data change is a Server Action. Export CSV is a GET as well:
   the browser saves the file itself, without pulling it into page state. Polling is a
   GET route because the Next client sends Server Actions one at a time: polling every
   3 s would queue up behind the user's actions.
@@ -81,9 +82,13 @@ in the sections below and in the READMEs of the server code.
   refused, because another program on another port of 127.0.0.1 is the same site but
   not our page. A browser without `Sec-Fetch-Site` is checked by `Origin` against
   `Host`, and a request with neither (curl on this machine) is let through.
-- **`/api/schedule` is the exception.** It changes data (queues checks), but its caller
-  is GitHub Actions, not a page, so there is no Server Action and no origin check: a
-  secret protects it. Details: [`server/checks/README.md`](../server/checks/README.md#schedule-call).
+- **`/api/schedule` and `/api/queue` are the exception.** They change data (queue and
+  run checks), but their callers are GitHub Actions and the app itself, not a page, so
+  there is no Server Action and no origin check: a secret protects them. Details: [`server/checks/README.md`](../server/checks/README.md#schedule-call),
+  [`server/queue/README.md`](../server/queue/README.md#draining-on-vercel).
+- **`wake-queue.ts`** (`wakeQueueAfterAction`): Check all, Find new pages and Retry call
+  `/api/queue` on Vercel after they queue tasks. Locally it does nothing: the background
+  loop runs the queue.
 - `Cache-Control: no-store`: the state changes every second.
 
 ## Loading states
