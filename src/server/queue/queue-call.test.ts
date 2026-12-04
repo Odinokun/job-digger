@@ -111,10 +111,9 @@ describe("handleQueueCall", () => {
 
 describe("kickQueue", () => {
   it("calls the queue route with the secret", async () => {
-    const fetchQueue = vi.fn(
-      async (_url: string, _init: RequestInit) =>
-        new Response(null, { status: 202 }),
-    );
+    const fetchQueue = vi.fn<
+      (url: string, init: RequestInit) => Promise<Response>
+    >(async () => new Response(null, { status: 202 }));
 
     await kickQueue({ origin, rawSecret: secret, fetch: fetchQueue });
 
