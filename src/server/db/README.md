@@ -16,7 +16,7 @@ of Docker commands: [the root README](../../../README.md#database).
 | `demo-companies.ts`   | `seedDemoCompanies(db, userId)` - a set of companies for manual testing |
 | `seed-demo.ts`        | The demo company runner (`npm run db:seed:demo`)                  |
 | `time.ts`             | `dbTimeText` - the database time with microseconds for cursors and boundaries, `DB_TIME_PATTERN` |
-| `check-connection.ts` | Checking the connection (`npm run db:check`)                      |
+| `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
 | [`testing/`](testing/README.md) | The integration test harness: the test database and a clean state |
@@ -249,3 +249,33 @@ project's other helper scripts ([the root README](../../../README.md#stack)). He
 
 About the Drizzle version and why the API is checked against the types rather than the
 site: [CLAUDE.md](../../../CLAUDE.md#stack).
+
+## Neon
+
+Online the database is Neon (task 7.01): organisation `odinokun` on the Free plan, project
+`job-digger`, AWS Europe Central 1 (Frankfurt), Postgres 18 - the same major version as
+the local `postgres:18`, so `pg_dump` / `pg_restore` work between them (task 7.06). The
+schema and migrations are the same; only the connection string differs.
+
+- **Compute is fixed at 0.25 CU.** The Free plan gives 100 CU-hours a month per project,
+  and autoscaling up to 2 CU would burn them eight times faster. Idle compute is suspended
+  after 5 minutes; the Free plan cannot change that
+  ([plans](https://neon.com/docs/introduction/plans)).
+- **Two connection strings.** The pooled one (`-pooler` in the host) goes through
+  PgBouncer in transaction mode and is for the app. The direct one is for migrations,
+  `pg_dump` and `pg_restore`. Over the pooled string `SET`, `LISTEN` / `NOTIFY` and
+  session-level advisory locks do not work; `pg_advisory_xact_lock` in the queue
+  (`queue/claim.ts`) lives inside a transaction and is fine
+  ([connection pooling](https://neon.com/docs/connect/connection-pooling)). At 0.25 CU the
+  direct string allows 105 connections, the pooled one 10,000.
+- **`sslmode=verify-full`**, not the `sslmode=require` Neon puts in the string: with
+  `require` current `pg` versions print a security warning
+  ([Node.js guide](https://neon.com/docs/guides/node)).
+- **Restore** on the Free plan reaches back 6 hours (up to 1 GB of changes), so backups
+  are still our job (task 7.06).
+- Connection strings live only in the author's files and in Vercel. Nobody pastes them into
+  chats, issues or code.
+
+Checking the connection: the author puts the pooled string into `.env.neon` as
+`DATABASE_URL` (`.env*` never reaches git) and runs `npm run db:check:neon`. Node reads only
+that file, so the local `.env` does not get in the way.
