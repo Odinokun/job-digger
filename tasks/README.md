@@ -185,7 +185,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [6.28 TalentAdore parser](6.28-talentadore-parser.md)                                      | done      |
 | [6.29 The page notices an auto-check](6.29-poll-idle-checks.md)                            | done      |
 | [7.01 Neon: project and connection](7.01-neon-setup.md)                                    | done      |
-| [7.02 API route for the schedule handler](7.02-schedule-handler-route.md)                  | backlog   |
+| [7.02 API route for the schedule handler](7.02-schedule-handler-route.md)                  | done      |
 | [7.03 Queue self-restart on Vercel](7.03-vercel-queue-restart.md)                          | backlog   |
 | [7.04 Hourly schedule through GitHub Actions](7.04-vercel-schedules.md)                    | backlog   |
 | [7.05 Checking Vercel server limits](7.05-vercel-limits.md)                                | backlog   |
