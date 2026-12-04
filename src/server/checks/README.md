@@ -125,6 +125,29 @@ An open page notices an auto-check that has started within a minute: outside a c
 UI polls once every 60 s while the tab is visible, and at once when the tab is shown
 again (task 6.29, [`lib/README.md`](../../lib/README.md#check-status-polling)).
 
+## Schedule call
+
+On Vercel there is no server loop (task 7.11), so the schedule is called from outside:
+GitHub Actions sends `POST /api/schedule` once an hour (tasks 7.02, 7.04). The call is
+only "is it time?": the interval stays in Settings, and the pass is the same
+`runAutoChecks`, without the startup rule - a function start says nothing about the
+app being opened. The route only queues the check; who runs the queue on Vercel is task
+7.03.
+
+- **The secret** is `SCHEDULE_SECRET` (`.env.example`), sent as
+  `Authorization: Bearer <secret>`. `parseScheduleSecret`: empty means the route is off
+  and answers 404 - that is the local setup; shorter than 32 characters is an error,
+  not a weaker lock.
+- **Constant-time comparison.** Both strings are hashed with SHA-256 and compared with
+  `timingSafeEqual` ([Node docs](https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b)):
+  hashing gives equal lengths, so the comparison does not reveal the secret's length
+  either. A missing or wrong secret is 401, and nothing runs.
+- **No origin check**, unlike the other API routes: the caller is not a browser. A page
+  on another site does not know the secret and cannot add `Authorization` to a
+  cross-site request without CORS, which the route never allows.
+- **POST**, because the call queues checks: a GET could be fired by a link preview or a
+  prefetch.
+
 ## Check summary
 
 The summary of a finished run pops up **once**, even if the run ended while the tab was
