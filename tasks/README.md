@@ -84,8 +84,9 @@ system user.
    Settings, CSV. Plus everything for daily use (the author's decision of 20.11.2026):
    a working instance with its own database, backups, autostart, pages we do not read,
    parsers for real sources.
-7. **Preparing for Vercel** - Neon, Vercel Schedules, queue self-restart, function
-   limits, data migration, Google sign-in. The stage's rules are in the 7.xx task files.
+7. **Preparing for Vercel** - Neon, an hourly schedule through GitHub Actions, queue
+   self-restart, function limits, data migration, Google sign-in. The stage's rules are
+   in the 7.xx task files.
 
 The technical plan the stages grew from was deleted once its content moved into the code
 and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is at the
@@ -186,13 +187,20 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.01 Neon: project and connection](7.01-neon-setup.md)                                    | backlog   |
 | [7.02 API route for the schedule handler](7.02-schedule-handler-route.md)                  | backlog   |
 | [7.03 Queue self-restart on Vercel](7.03-vercel-queue-restart.md)                          | backlog   |
-| [7.04 Vercel Schedules once an hour](7.04-vercel-schedules.md)                             | backlog   |
+| [7.04 Hourly schedule through GitHub Actions](7.04-vercel-schedules.md)                    | backlog   |
 | [7.05 Checking Vercel server limits](7.05-vercel-limits.md)                                | backlog   |
 | [7.06 Moving data to Neon](7.06-neon-data-migration.md)                                    | backlog   |
 | [7.07 Google sign-in with an allow-list](7.07-google-auth-allowlist.md)                    | backlog   |
 | [7.08 First deploy to Vercel](7.08-first-vercel-deploy.md)                                 | backlog   |
 | [7.09 Pinned GitHub Actions and Dependabot](7.09-pin-actions-dependabot.md)                | done      |
 | [7.10 Load CSS only for the HeroUI components we use](7.10-heroui-css-subset.md)           | cancelled |
+| [7.11 Background loop only locally](7.11-background-loop-local-only.md)                    | backlog   |
+| [7.12 One queue chain at a time](7.12-one-queue-chain.md)                                  | backlog   |
+| [7.13 System user data to the author's account](7.13-system-user-to-author.md)             | backlog   |
+| [7.14 Migrations on Neon](7.14-neon-migrations.md)                                         | backlog   |
+| [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | backlog   |
+| [7.16 Sites that refuse datacenter IPs](7.16-datacenter-ip-sites.md)                       | backlog   |
+| [7.17 Documentation after the move](7.17-docs-after-move.md)                               | backlog   |
 | [Sort out the npm audit vulnerabilities](npm-audit-vulnerabilities.md)                     | done      |
 | [Split the documentation by app part](split-docs-by-app-part.md)                           | done      |
 | [Check the documentation against the code](docs-sync-with-code.md)                         | done      |
