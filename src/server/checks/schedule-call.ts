@@ -2,6 +2,7 @@
  * The schedule call from outside: GitHub Actions calls `POST /api/schedule` once
  * an hour with a secret (src/server/checks/README.md, "Schedule call"; task 7.02).
  */
+import { createHash, timingSafeEqual } from "node:crypto";
 
 /** Shorter than this is a configuration error, not a weaker lock. */
 const MIN_SECRET_LENGTH = 32;
@@ -23,4 +24,58 @@ export function parseScheduleSecret(raw: string | undefined): string | null {
   }
 
   return value;
+}
+
+export interface ScheduleCallOptions {
+  /** `process.env.SCHEDULE_SECRET`. */
+  rawSecret: string | undefined;
+  /** One pass of the schedule over all users (`runAutoChecks`). */
+  runPass: () => Promise<void>;
+}
+
+/**
+ * Answers the schedule call. There is no origin check: the caller is not a
+ * browser but GitHub Actions, and the secret is what protects the route. A page
+ * on another site does not know it and cannot add `Authorization` without CORS,
+ * which this route never allows.
+ */
+export async function handleScheduleCall(
+  request: Request,
+  { rawSecret, runPass }: ScheduleCallOptions,
+): Promise<Response> {
+  const secret = parseScheduleSecret(rawSecret);
+  const headers = { "Cache-Control": "no-store" };
+
+  if (secret === null) {
+    return Response.json({ error: "not found" }, { status: 404, headers });
+  }
+
+  if (!hasSecret(request.headers.get("authorization"), secret)) {
+    return Response.json({ error: "unauthorized" }, { status: 401, headers });
+  }
+
+  await runPass();
+
+  return Response.json({ ok: true }, { headers });
+}
+
+/**
+ * `Authorization: Bearer <secret>`, compared in constant time. Both sides are
+ * hashed first: `timingSafeEqual` needs equal lengths, and comparing the lengths
+ * themselves would tell how long the secret is.
+ */
+function hasSecret(authorization: string | null, secret: string): boolean {
+  const prefix = "Bearer ";
+  if (authorization === null || !authorization.startsWith(prefix)) {
+    return false;
+  }
+
+  return timingSafeEqual(
+    sha256(authorization.slice(prefix.length)),
+    sha256(secret),
+  );
+}
+
+function sha256(value: string): Buffer {
+  return createHash("sha256").update(value).digest();
 }
