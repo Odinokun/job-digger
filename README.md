@@ -104,6 +104,8 @@ the first `npm run test:integration`, only `TEST_DATABASE_URL` in `.env` is need
 ([details](src/server/db/testing/README.md)).
 
 How the schema, migrations and seed work: [`src/server/db/README.md`](src/server/db/README.md).
+Online, the Vercel production build applies the migrations to Neon
+([Migrations on Neon](src/server/db/README.md#migrations-on-neon)).
 The service is described in [`docker-compose.yml`](docker-compose.yml). The database
 listens on `127.0.0.1:5432` and this machine only; if the port is taken by another
 PostgreSQL, change it with `POSTGRES_PORT`. The data lives in the Docker volume `pgdata`
@@ -303,8 +305,10 @@ The online version is not deployed yet (task 7.08). What is already decided live
   preview deployments (task 7.15): a pull request is checked by [CI](#ci) and by hand
   locally, a preview with unmerged code would otherwise need its own database, and every
   build spends the Hobby limits the account shares with another site.
+- **The build command** applies the migrations before `next build`
+  ([Migrations on Neon](src/server/db/README.md#migrations-on-neon), task 7.14).
 - **Every environment variable is set for Production only**: `DATABASE_URL`,
-  `SCHEDULE_SECRET` and the Google sign-in keys (task 7.07). With no preview deployments
+  `MIGRATION_DATABASE_URL`, `SCHEDULE_SECRET` and the Google sign-in keys (task 7.07). With no preview deployments
   nothing else needs them, and a deployment made some other way (the Vercel CLI) gets no
   access to the production database or the secrets.
 

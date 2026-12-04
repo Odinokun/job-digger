@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "node src/server/db/vercel-build.ts",
   "git": {
     "deploymentEnabled": {
       "main": true,

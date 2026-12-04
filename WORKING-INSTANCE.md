@@ -53,6 +53,11 @@ After every merge to `main`: stop the server (Ctrl+C), `npm run app:update`, `np
 This is the only way a new migration reaches the working database - after a merge, not
 from a development branch.
 
+Once the working instance moves online (stage 7), the same rule holds there: a merge to
+`main` starts a Vercel production build, and that build applies the migrations to Neon
+before the new code goes live
+([`src/server/db/README.md`](src/server/db/README.md#migrations-on-neon)).
+
 ## Backups
 
 A backup of the working database is a `job_digger_app-<UTC time>.dump` file
