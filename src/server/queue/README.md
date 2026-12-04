@@ -216,7 +216,9 @@ and a function lives only while it serves a request (task 7.03). The queue is ru
   for the free slots - plus renewing the [lease](#lease). A lost lease ends the pass. Queued
   tasks that cannot be claimed because the shared limit is taken by stuck `running` tasks
   are waited for until the claim deadline, not given up on: otherwise every handler would
-  start the next one at once.
+  start the next one at once. After the last step `finalizeRuns` runs once more: the
+  last task can finish between a step's `finalizeRuns` and its exit check, and its run would
+  stay open until the next handler.
 - **The result:** `busy` - another handler holds the lease and will take the tasks; `done`;
   `more` - queued tasks are left, and the route calls `kickQueue` on its own origin to
   start the next handler. That is the queue's self-restart.

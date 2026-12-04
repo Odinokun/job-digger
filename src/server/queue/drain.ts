@@ -92,6 +92,10 @@ export async function drainQueue({
 
       await Promise.race([sleep(pollMs), ...inFlight]);
     }
+
+    // The last task can finish after this step's `finalizeRuns` but before the
+    // exit check, and its run would stay open until the next handler.
+    await finalizeRuns(db, { now: new Date() });
   } finally {
     await releaseQueueLease(db, { holder });
   }
