@@ -21,6 +21,8 @@ time, and the worker sets one moment per step.
 | `finalize.integration.test.ts` | Both finishing rules and what they leave alone               |
 | `drain.ts` | `drainQueue(options)` - the queue handler on Vercel: one pass within one function's time (7.03) |
 | `drain.integration.test.ts` | A run from tasks to closing, a busy lease, the claim and wait deadlines |
+| `queue-call.ts` | `handleQueueCall` - the `/api/queue` route; `kickQueue` - start a handler on Vercel (7.03) |
+| `queue-call.test.ts` | Off locally and without the secret, 202 and the drain after the response, the next handler, logged failures |
 | `lease.ts` | `acquireQueueLease`, `releaseQueueLease` - one queue handler at a time (7.12) |
 | `lease.integration.test.ts` | Taking, refusing, renewing, taking over an expired lease, concurrent attempts, releasing |
 | `parallel-checks.ts`           | `parseParallelChecks` - the `PARALLEL_SOURCE_CHECKS` ENV, the limit of simultaneous sources |
