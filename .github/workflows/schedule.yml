@@ -1,0 +1,43 @@
+# Calls the app's schedule handler once an hour (task 7.04; README, the CI section).
+# The call only asks "is a check due?": the check interval is in Settings, and the
+# handler decides per user (src/server/checks/README.md, "Schedule call").
+name: Schedule
+
+on:
+  schedule:
+    # Minute 17, not 0: at the start of every hour GitHub is under high load, and
+    # scheduled runs are delayed or dropped. Cron runs in UTC, on the default
+    # branch only.
+    # https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule
+    - cron: "17 * * * *"
+  # A run by hand from the Actions tab, to check the setup after a deploy.
+  workflow_dispatch:
+
+# The job reads no code and calls no GitHub API, so the token gets no access at all.
+permissions: {}
+
+# A slow call is not cancelled by the next one: the handler itself skips a check
+# that is already running.
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  call:
+    name: Call the schedule handler
+    # Until the app is deployed there is nothing to call: the run is skipped, not
+    # failed. An unset variable is an empty string.
+    if: vars.SCHEDULE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # The secret goes through env, not straight into the script: the value never
+      # becomes part of the shell code.
+      - name: POST /api/schedule
+        env:
+          SCHEDULE_URL: ${{ vars.SCHEDULE_URL }}
+          SCHEDULE_SECRET: ${{ secrets.SCHEDULE_SECRET }}
+        run: >-
+          curl --fail-with-body --silent --show-error --max-time 60
+          --request POST
+          --header "Authorization: Bearer $SCHEDULE_SECRET"
+          "$SCHEDULE_URL/api/schedule"
