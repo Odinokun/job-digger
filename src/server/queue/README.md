@@ -19,6 +19,8 @@ time, and the worker sets one moment per step.
 | `finish.integration.test.ts`   | Run counters and discarded late results                      |
 | `finalize.ts`                  | `finalizeRuns(db, { now })` - close finished and stuck runs  |
 | `finalize.integration.test.ts` | Both finishing rules and what they leave alone               |
+| `drain.ts` | `drainQueue(options)` - the queue handler on Vercel: one pass within one function's time (7.03) |
+| `drain.integration.test.ts` | A run from tasks to closing, a busy lease, the claim and wait deadlines |
 | `lease.ts` | `acquireQueueLease`, `releaseQueueLease` - one queue handler at a time (7.12) |
 | `lease.integration.test.ts` | Taking, refusing, renewing, taking over an expired lease, concurrent attempts, releasing |
 | `parallel-checks.ts`           | `parseParallelChecks` - the `PARALLEL_SOURCE_CHECKS` ENV, the limit of simultaneous sources |
