@@ -403,3 +403,19 @@ export const settings = pgTable(
     ),
   ],
 );
+
+/**
+ * Who runs the queue right now (src/server/queue/README.md, "Lease"; task 7.12).
+ *
+ * On Vercel several functions can start the queue at once, while politeness
+ * towards sites is counted in a single process. The lease lets one of them work
+ * and sends the others away. A row and not a session advisory lock: Neon's pooled
+ * connection keeps no session state between transactions.
+ */
+export const queueLeases = pgTable("queue_leases", {
+  // The lease name; for now there is one, `queue`.
+  name: text("name").primaryKey(),
+  // A random id the holder makes up when it starts.
+  holder: uuid("holder").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+});
