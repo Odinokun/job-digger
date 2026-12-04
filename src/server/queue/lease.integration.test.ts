@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { queueLeases } from "../db/schema.ts";
 import { testDb } from "../db/testing/test-db.ts";
-import { acquireQueueLease, QUEUE_LEASE_TTL_MS } from "./lease.ts";
+import {
+  acquireQueueLease,
+  QUEUE_LEASE_TTL_MS,
+  releaseQueueLease,
+} from "./lease.ts";
 
 const now = new Date("2026-12-04T10:00:00Z");
 const first = "11111111-1111-4111-8111-111111111111";
@@ -84,5 +88,26 @@ describe("acquireQueueLease", () => {
 
     expect(results.filter(Boolean)).toHaveLength(1);
     expect((await leaseRow())?.holder).toBe(holders[results.indexOf(true)]);
+  });
+});
+
+describe("releaseQueueLease", () => {
+  it("frees the lease so another holder can take it at once", async () => {
+    await acquireQueueLease(testDb, { holder: first, now });
+
+    await releaseQueueLease(testDb, { holder: first });
+
+    expect(
+      await acquireQueueLease(testDb, { holder: second, now: later(1_000) }),
+    ).toBe(true);
+  });
+
+  it("leaves another holder's lease alone", async () => {
+    // A handler whose lease expired and was taken over must not free it for a third.
+    await acquireQueueLease(testDb, { holder: second, now });
+
+    await releaseQueueLease(testDb, { holder: first });
+
+    expect((await leaseRow())?.holder).toBe(second);
   });
 });

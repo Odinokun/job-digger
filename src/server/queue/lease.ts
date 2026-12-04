@@ -2,7 +2,7 @@
  * The queue lease: one queue handler at a time. The rules are in the README.md
  * next to this file, "Lease".
  */
-import { eq, or, sql } from "drizzle-orm";
+import { and, eq, or, sql } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
 import { queueLeases } from "../db/schema.ts";
@@ -49,4 +49,20 @@ export async function acquireQueueLease(
     .returning({ name: queueLeases.name });
 
   return rows.length > 0;
+}
+
+/**
+ * Frees the lease when the handler is done, so the next one need not wait for it
+ * to expire. Only the holder can free it: a handler whose lease expired and was
+ * taken over must not free someone else's.
+ */
+export async function releaseQueueLease(
+  db: NodePgDatabase,
+  { holder }: Pick<LeaseInput, "holder">,
+): Promise<void> {
+  await db
+    .delete(queueLeases)
+    .where(
+      and(eq(queueLeases.name, LEASE_NAME), eq(queueLeases.holder, holder)),
+    );
 }
