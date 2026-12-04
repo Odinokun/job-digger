@@ -26,6 +26,8 @@ the [queue](../queue/README.md), which runs the Check all tasks.
 | `auto-check-scheduler.ts` | `createAutoCheckScheduler` - when to ask the schedule: right at startup and then every minute |
 | `auto-check-scheduler.test.ts` | The order of passes, no overlap, after a failure and after `stop` - on a fake clock |
 | `start-auto-checks.ts` | `startAutoChecks` - starts the schedule from `src/instrumentation.ts` unless `AUTO_CHECK=off` |
+| `schedule-call.ts` | `parseScheduleSecret`, `handleScheduleCall` - the schedule called from outside on Vercel (7.02) |
+| `schedule-call.test.ts` | The secret ENV, a wrong or missing secret, the pass with the right one |
 | `auto-check-env.ts` | `parseAutoCheckEnabled` - the `AUTO_CHECK` variable (`off` turns auto-checks off) |
 | `auto-check-env.test.ts` | `on`/empty, `off`, an invalid value is an error |
 | `auto-check-schedule.test.ts` | Counting from the start, missed time does not pile up, a changed interval applies at once |
@@ -122,6 +124,29 @@ The pieces:
 An open page notices an auto-check that has started within a minute: outside a check the
 UI polls once every 60 s while the tab is visible, and at once when the tab is shown
 again (task 6.29, [`lib/README.md`](../../lib/README.md#check-status-polling)).
+
+## Schedule call
+
+On Vercel there is no server loop (task 7.11), so the schedule is called from outside:
+GitHub Actions sends `POST /api/schedule` once an hour (tasks 7.02, 7.04). The call is
+only "is it time?": the interval stays in Settings, and the pass is the same
+`runAutoChecks`, without the startup rule - a function start says nothing about the
+app being opened. The route only queues the check; who runs the queue on Vercel is task
+7.03.
+
+- **The secret** is `SCHEDULE_SECRET` (`.env.example`), sent as
+  `Authorization: Bearer <secret>`. `parseScheduleSecret`: empty means the route is off
+  and answers 404 - that is the local setup; shorter than 32 characters is an error,
+  not a weaker lock.
+- **Constant-time comparison.** Both strings are hashed with SHA-256 and compared with
+  `timingSafeEqual` ([Node docs](https://nodejs.org/api/crypto.html#cryptotimingsafeequala-b)):
+  hashing gives equal lengths, so the comparison does not reveal the secret's length
+  either. A missing or wrong secret is 401, and nothing runs.
+- **No origin check**, unlike the other API routes: the caller is not a browser. A page
+  on another site does not know the secret and cannot add `Authorization` to a
+  cross-site request without CORS, which the route never allows.
+- **POST**, because the call queues checks: a GET could be fired by a link preview or a
+  prefetch.
 
 ## Check summary
 

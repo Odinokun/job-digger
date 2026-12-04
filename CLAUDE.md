@@ -121,7 +121,7 @@ Changes to pages and layouts are also checked with `npm run build`. The Next bui
 ## Security
 
 - **The server is reachable only from this machine:** `next dev` and `next start` run with `-H 127.0.0.1`.
-- **Every data change goes through a Server Action** (with its built-in origin check). Plain API routes add the origin check by hand.
+- **Every data change goes through a Server Action** (with its built-in origin check). Plain API routes add the origin check by hand. The exception is `/api/schedule`: GitHub Actions calls it, and a secret from ENV protects it ([src/server/checks/README.md](src/server/checks/README.md#schedule-call)).
 - **SSRF protection:** only http/https, internal addresses (localhost, 192.168.x.x, 10.x.x.x and the like) are refused, including after redirects. Every request has a timeout and a response size limit.
 - **Content from websites is shown as text only**, never as HTML. Links carry `rel="noopener noreferrer"`.
 - **CSV export without formulas:** values a spreadsheet could read as a formula are escaped (the OWASP list is in [src/server/csv/README.md](src/server/csv/README.md)).
