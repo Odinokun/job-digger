@@ -51,7 +51,7 @@ Client components never import modules from `src/server`: shared pure logic move
 ## Architecture
 
 - **One career source = one task.** A company with three sources gives three tasks. Progress, errors and Retry are counted per source.
-- **The queue lives in PostgreSQL**, not in the memory of Next.js. Tasks are claimed so that two processes never take the same one, and stuck tasks go back to the queue. Locally a background loop runs inside the Next.js server; on Vercel it will be a function that runs for up to 4.5 minutes and restarts itself.
+- **The queue lives in PostgreSQL**, not in the memory of Next.js. Tasks are claimed so that two processes never take the same one, and stuck tasks go back to the queue. Locally a background loop runs inside the Next.js server; on Vercel the `/api/queue` route drains it for up to 4.5 minutes and restarts itself ([src/server/queue/README.md](src/server/queue/README.md#draining-on-vercel)).
 - At most 5 sources are checked at once. The limit is shared by all users and set through ENV.
 - One general check at a time per user. Details in [src/server/checks/README.md](src/server/checks/README.md) and [src/server/queue/README.md](src/server/queue/README.md).
 - **A new platform (parser)** is added only for a real source, following the checklist [«Як додати платформу»](src/server/parsers/README.md#how-to-add-a-platform). A parser also touches the platform enum migration, address recognition, search by name, the fake server and the translations.
