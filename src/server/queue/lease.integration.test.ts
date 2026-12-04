@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 
 import { queueLeases } from "../db/schema.ts";
@@ -65,5 +66,23 @@ describe("acquireQueueLease", () => {
     expect(row?.expiresAt).toEqual(
       new Date(takenAt.getTime() + QUEUE_LEASE_TTL_MS),
     );
+  });
+
+  it("gives the lease to exactly one of several simultaneous attempts", async () => {
+    // The hourly schedule, Check all and a restart can start handlers together.
+    const holders = Array.from(
+      { length: 5 },
+      (_, i) => `00000000-0000-4000-8000-00000000000${i}`,
+    );
+    // Warm the pool first: otherwise the first attempt finishes before the
+    // others even connect, and there is no race to test.
+    await Promise.all(holders.map(() => testDb.execute(sql`select 1`)));
+
+    const results = await Promise.all(
+      holders.map((holder) => acquireQueueLease(testDb, { holder, now })),
+    );
+
+    expect(results.filter(Boolean)).toHaveLength(1);
+    expect((await leaseRow())?.holder).toBe(holders[results.indexOf(true)]);
   });
 });
