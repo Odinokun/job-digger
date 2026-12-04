@@ -116,6 +116,8 @@ The pieces:
 - **`AUTO_CHECK=off`** turns all of this off, including the startup check
   (`.env.example`). E2E always sets it: a fresh database has had no check yet, and the
   schedule would start one in the middle of a scenario.
+- **On Vercel** the tick and the startup check do not run
+  ([`server/README.md`](../README.md#background-loops)).
 
 An open page notices an auto-check that has started within a minute: outside a check the
 UI polls once every 60 s while the tab is visible, and at once when the tab is shown

@@ -40,6 +40,8 @@ loop: put stuck tasks back (`recoverStaleTasks`), close runs (`finalizeRuns`), c
 tasks for the free slots. The next step comes `POLL_MS` (2 s) **after** the previous one
 finishes, so steps never overlap.
 
+The loop starts only locally, not on Vercel ([`server/README.md`](../README.md#background-loops)).
+
 - A freed slot is filled as soon as a task finishes, not on the next step. A run closes
   on the nearest step - within 2 s after its last task.
 - How many tasks run in this process is capped by `maxRunning`, and how many run across

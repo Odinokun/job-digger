@@ -87,7 +87,8 @@ once on server start, launches it. The loop looks into the database every 2 s, s
 without a running database the log fills with queue errors. How it works:
 [`src/server/queue/README.md`](src/server/queue/README.md#worker-loop). The auto-check
 schedule starts there too (`AUTO_CHECK=off` turns it off):
-[`src/server/checks/README.md`](src/server/checks/README.md#auto-check).
+[`src/server/checks/README.md`](src/server/checks/README.md#auto-check). On Vercel
+neither loop starts ([`src/server/README.md`](src/server/README.md#background-loops)).
 
 The author runs a separate clone for daily use, with its own database, backups and
 macOS autostart: [WORKING-INSTANCE.md](WORKING-INSTANCE.md).
