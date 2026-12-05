@@ -14,10 +14,16 @@ request:
   at runtime ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)),
   the same signal that turns the background loops off ([`../README.md`](../README.md#background-loops)).
 - On Vercel `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_ALLOWED_EMAILS` are
-  required. A missing one throws, so a request is never let through unprotected.
+  required, and so is Vercel's own `VERCEL_PROJECT_PRODUCTION_URL`. A missing one throws, so a request is never let through unprotected.
 - `AUTH_ALLOWED_EMAILS` is a comma-separated list, case is ignored. An entry that is
   not an email throws, and the error does not echo the list.
 - `isAllowedEmail` checks an email against the list.
+- `origin` is `https://` plus `VERCEL_PROJECT_PRODUCTION_URL`, the shortest production
+  custom domain, or the `vercel.app` one without a custom domain
+  ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
+  The Google redirect and the redirects after sign-in use it, not the request's host:
+  locally `next dev` reported `localhost` for a request to `127.0.0.1`, so the request
+  URL is not a reliable source for an address Google compares exactly.
 
 ## Sessions
 
@@ -80,9 +86,8 @@ Both answer 404 where sign-in is off.
   top-level GET, which `Lax` lets through) and have the `__Host-` prefix: the browser
   accepts them only from this host over HTTPS, without `Domain`
   ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#cookie_prefixes)).
-- The redirect address is the request's own origin plus `/auth/google/callback`. Google
-  accepts only an address registered for the client, so a request through another
-  domain fails at Google.
+- The redirect address is the production origin ("Settings") plus
+  `/auth/google/callback`, the address registered for the Google client.
 - The failure log has the error message only, no codes or tokens.
 
 ## Proxy

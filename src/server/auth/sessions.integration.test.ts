@@ -15,6 +15,7 @@ import {
 const now = new Date("2026-12-05T10:00:00Z");
 
 const config: AuthConfig = {
+  origin: "https://digger.example.com",
   clientId: "client-id",
   clientSecret: "client-secret",
   allowedEmails: new Set(["author@example.com"]),

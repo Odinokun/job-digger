@@ -4,6 +4,7 @@ import { isAllowedEmail, isSignInOn, readAuthConfig } from "./auth-config.ts";
 
 const vercel = {
   VERCEL: "1",
+  VERCEL_PROJECT_PRODUCTION_URL: "digger.example.com",
   GOOGLE_CLIENT_ID: "client-id",
   GOOGLE_CLIENT_SECRET: "client-secret",
   AUTH_ALLOWED_EMAILS: "author@example.com",
@@ -30,19 +31,22 @@ describe("readAuthConfig", () => {
     });
 
     expect(config).toEqual({
+      origin: "https://digger.example.com",
       clientId: "client-id",
       clientSecret: "client-secret",
       allowedEmails: new Set(["author@example.com", "friend@example.com"]),
     });
   });
 
-  it.each(["GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "AUTH_ALLOWED_EMAILS"])(
-    "stops on Vercel without %s",
-    (name) => {
-      expect(() => readAuthConfig({ ...vercel, [name]: "" })).toThrow(name);
-      expect(() => readAuthConfig({ ...vercel, [name]: " , " })).toThrow(name);
-    },
-  );
+  it.each([
+    "VERCEL_PROJECT_PRODUCTION_URL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "AUTH_ALLOWED_EMAILS",
+  ])("stops on Vercel without %s", (name) => {
+    expect(() => readAuthConfig({ ...vercel, [name]: "" })).toThrow(name);
+    expect(() => readAuthConfig({ ...vercel, [name]: " , " })).toThrow(name);
+  });
 
   it("refuses an allow-list entry that is not an email, without echoing the list", () => {
     let message = "";

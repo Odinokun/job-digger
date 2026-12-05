@@ -3,6 +3,12 @@
  */
 
 export interface AuthConfig {
+  /**
+   * The production address, `https://` plus Vercel's VERCEL_PROJECT_PRODUCTION_URL:
+   * the Google redirect and the redirects after sign-in use it, never the
+   * request's host.
+   */
+  origin: string;
   clientId: string;
   clientSecret: string;
   /** Lower-case emails that may sign in. */
@@ -42,6 +48,7 @@ export function readAuthConfig(env: Env): AuthConfig | null {
   }
 
   return {
+    origin: `https://${required(env, "VERCEL_PROJECT_PRODUCTION_URL")}`,
     clientId: required(env, "GOOGLE_CLIENT_ID"),
     clientSecret: required(env, "GOOGLE_CLIENT_SECRET"),
     allowedEmails,

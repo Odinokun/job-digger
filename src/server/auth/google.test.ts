@@ -10,6 +10,7 @@ import {
 } from "./google.ts";
 
 const config: AuthConfig = {
+  origin: "https://digger.example.com",
   clientId: "client-id",
   clientSecret: "client-secret",
   allowedEmails: new Set(["author@example.com"]),

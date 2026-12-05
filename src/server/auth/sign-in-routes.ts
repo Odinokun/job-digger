@@ -25,13 +25,14 @@ export const SIGN_IN_PATH = "/sign-in";
 /** Long enough to choose a Google account, short enough not to linger. */
 const PENDING_MAX_AGE_S = 600;
 
-export async function handleGoogleStart(
-  request: Request,
-  { config }: { config: AuthConfig | null },
-): Promise<Response> {
+export async function handleGoogleStart({
+  config,
+}: {
+  config: AuthConfig | null;
+}): Promise<Response> {
   if (!config) return new Response(null, { status: 404 });
 
-  const origin = new URL(request.url).origin;
+  const { origin } = config;
   const { url, pending } = await startGoogleSignIn({
     clientId: config.clientId,
     redirectUri: origin + CALLBACK_PATH,
@@ -65,7 +66,7 @@ export async function handleGoogleCallback(
   if (!config) return new Response(null, { status: 404 });
 
   const currentUrl = new URL(request.url);
-  const origin = currentUrl.origin;
+  const { origin } = config;
   const pending = decodePending(readCookie(request, PENDING_COOKIE));
 
   let email: string | null = null;
@@ -105,11 +106,6 @@ export async function handleGoogleCallback(
     cookie(PENDING_COOKIE, "", "Max-Age=0"),
   );
   return response;
-}
-
-/** The session token from a request's cookies, or an empty string. */
-export function readSessionToken(request: Request): string {
-  return readCookie(request, SESSION_COOKIE);
 }
 
 function redirect(location: string): Response {

@@ -11,8 +11,11 @@ import {
 } from "./sign-in-routes.ts";
 
 const origin = "https://digger.example.com";
+/** Where Next says the request came to: not trusted for the addresses. */
+const requestOrigin = "http://localhost:3000";
 const now = new Date("2026-12-05T10:00:00Z");
 const config: AuthConfig = {
+  origin: "https://digger.example.com",
   clientId: "client-id",
   clientSecret: "client-secret",
   allowedEmails: new Set(["author@example.com"]),
@@ -32,9 +35,12 @@ function pendingCookieValue(value: PendingSignIn): string {
 }
 
 function callbackRequest(cookie?: string): Request {
-  return new Request(`${origin}${CALLBACK_PATH}?code=c&state=the-state`, {
-    headers: cookie ? { cookie } : {},
-  });
+  return new Request(
+    `${requestOrigin}${CALLBACK_PATH}?code=c&state=the-state`,
+    {
+      headers: cookie ? { cookie } : {},
+    },
+  );
 }
 
 function callbackDeps(
@@ -54,23 +60,17 @@ function callbackDeps(
 
 describe("handleGoogleStart", () => {
   it("answers 404 where sign-in is off", async () => {
-    const response = await handleGoogleStart(
-      new Request(`${origin}/auth/google`),
-      {
-        config: null,
-      },
-    );
+    const response = await handleGoogleStart({
+      config: null,
+    });
 
     expect(response.status).toBe(404);
   });
 
   it("sends the browser to Google and keeps the pending values in a short cookie", async () => {
-    const response = await handleGoogleStart(
-      new Request(`${origin}/auth/google`),
-      {
-        config,
-      },
-    );
+    const response = await handleGoogleStart({
+      config,
+    });
 
     expect(response.status).toBe(303);
     const location = new URL(response.headers.get("location")!);
@@ -120,7 +120,9 @@ describe("handleGoogleCallback", () => {
     expect(deps.finish).toHaveBeenCalledWith({
       config,
       redirectUri: `${origin}${CALLBACK_PATH}`,
-      currentUrl: new URL(`${origin}${CALLBACK_PATH}?code=c&state=the-state`),
+      currentUrl: new URL(
+        `${requestOrigin}${CALLBACK_PATH}?code=c&state=the-state`,
+      ),
       pending,
     });
     expect(deps.signIn).toHaveBeenCalledWith({
