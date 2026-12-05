@@ -18,3 +18,18 @@ request:
 - `AUTH_ALLOWED_EMAILS` is a comma-separated list, case is ignored. An entry that is
   not an email throws, and the error does not echo the list.
 - `isAllowedEmail` checks an email against the list.
+
+## Sessions
+
+`sessions.ts` (test: `sessions.integration.test.ts`) keeps sessions in the `sessions`
+table ([`db/README.md`](../db/README.md)), one row per signed-in browser:
+
+- `signIn` creates the user on the first sign-in (the email in lower case) and a
+  session for 30 days (`SESSION_TTL_MS`). There is no sliding expiry: after 30 days
+  Google is asked again. The user's expired sessions are removed at the same time.
+- The token is 32 random bytes and lives only in the cookie. The table keeps its
+  SHA-256, so a leaked copy of the table gives no working cookie.
+- `findSessionUser` runs on every request: it returns the user only for a live session
+  whose email is still on the allow-list. An email removed from `AUTH_ALLOWED_EMAILS`
+  loses access on the next request, even with a valid cookie.
+- `signOut` removes only this browser's session.
