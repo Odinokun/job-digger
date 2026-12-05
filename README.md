@@ -293,6 +293,25 @@ is not used: on Hobby it runs once a day at most
   The checks then stop quietly. To turn it back on: Actions → Schedule → Enable workflow.
 - **Failure emails** go to whoever last changed the `cron` line.
 
+## Vercel
+
+The online version is not deployed yet (task 7.08). What is already decided lives in
+[`vercel.json`](vercel.json) and here.
+
+- **Only `main` is deployed.** `git.deploymentEnabled` turns automatic deployments off for
+  every other branch: `"**"` and not `"*"`, because in minimatch `*` does not match the `/`
+  in `feat/...`; `main` stays on, since one matching `true` rule is enough
+  ([docs](https://vercel.com/docs/project-configuration/git-configuration)). There are no
+  preview deployments (task 7.15): a pull request is checked by [CI](#ci) and by hand
+  locally, a preview with unmerged code would otherwise need its own database, and every
+  build spends the Hobby limits the account shares with another site.
+- **The build command** applies the migrations before `next build`
+  ([Migrations on Neon](src/server/db/README.md#migrations-on-neon), task 7.14).
+- **Every environment variable is set for Production only**: `DATABASE_URL`,
+  `MIGRATION_DATABASE_URL`, `SCHEDULE_SECRET` and the Google sign-in keys (task 7.07). With no preview deployments
+  nothing else needs them, and a deployment made some other way (the Vercel CLI) gets no
+  access to the production database or the secrets.
+
 ## Dependencies
 
 ### Dependency install scripts

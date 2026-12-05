@@ -198,7 +198,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.12 One queue chain at a time](7.12-one-queue-chain.md)                                  | done      |
 | [7.13 System user data to the author's account](7.13-system-user-to-author.md)             | todo      |
 | [7.14 Migrations on Neon](7.14-neon-migrations.md)                                         | done      |
-| [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | todo      |
+| [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | done      |
 | [7.16 Sites that refuse datacenter IPs](7.16-datacenter-ip-sites.md)                       | backlog   |
 | [7.17 Documentation after the move](7.17-docs-after-move.md)                               | backlog   |
 | [Sort out the npm audit vulnerabilities](npm-audit-vulnerabilities.md)                     | done      |
