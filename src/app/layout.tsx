@@ -16,6 +16,7 @@ import { CheckSummary } from "./components/check-summary";
 import { CompaniesBoardLinkProvider } from "./components/companies-board-link";
 import { getUnreadCount } from "./components/header-counts";
 import { ThemeScript } from "./theme-script";
+import { getViewer, type Viewer } from "./viewer";
 
 // The "Ink" theme: Instrument Sans for body text, Space Grotesk for headings and
 // company names, Fraunces for the logo, IBM Plex Mono for addresses. The rejected
@@ -53,7 +54,7 @@ const appMono = IBM_Plex_Mono({
  * With nothing unread - just the app name.
  */
 export async function generateMetadata(): Promise<Metadata> {
-  const unread = await getUnreadCount();
+  const unread = isSignedOut(await getViewer()) ? 0 : await getUnreadCount();
 
   return {
     title: unread > 0 ? `(${unread}) Job Digger` : "Job Digger",
@@ -64,7 +65,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   // The request locale comes from `src/i18n/request.ts`. `lang` needs it for
   // screen readers and for correct hyphenation.
-  const [locale, unread] = await Promise.all([getLocale(), getUnreadCount()]);
+  const [locale, viewer] = await Promise.all([getLocale(), getViewer()]);
+  // Signed out on Vercel the only page is /sign-in: no header, no counters and
+  // no check polling, which all read a user's data.
+  const signedOut = isSignedOut(viewer);
+  const unread = signedOut ? 0 : await getUnreadCount();
 
   return (
     <html
@@ -89,19 +94,23 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         {/* Passes the locale and translations to client components; it inherits
             them from the server parent by itself, so no props are needed. */}
         <NextIntlClientProvider>
-          {/* Both the header and the pages need the general check state, so the
-              provider wraps both. */}
-          <CheckStatusProvider initialUnread={unread}>
-            <CompaniesBoardLinkProvider>
-              <AppHeader />
-              {/* 64rem is the stock max-w-5xl token. Companies go in one column,
+          {signedOut ? (
+            <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+          ) : (
+            /* Both the header and the pages need the general check state, so the
+              provider wraps both. */
+            <CheckStatusProvider initialUnread={unread}>
+              <CompaniesBoardLinkProvider>
+                <AppHeader />
+                {/* 64rem is the stock max-w-5xl token. Companies go in one column,
                   and at 80rem the vacancy rows and the History table stretched so
                   far that the date and the buttons came loose from the title. The
                   header keeps the same width. */}
-              <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
-              <CheckSummary />
-            </CompaniesBoardLinkProvider>
-          </CheckStatusProvider>
+                <main className="mx-auto max-w-5xl px-6 py-8">{children}</main>
+                <CheckSummary />
+              </CompaniesBoardLinkProvider>
+            </CheckStatusProvider>
+          )}
           {/* The notification region. Without the `queue` prop it takes the
               global queue - the same one `toast` writes to from any component. */}
           <Toast.Provider />
@@ -109,4 +118,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       </body>
     </html>
   );
+}
+
+function isSignedOut(viewer: Viewer): boolean {
+  return viewer.signInOn && viewer.user === null;
 }

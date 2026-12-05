@@ -8,7 +8,8 @@
     "settings": "Settings",
     "menu": "Menu",
     "addCompany": "Add company",
-    "checking": "Checking {checked}/{total}"
+    "checking": "Checking {checked}/{total}",
+    "signOut": "Sign out"
   },
   "JobsPage": {
     "title": "Jobs",
@@ -330,6 +331,15 @@
       "stalled": "The check got stuck",
       "abandoned": "The check was interrupted",
       "crashed": "Internal error"
+    }
+  },
+  "SignInPage": {
+    "title": "Sign in",
+    "description": "Job Digger is open to invited Google accounts only.",
+    "google": "Sign in with Google",
+    "errors": {
+      "denied": "This Google account is not on the list of invited accounts.",
+      "failed": "Sign-in did not finish. Try again."
     }
   }
 }

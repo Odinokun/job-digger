@@ -8,7 +8,8 @@
     "settings": "Налаштування",
     "menu": "Меню",
     "addCompany": "Додати компанію",
-    "checking": "Перевірка {checked}/{total}"
+    "checking": "Перевірка {checked}/{total}",
+    "signOut": "Вийти"
   },
   "JobsPage": {
     "title": "Вакансії",
@@ -330,6 +331,15 @@
       "stalled": "Перевірка зависла",
       "abandoned": "Перевірку перервано",
       "crashed": "Внутрішня помилка"
+    }
+  },
+  "SignInPage": {
+    "title": "Вхід",
+    "description": "Job Digger відкритий лише для запрошених акаунтів Google.",
+    "google": "Увійти через Google",
+    "errors": {
+      "denied": "Цього акаунта Google немає в списку запрошених.",
+      "failed": "Вхід не завершився. Спробуйте ще раз."
     }
   }
 }

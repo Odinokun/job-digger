@@ -20,6 +20,27 @@ path with a redirect from `/` would add an extra hop on every visit.
 The shared header and the `<main>` wrapper are in `layout.tsx`, so a page holds
 only its own content, without repeating the spacing.
 
+### Sign-in (Vercel only)
+
+`/sign-in` (`sign-in/page.tsx`) is outside the menu and exists only where sign-in is
+on: locally it answers 404, and the app runs as the system user. The rules are in
+[`server/auth/README.md`](../server/auth/README.md).
+
+- **`viewer.ts`** - `getViewer` says who is looking: sign-in off, a signed-in user, or
+  nobody. It checks the session and the allow-list on every request, once per render
+  (React `cache`). `getCurrentUser` gives the user a page or an action works with
+  (the system user locally) and sends a visitor without a session to `/sign-in`.
+  Pages and actions still call `getSystemUser`; they move to `getCurrentUser` in
+  task [7.13](../../tasks/7.13-system-user-to-author.md).
+- **Signed out, `layout.tsx` renders the page without the header**, the counters and
+  the check polling: they read a user's data. The browser tab title has no count.
+- **`sign-in/page.tsx`** shows one button, a GET form to `/auth/google`, and the reason
+  after a failed attempt (`?error=denied` or `?error=failed`). A signed-in visitor goes
+  to `/`.
+- **Sign out** is an icon button at the right edge of the header, shown only with a
+  session. `auth/actions.ts` (`signOutAction`) removes this browser's session and its
+  cookie and opens `/sign-in`.
+
 ### Screens: what they show and what is left out
 
 Product rules that no single component shows. How each one is built is described
