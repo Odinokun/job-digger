@@ -34,13 +34,21 @@ export const getViewer = cache(async (): Promise<Viewer> => {
 });
 
 /**
- * The user whose data a page or an action works with. Without a session on
- * Vercel it sends the browser to the sign-in page. Pages and actions move to it
- * from `getSystemUser` in task 7.13.
+ * The user whose data a page or a Server Action works with. Without a session
+ * on Vercel it sends the browser to the sign-in page.
  */
 export async function getCurrentUser(): Promise<User> {
+  const user = await getRequestUser();
+  if (!user) redirect(SIGN_IN_PATH);
+  return user;
+}
+
+/**
+ * The same user for an API route, which answers 401 on null rather than
+ * redirecting: its caller is `fetch` from a page, not a browser navigation.
+ */
+export async function getRequestUser(): Promise<User | null> {
   const viewer = await getViewer();
   if (!viewer.signInOn) return getSystemUser(getDb());
-  if (!viewer.user) redirect(SIGN_IN_PATH);
   return viewer.user;
 }
