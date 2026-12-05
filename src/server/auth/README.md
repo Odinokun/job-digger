@@ -55,3 +55,30 @@ client with no dependencies, for the authorization code flow:
   ([docs](https://developers.google.com/identity/openid-connect/openid-connect#obtainuserinfo)).
   `oauth4webapi` checks `iss`, `aud`, `exp` and `nonce`.
 - The allow-list is checked by the caller, not here.
+
+## Routes and cookies
+
+`sign-in-routes.ts` (test: `sign-in-routes.test.ts`) holds both sign-in routes as plain
+functions of a `Request`; the route files in
+[`app/auth/google`](../../app/auth/google) only pass in ENV, the database and Google.
+Both answer 404 where sign-in is off.
+
+- `GET /auth/google` (`handleGoogleStart`) sends the browser to Google and keeps the
+  PKCE verifier, `state` and `nonce` in the `__Host-jd-sign-in` cookie for 10 minutes.
+- `GET /auth/google/callback` (`handleGoogleCallback`) takes that cookie, finishes the
+  sign-in with Google, checks the email against the allow-list, creates the session and
+  sends the browser to `/`. On failure it sends it to `/sign-in?error=failed`, an email
+  that is not on the list to `/sign-in?error=denied`. The pending cookie is cleared in
+  every case.
+- These are GET routes without the origin check of the other API routes: Google's
+  redirect comes from another site. `state` plays that role: the callback finishes only
+  the sign-in this browser started.
+- The session cookie `__Host-jd-session` holds the token until the session's expiry.
+  Both cookies are `HttpOnly`, `Secure`, `SameSite=Lax` (Google's redirect back is a
+  top-level GET, which `Lax` lets through) and have the `__Host-` prefix: the browser
+  accepts them only from this host over HTTPS, without `Domain`
+  ([MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie#cookie_prefixes)).
+- The redirect address is the request's own origin plus `/auth/google/callback`. Google
+  accepts only an address registered for the client, so a request through another
+  domain fails at Google.
+- The failure log has the error message only, no codes or tokens.

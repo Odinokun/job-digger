@@ -91,6 +91,15 @@ in the sections below and in the READMEs of the server code.
   loop runs the queue.
 - `Cache-Control: no-store`: the state changes every second.
 
+### Sign-in routes
+
+| Path                         | File                           | Does                                                     |
+| ---------------------------- | ------------------------------ | -------------------------------------------------------- |
+| `/auth/google`               | `auth/google/route.ts`         | Sends the browser to Google, on Vercel only (task 7.07)  |
+| `/auth/google/callback`      | `auth/google/callback/route.ts` | Finishes the sign-in and creates the session (task 7.07) |
+
+Both answer 404 locally. The rules: [`server/auth/README.md`](../server/auth/README.md#routes-and-cookies).
+
 ## Loading states
 
 While a page reads its data, placeholders stand in for it:
