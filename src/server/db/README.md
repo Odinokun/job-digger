@@ -17,6 +17,8 @@ of Docker commands: [the root README](../../../README.md#database).
 | `demo-companies.ts`   | `seedDemoCompanies(db, userId)` - a set of companies for manual testing |
 | `seed-demo.ts`        | The demo company runner (`npm run db:seed:demo`)                  |
 | `time.ts`             | `dbTimeText` - the database time with microseconds for cursors and boundaries, `DB_TIME_PATTERN` |
+| `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` / `pg_restore` against Neon ([Moving the data to Neon](#moving-the-data-to-neon)) |
+| `neon.test.ts` | The pooled string is refused and never echoed, the certificate is checked, the URL stays off the command line |
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
