@@ -42,7 +42,7 @@ The project is ESM, and Node 26 runs the helper scripts directly, without a bund
 One repository, one Next.js app. The frontend (pages, components, HeroUI) and the backend (Server Actions, API routes, the queue, parsers, the HTTP module, database access) live together, split by folder. A multi-package monorepo (Turborepo, pnpm workspaces) is not needed.
 
 - `src/app` - pages, layout, components, App Router routes. Details in [src/app/README.md](src/app/README.md).
-- `src/server` - Server Actions, database access, the queue, parsers, the HTTP module. Details in [src/server/README.md](src/server/README.md).
+- `src/server` - Server Actions, database access, the queue, parsers, the HTTP module, sign-in. Details in [src/server/README.md](src/server/README.md).
 - `src/lib` - pure logic and types shared by server and client: company addresses, name matching, platforms, company list types, the pagination cursor (`src/lib/pagination`). Nothing from `drizzle-orm`, `src/server` or Node APIs, which is why client components may import it. Details in [src/lib/README.md](src/lib/README.md).
 - `src/i18n` - next-intl setup: the list of locales and reading the locale from a cookie. The translations themselves are in `messages/` at the root.
 
@@ -120,15 +120,16 @@ Changes to pages and layouts are also checked with `npm run build`. The Next bui
 
 ## Security
 
-- **The server is reachable only from this machine:** `next dev` and `next start` run with `-H 127.0.0.1`.
-- **Every data change goes through a Server Action** (with its built-in origin check). Plain API routes add the origin check by hand. The exception is `/api/schedule`: GitHub Actions calls it, and a secret from ENV protects it ([src/server/checks/README.md](src/server/checks/README.md#schedule-call)).
+- **The server is reachable only from this machine:** `next dev` and `next start` run with `-H 127.0.0.1`. Locally there is no sign-in.
+- **Online, everything is behind Google sign-in with an allow-list** of emails from ENV, checked with the session on every request; `src/proxy.ts` only sends visitors without the cookie to `/sign-in` ([src/server/auth/README.md](src/server/auth/README.md)).
+- **Every data change goes through a Server Action** (with its built-in origin check). Plain API routes add the origin check by hand. The exceptions are `/api/schedule` and `/api/queue` (GitHub Actions and the app call them, and a secret from ENV protects them, [src/server/checks/README.md](src/server/checks/README.md#schedule-call)) and the Google sign-in routes, where `state` does the job of the origin check.
 - **SSRF protection:** only http/https, internal addresses (localhost, 192.168.x.x, 10.x.x.x and the like) are refused, including after redirects. Every request has a timeout and a response size limit.
 - **Content from websites is shown as text only**, never as HTML. Links carry `rel="noopener noreferrer"`.
 - **CSV export without formulas:** values a spreadsheet could read as a formula are escaped (the OWASP list is in [src/server/csv/README.md](src/server/csv/README.md)).
 - **Secrets only in ENV**, and `.env*` files never reach git. The exception is `.env.example`: it is in git and is **the only list of environment variables**. A new variable goes into `.env.example`, with a comment, in the same PR that introduces it in the code; the example value is a placeholder, never a real secret. The list is not written ahead: variable names come from the code that reads them.
 - Politeness towards websites: at most 2 parallel requests per site, a 2 s pause, a 20 s timeout, an honest User-Agent, respect for 429, retries only on failures. We never work around a site's protection.
 
-Details: [src/server/http/README.md](src/server/http/README.md) (SSRF, politeness, limits), [src/server/csv/README.md](src/server/csv/README.md) (formulas); the online rules of stage 7 are in tasks [7.02](tasks/7.02-schedule-handler-route.md) and [7.07](tasks/7.07-google-auth-allowlist.md).
+Details: [src/server/http/README.md](src/server/http/README.md) (SSRF, politeness, limits), [src/server/csv/README.md](src/server/csv/README.md) (formulas); sign-in: [src/server/auth/README.md](src/server/auth/README.md); the schedule route: task [7.02](tasks/7.02-schedule-handler-route.md).
 
 ## Dependencies and tools
 

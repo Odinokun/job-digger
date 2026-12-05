@@ -31,7 +31,9 @@ table ([`db/README.md`](../db/README.md)), one row per signed-in browser:
   SHA-256, so a leaked copy of the table gives no working cookie.
 - `findSessionUser` runs on every request: it returns the user only for a live session
   whose email is still on the allow-list. An email removed from `AUTH_ALLOWED_EMAILS`
-  loses access on the next request, even with a valid cookie.
+  loses access on the first request after the redeploy that brings the new list (Vercel
+  applies a changed variable to new deployments only,
+  [docs](https://vercel.com/docs/environment-variables)), even with a valid cookie.
 - `signOut` removes only this browser's session.
 
 ## Google
