@@ -14,7 +14,7 @@ import { parseThemePreference, THEME_COOKIE_NAME } from "@/lib/theme";
 import { importCompanies } from "@/server/csv/import";
 import { parseCompaniesCsv } from "@/server/csv/parse";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { setAutoCheckInterval } from "@/server/settings/settings";
 
 /**
@@ -89,7 +89,7 @@ export async function setAutoCheckIntervalAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     await setAutoCheckInterval(db, user.id, interval);
   });
@@ -138,7 +138,7 @@ export async function importCsvAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return importCompanies(db, { userId: user.id, rows: parsed.rows });
   });

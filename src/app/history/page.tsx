@@ -3,7 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { TitleCheckProgress } from "@/app/components/check-progress";
 import { listCheckRuns } from "@/server/checks/history";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 
 import { HistoryBoard } from "./history-board";
 
@@ -11,7 +11,7 @@ export default async function HistoryPage() {
   const t = await getTranslations("HistoryPage");
 
   const db = getDb();
-  const user = await getSystemUser(db);
+  const user = await getCurrentUser();
   const { items, nextCursor } = await listCheckRuns(db, { userId: user.id });
 
   return (

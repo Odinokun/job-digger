@@ -4,7 +4,7 @@ import { runAction } from "@/app/action-result";
 import { markSummaryShown } from "@/server/checks/check-status";
 import { retryFailedSources } from "@/server/checks/failed-sources";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { wakeQueueAfterAction } from "@/app/wake-queue";
 
 /**
@@ -21,7 +21,7 @@ export async function markCheckSummaryShownAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     await markSummaryShown(db, { userId: user.id, runId, now: new Date() });
   });
@@ -51,7 +51,7 @@ export async function retryFailedSourcesAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const retried = await retryFailedSources(db, {
       userId: user.id,

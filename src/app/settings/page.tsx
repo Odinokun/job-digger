@@ -5,7 +5,7 @@ import { TitleCheckProgress } from "@/app/components/check-progress";
 import { isSupportedLocale, defaultLocale } from "@/i18n/config";
 import { parseThemePreference, THEME_COOKIE_NAME } from "@/lib/theme";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { getSettings } from "@/server/settings/settings";
 
 import { AutoCheckIntervalPicker } from "./auto-check-interval-picker";
@@ -25,7 +25,7 @@ export default async function SettingsPage() {
 
   const locale = await getLocale();
   const db = getDb();
-  const settings = await getSettings(db, (await getSystemUser(db)).id);
+  const settings = await getSettings(db, (await getCurrentUser()).id);
 
   return (
     <>

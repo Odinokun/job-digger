@@ -1,3 +1,5 @@
+import { unstable_rethrow } from "next/navigation";
+
 /**
  * How an attempt to do a Server Action's work ended.
  *
@@ -17,6 +19,11 @@ export type ActionOutcome<T> =
  * So we catch it here: the real error with every detail stays in the server log,
  * and only a code goes to the client - the details of a failure mean nothing to
  * whoever clicked the button and must not leak into the browser.
+ *
+ * Next's own control-flow errors are not failures: `redirect()` from
+ * `getCurrentUser` (no session on Vercel) must reach Next to send the browser to
+ * /sign-in, so `unstable_rethrow` throws them on
+ * (node_modules/next/dist/docs/01-app/03-api-reference/04-functions/unstable_rethrow.md).
  */
 export async function runAction<T>(
   work: () => Promise<T> | T,
@@ -24,6 +31,8 @@ export async function runAction<T>(
   try {
     return { ok: true, value: await work() };
   } catch (failure) {
+    unstable_rethrow(failure);
+
     // The log is in English - a technical message, not UI text.
     console.error("Server action failed", failure);
 

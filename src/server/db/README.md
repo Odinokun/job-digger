@@ -11,7 +11,8 @@ of Docker commands: [the root README](../../../README.md#database).
 | `schema.ts`           | Tables as code - the source of truth about the database structure |
 | `client.ts`           | `getDb()` - the connection pool and the single point of access to the database |
 | `client.test.ts`      | One pool per process, in production too                           |
-| `system-user.ts`      | `seedSystemUser(db)` creates, `getSystemUser(db)` only reads      |
+| `system-user.ts`      | `seedSystemUser(db)` creates, `getSystemUser(db)` only reads, `renameSystemUser(db, email)` hands the data to the author online |
+| `rename-system-user.ts` | The rename runner on Neon (`npm run db:rename-system-user:neon`, [The system user online](#the-system-user-online)) |
 | `seed.ts`             | The initial data runner (`npm run db:seed`)                       |
 | `demo-companies.ts`   | `seedDemoCompanies(db, userId)` - a set of companies for manual testing |
 | `seed-demo.ts`        | The demo company runner (`npm run db:seed:demo`)                  |
@@ -26,8 +27,10 @@ of Docker commands: [the root README](../../../README.md#database).
 
 The generated migrations are in `drizzle/` at the project root.
 
-Pages take the user through `getSystemUser`, not `seedSystemUser`: viewing a page must
-not write to the database. If there is no user, the error says to run `npm run db:seed`.
+Locally pages take the system user through `getSystemUser` (by way of `getCurrentUser`,
+[`app/README.md`](../../app/README.md#sign-in-vercel-only)), not `seedSystemUser`:
+viewing a page must not write to the database. If there is no user, the error says to
+run `npm run db:seed`.
 
 Functions like `seedSystemUser` take the database as an argument instead of taking `db`
 from `client.ts`: that way the same logic works on both the development and the test
@@ -287,6 +290,23 @@ schema and migrations are the same; only the connection string differs.
 Checking the connection: the author puts the pooled string into `.env.neon` as
 `DATABASE_URL` (`.env*` never reaches git) and runs `npm run db:check:neon`. Node reads only
 that file, so the local `.env` does not get in the way.
+
+### The system user online
+
+The data moved from the local database (task 7.06) belongs to the system user. Online
+the user is whoever signs in, found by email in lower case, and a first sign-in creates
+a new, empty user (task 7.13). So once the data is on Neon, and before the author's
+first sign-in, the system user's row gets the author's email:
+
+```sh
+npm run db:rename-system-user:neon -- <author's Google email>
+```
+
+Only the email changes, so companies, vacancy marks, settings and History keep their
+`user_id`. The script refuses an email that already has a user (someone signed in
+first: delete that empty user, then run it again) and a database without the system
+user. It reads only `.env.neon`; locally the app runs as the system user and would not
+find it after a rename.
 
 ## Migrations on Neon
 

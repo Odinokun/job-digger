@@ -4,7 +4,7 @@ import { parseExportOptions } from "@/lib/csv/export-options";
 import { exportCompanyRows } from "@/server/csv/export";
 import { toCsv } from "@/server/csv/format";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getRequestUser } from "@/app/viewer";
 
 import { isSameOriginRequest } from "../same-origin";
 
@@ -18,8 +18,12 @@ export async function GET(request: NextRequest): Promise<Response> {
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
 
+  const user = await getRequestUser();
+  if (!user) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
   const db = getDb();
-  const user = await getSystemUser(db);
   const rows = await exportCompanyRows(db, {
     userId: user.id,
     ...parseExportOptions(request.nextUrl.searchParams),

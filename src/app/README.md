@@ -28,10 +28,14 @@ on: locally it answers 404, and the app runs as the system user. The rules are i
 
 - **`viewer.ts`** - `getViewer` says who is looking: sign-in off, a signed-in user, or
   nobody. It checks the session and the allow-list on every request, once per render
-  (React `cache`). `getCurrentUser` gives the user a page or an action works with
-  (the system user locally) and sends a visitor without a session to `/sign-in`.
-  Pages and actions still call `getSystemUser`; they move to `getCurrentUser` in
-  task [7.13](../../tasks/7.13-system-user-to-author.md).
+  (React `cache`). Every page, Server Action and API route takes its user here,
+  never from `getSystemUser` directly: locally it is the system user, on Vercel the
+  session's user.
+  - `getCurrentUser` is for pages and Server Actions: without a valid session it
+    sends the browser to `/sign-in`. `runAction` (`action-result.ts`) lets that
+    redirect through instead of calling it a failure.
+  - `getRequestUser` is for API routes: it returns null, and the route answers 401,
+    like the proxy without a cookie. Their caller is `fetch` from a page.
 - **Signed out, `layout.tsx` renders the page without the header**, the counters and
   the check polling: they read a user's data. The browser tab title has no count.
 - **`sign-in/page.tsx`** shows one button, a GET form to `/auth/google`, and the reason

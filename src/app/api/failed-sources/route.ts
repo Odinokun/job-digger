@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 
 import { listFailedSources } from "@/server/checks/failed-sources";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getRequestUser } from "@/app/viewer";
 
 import { isSameOriginRequest } from "../same-origin";
 
@@ -16,8 +16,12 @@ export async function GET(request: NextRequest): Promise<Response> {
     return Response.json({ error: "forbidden" }, { status: 403 });
   }
 
+  const user = await getRequestUser();
+  if (!user) {
+    return Response.json({ error: "unauthorized" }, { status: 401 });
+  }
+
   const db = getDb();
-  const user = await getSystemUser(db);
 
   return Response.json(await listFailedSources(db, { userId: user.id }), {
     headers: { "Cache-Control": "no-store" },
