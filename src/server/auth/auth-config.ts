@@ -12,12 +12,20 @@ export interface AuthConfig {
 type Env = Readonly<Record<string, string | undefined>>;
 
 /**
+ * Sign-in is on only on Vercel, which sets `VERCEL=1` at runtime. Locally the
+ * server listens on 127.0.0.1 only, and the app runs as the system user.
+ */
+export function isSignInOn(env: Env): boolean {
+  return Boolean(env.VERCEL);
+}
+
+/**
  * Returns null where sign-in is off: everywhere but Vercel, which sets
  * `VERCEL=1` at runtime. On Vercel a missing value stops the request instead of
  * letting it through unprotected.
  */
 export function readAuthConfig(env: Env): AuthConfig | null {
-  if (!env.VERCEL) return null;
+  if (!isSignInOn(env)) return null;
 
   const allowedEmails = new Set(
     required(env, "AUTH_ALLOWED_EMAILS")

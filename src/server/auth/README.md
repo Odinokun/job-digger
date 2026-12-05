@@ -10,7 +10,7 @@ considered: task [7.07](../../../tasks/7.07-google-auth-allowlist.md).
 `auth-config.ts` (test: `auth-config.test.ts`) reads the settings from ENV on every
 request:
 
-- `readAuthConfig` returns null outside Vercel: sign-in is off. Vercel sets `VERCEL=1`
+- `isSignInOn` is true only on Vercel; `readAuthConfig` returns null outside it. Vercel sets `VERCEL=1`
   at runtime ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)),
   the same signal that turns the background loops off ([`../README.md`](../README.md#background-loops)).
 - On Vercel `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_ALLOWED_EMAILS` are
@@ -82,3 +82,21 @@ Both answer 404 where sign-in is off.
   accepts only an address registered for the client, so a request through another
   domain fails at Google.
 - The failure log has the error message only, no codes or tokens.
+
+## Proxy
+
+[`src/proxy.ts`](../../proxy.ts) runs before every page and API route on Vercel. The
+decision is `proxyDecision` in `proxy-rules.ts` (test: `proxy-rules.test.ts`):
+
+- Without the session cookie a page goes to `/sign-in` and an API route gets 401.
+- Open without a session: `/sign-in`, both sign-in routes, and `/api/schedule` and
+  `/api/queue`, which a secret protects.
+- The proxy only looks for the cookie and never reads the database: Next calls it on
+  every request, prefetches included, and calls it an optimistic check that is not
+  enough on its own ([guide](https://nextjs.org/docs/app/guides/authentication#optimistic-checks-with-proxy-optional),
+  also in `node_modules/next/dist/docs/01-app/02-guides/authentication.md`). The real
+  check is `getViewer` / `getCurrentUser` next to the data
+  ([`app/README.md`](../../app/README.md#sign-in-vercel-only)).
+- Static files and the app icons are outside the matcher: the sign-in page needs its
+  CSS and scripts before there is a session.
+- Locally (`isSignInOn` false) it lets everything through.

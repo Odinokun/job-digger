@@ -311,6 +311,16 @@ The online version is not deployed yet (task 7.08). What is already decided live
   `MIGRATION_DATABASE_URL`, `SCHEDULE_SECRET` and the Google sign-in keys (task 7.07). With no preview deployments
   nothing else needs them, and a deployment made some other way (the Vercel CLI) gets no
   access to the production database or the secrets.
+- **Sign-in through Google** works on Vercel only, for the emails in
+  `AUTH_ALLOWED_EMAILS` (task 7.07, [`src/server/auth/README.md`](src/server/auth/README.md)).
+  Every page and API route asks for a session first: [`src/proxy.ts`](src/proxy.ts) sends
+  a visitor without the session cookie to `/sign-in`. The Google client is a "Web
+  application" OAuth client in Google Cloud with the authorized redirect URI
+  `https://<production domain>/auth/google/callback`
+  ([Google docs](https://developers.google.com/identity/openid-connect/openid-connect));
+  its ID and secret go into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. A change to
+  the allow-list, like any variable, takes effect only after a redeploy
+  ([docs](https://vercel.com/docs/environment-variables)).
 
 ## Dependencies
 

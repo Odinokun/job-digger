@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isAllowedEmail, readAuthConfig } from "./auth-config.ts";
+import { isAllowedEmail, isSignInOn, readAuthConfig } from "./auth-config.ts";
 
 const vercel = {
   VERCEL: "1",
@@ -8,6 +8,14 @@ const vercel = {
   GOOGLE_CLIENT_SECRET: "client-secret",
   AUTH_ALLOWED_EMAILS: "author@example.com",
 };
+
+describe("isSignInOn", () => {
+  it("is on only on Vercel", () => {
+    expect(isSignInOn({ VERCEL: "1" })).toBe(true);
+    expect(isSignInOn({})).toBe(false);
+    expect(isSignInOn({ VERCEL: "" })).toBe(false);
+  });
+});
 
 describe("readAuthConfig", () => {
   it("turns sign-in off outside Vercel", () => {
