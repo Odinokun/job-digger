@@ -21,6 +21,7 @@
     "db:seed": "node --env-file=.env src/server/db/seed.ts",
     "db:seed:demo": "node --env-file=.env src/server/db/seed-demo.ts",
     "db:backup": "node --env-file=.env src/server/db/backup.ts",
+    "db:backup:neon": "node --env-file=.env src/server/db/backup.ts --neon",
     "db:check": "node --env-file=.env src/server/db/check-connection.ts",
     "db:check:neon": "node --env-file=.env.neon src/server/db/check-connection.ts",
     "db:move-to-neon": "node --env-file=.env src/server/db/move-to-neon.ts",
