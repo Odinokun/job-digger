@@ -28,7 +28,5 @@ export function proxy(request: NextRequest): NextResponse {
 export const config = {
   // Static files and the app icons need no session: without them the sign-in
   // page itself would load without its CSS and scripts.
-  matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|apple-icon.png).*)",
-  ],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|apple-icon.png).*)"],
 };
