@@ -190,7 +190,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.04 Hourly schedule through GitHub Actions](7.04-vercel-schedules.md)                    | done      |
 | [7.05 Checking Vercel server limits](7.05-vercel-limits.md)                                | backlog   |
 | [7.06 Moving data to Neon](7.06-neon-data-migration.md)                                    | backlog   |
-| [7.07 Google sign-in with an allow-list](7.07-google-auth-allowlist.md)                    | todo      |
+| [7.07 Google sign-in with an allow-list](7.07-google-auth-allowlist.md)                    | done      |
 | [7.08 First deploy to Vercel](7.08-first-vercel-deploy.md)                                 | todo      |
 | [7.09 Pinned GitHub Actions and Dependabot](7.09-pin-actions-dependabot.md)                | done      |
 | [7.10 Load CSS only for the HeroUI components we use](7.10-heroui-css-subset.md)           | cancelled |
