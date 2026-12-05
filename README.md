@@ -164,7 +164,8 @@ Worth knowing:
 | `npm run db:rename-system-user:neon -- <email>` | Once on Neon: the system user's data goes to the author ([db README](src/server/db/README.md#the-system-user-online)) |
 | `npm run db:psql`          | psql in the database container (the database must be up)   |
 
-The scripts of the working instance (`app`, `app:update`, `autostart:*`, `db:backup`) are
+The scripts of the working instance (`app`, `app:update`, `autostart:*`, `db:backup`, and
+for the move online `db:move-to-neon`, `db:backup:neon`, `backup:*`) are
 in [WORKING-INSTANCE.md](WORKING-INSTANCE.md#scripts).
 
 ## Tests
