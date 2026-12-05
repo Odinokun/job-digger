@@ -5,7 +5,7 @@ import type { CheckRunRow } from "@/lib/checks/check-status";
 import type { Cursor } from "@/lib/pagination/cursor";
 import { listCheckRuns } from "@/server/checks/history";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 
 export type LoadMoreHistoryResult =
   { ok: true; items: CheckRunRow[]; nextCursor: Cursor | null } | { ok: false };
@@ -19,7 +19,7 @@ export async function loadMoreHistoryAction(
 ): Promise<LoadMoreHistoryResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return listCheckRuns(db, {
       userId: user.id,

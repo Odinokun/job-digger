@@ -2,7 +2,7 @@ import { revalidatePath } from "next/cache";
 import { cache } from "react";
 
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { countCompaniesByTab } from "@/server/companies/list";
 import { countUnread } from "@/server/vacancies/marks";
 
@@ -17,7 +17,7 @@ import { countUnread } from "@/server/vacancies/marks";
  */
 export const getUnreadCount = cache(async (): Promise<number> => {
   const db = getDb();
-  const user = await getSystemUser(db);
+  const user = await getCurrentUser();
 
   return (await countUnread(db, { userId: user.id })).count;
 });
@@ -28,7 +28,7 @@ export const getUnreadCount = cache(async (): Promise<number> => {
  */
 export const getAttentionCount = cache(async (): Promise<number> => {
   const db = getDb();
-  const user = await getSystemUser(db);
+  const user = await getCurrentUser();
 
   return (await countCompaniesByTab(db, user.id)).attention;
 });

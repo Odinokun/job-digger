@@ -32,7 +32,7 @@ import { findCompaniesWithSources } from "@/server/companies/source-duplicates";
 import { updateCompany } from "@/server/companies/update";
 import { discoverSources } from "@/server/discovery/discover";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { httpClient } from "@/server/http/http-client";
 import { setCompanyVacanciesRead } from "@/server/vacancies/marks";
 import { wakeQueueAfterAction } from "@/app/wake-queue";
@@ -64,7 +64,7 @@ export async function addCompanyAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const careerUrl = readField(formData, "careerUrl");
     // Chosen Find pages findings: the list checkboxes with `name="foundUrl"`.
@@ -179,7 +179,7 @@ export async function findPagesAction(
       httpClient,
     );
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
     const tracked = await findCompaniesWithSources(db, {
       userId: user.id,
       urls: findings.map((finding) => finding.url),
@@ -234,7 +234,7 @@ export async function loadMoreCompaniesAction(
 ): Promise<LoadMoreCompaniesResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return listCompanies(db, {
       userId: user.id,
@@ -298,7 +298,7 @@ export async function reloadCompaniesAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return listCompanies(db, {
       userId: user.id,
@@ -332,7 +332,7 @@ export async function checkCompanyNowAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const checked = await checkCompany(db, httpClient, {
       userId: user.id,
@@ -376,7 +376,7 @@ export async function checkCompanyNowAction(
 export async function startCheckAllAction(): Promise<StartCheckAllResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     // A manual Check all reads only the first page of each source (task 6.16).
     const started = await startCheckAll(db, {
@@ -411,7 +411,7 @@ export async function startCheckAllAction(): Promise<StartCheckAllResult> {
 export async function startFindNewPagesAction(): Promise<StartFindNewPagesResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const started = await startFindNewPages(db, {
       userId: user.id,
@@ -452,7 +452,7 @@ export async function updateCompanyAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const addSource = addedSource(formData);
     const result = await updateCompany(db, {
@@ -516,7 +516,7 @@ export async function deleteCompanyAction(
 ): Promise<DeleteCompanyFormState> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return deleteCompany(db, {
       userId: user.id,
@@ -561,7 +561,7 @@ export async function addCareerSourceAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const result = await addCareerSource(db, {
       userId: user.id,
@@ -624,7 +624,7 @@ export async function addFoundPagesAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     const result = await addCareerSources(db, {
       userId: user.id,
@@ -720,7 +720,7 @@ export async function setCompanyVacanciesReadAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return setCompanyVacanciesRead(db, { userId: user.id, companyId, isRead });
   });
@@ -759,7 +759,7 @@ export async function setSourceReferenceOnlyAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
     const result = await setSourceReferenceOnly(db, {
       userId: user.id,
       sourceId,
@@ -805,7 +805,7 @@ export async function previewOwnPageAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return previewOwnPage(db, httpClient, { userId: user.id, sourceId });
   });
@@ -834,7 +834,7 @@ export async function applyOwnPageRecipeAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
     const applied = await applyOwnPageRecipe(db, {
       userId: user.id,
       sourceId,

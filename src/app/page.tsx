@@ -2,7 +2,7 @@ import { getTranslations } from "next-intl/server";
 
 import { parseJobsTab, type JobsTab } from "@/lib/vacancies/vacancy-list";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import {
   countVacanciesByTab,
   hasAnyVacancy,
@@ -16,7 +16,7 @@ export default async function JobsPage({ searchParams }: PageProps<"/">) {
   const tab = parseJobsTab((await searchParams).tab);
 
   const db = getDb();
-  const user = await getSystemUser(db);
+  const user = await getCurrentUser();
   const [{ items, nextCursor }, hasAny, counts] = await Promise.all([
     listVacancies(db, { userId: user.id, tab }),
     hasAnyVacancy(db, user.id),

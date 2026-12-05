@@ -8,7 +8,7 @@ import {
   type VacancyListItem,
 } from "@/lib/vacancies/vacancy-list";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 import { listVacancies } from "@/server/vacancies/list";
 import {
   countRead,
@@ -38,7 +38,7 @@ export async function loadMoreVacanciesAction(
 ): Promise<LoadMoreVacanciesResult> {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return listVacancies(db, {
       userId: user.id,
@@ -76,7 +76,7 @@ export async function setVacancyReadAction(
 
   return markResult(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return setVacancyRead(db, { userId: user.id, vacancyId, isRead });
   });
@@ -104,7 +104,7 @@ export async function setVacancyFavoriteAction(
 
   return markResult(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return setVacancyFavorite(db, {
       userId: user.id,
@@ -126,7 +126,7 @@ export async function setVacancyAppliedAction(
 
   return markResult(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return setVacancyApplied(db, { userId: user.id, vacancyId, isApplied });
   });
@@ -164,7 +164,7 @@ export async function countUnreadAction(): Promise<
 > {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return countUnread(db, { userId: user.id });
   });
@@ -186,7 +186,7 @@ export async function markAllReadAction(
 
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return markAllRead(db, { userId: user.id, asOf });
   });
@@ -209,7 +209,7 @@ export async function countReadAction(): Promise<
 > {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return countRead(db, { userId: user.id });
   });
@@ -227,7 +227,7 @@ export async function markAllUnreadAction(): Promise<
 > {
   const outcome = await runAction(async () => {
     const db = getDb();
-    const user = await getSystemUser(db);
+    const user = await getCurrentUser();
 
     return markAllUnread(db, { userId: user.id });
   });

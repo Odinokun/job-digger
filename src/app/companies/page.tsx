@@ -10,7 +10,7 @@ import {
 } from "@/lib/companies/company-list";
 import { countCompaniesByTab, listCompanies } from "@/server/companies/list";
 import { getDb } from "@/server/db/client";
-import { getSystemUser } from "@/server/db/system-user";
+import { getCurrentUser } from "@/app/viewer";
 
 import { CompaniesBoard } from "./companies-board";
 import { CompaniesTabs } from "./companies-tabs";
@@ -46,7 +46,7 @@ export default async function CompaniesPage({
   );
 
   const db = getDb();
-  const user = await getSystemUser(db);
+  const user = await getCurrentUser();
   const totals = countCompaniesByTab(db, user.id);
   const [{ items: companies, nextCursor }, total, found] = await Promise.all([
     listCompanies(db, { userId: user.id, tab, query, filters, sort }),

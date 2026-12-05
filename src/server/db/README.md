@@ -26,8 +26,10 @@ of Docker commands: [the root README](../../../README.md#database).
 
 The generated migrations are in `drizzle/` at the project root.
 
-Pages take the user through `getSystemUser`, not `seedSystemUser`: viewing a page must
-not write to the database. If there is no user, the error says to run `npm run db:seed`.
+Locally pages take the system user through `getSystemUser` (by way of `getCurrentUser`,
+[`app/README.md`](../../app/README.md#sign-in-vercel-only)), not `seedSystemUser`:
+viewing a page must not write to the database. If there is no user, the error says to
+run `npm run db:seed`.
 
 Functions like `seedSystemUser` take the database as an argument instead of taking `db`
 from `client.ts`: that way the same logic works on both the development and the test
