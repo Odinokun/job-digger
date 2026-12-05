@@ -16,6 +16,8 @@
     "app:restart": "node src/server/autostart/autostart.ts restart",
     "autostart:on": "node src/server/autostart/autostart.ts on",
     "autostart:off": "node src/server/autostart/autostart.ts off",
+    "backup:on": "node src/server/autostart/autostart.ts backup-on",
+    "backup:off": "node src/server/autostart/autostart.ts backup-off",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:seed": "node --env-file=.env src/server/db/seed.ts",
