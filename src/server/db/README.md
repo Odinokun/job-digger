@@ -17,6 +17,11 @@ of Docker commands: [the root README](../../../README.md#database).
 | `demo-companies.ts`   | `seedDemoCompanies(db, userId)` - a set of companies for manual testing |
 | `seed-demo.ts`        | The demo company runner (`npm run db:seed:demo`)                  |
 | `time.ts`             | `dbTimeText` - the database time with microseconds for cursors and boundaries, `DB_TIME_PATTERN` |
+| `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` / `pg_restore` against Neon ([Moving the data to Neon](#moving-the-data-to-neon)) |
+| `neon.test.ts` | The pooled string is refused and never echoed, the certificate is checked, the URL stays off the command line |
+| `move-to-neon.ts` | The one-off move of the working database to Neon (`npm run db:move-to-neon`) |
+| `neon-move-plan.ts` | What the move counts and compares, and its refusal of a Neon database that is not empty |
+| `neon-move-plan.test.ts`, `neon-move-plan.integration.test.ts` | Every schema table is counted, mismatches are named; the queries run on a real database |
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
@@ -290,6 +295,53 @@ schema and migrations are the same; only the connection string differs.
 Checking the connection: the author puts the pooled string into `.env.neon` as
 `DATABASE_URL` (`.env*` never reaches git) and runs `npm run db:check:neon`. Node reads only
 that file, so the local `.env` does not get in the way.
+
+### Moving the data to Neon
+
+`npm run db:move-to-neon` (`move-to-neon.ts`, task 7.06) moves the working database to
+Neon once; the steps around it are in
+[WORKING-INSTANCE.md](../../../WORKING-INSTANCE.md#moving-online). Decisions, checked
+against [Neon's guide](https://neon.com/docs/import/migrate-from-postgres):
+
+- **`pg_dump -Fc` piped into `pg_restore`**, both from the `postgres:18` image: the
+  client matches Neon's PostgreSQL 18, and nothing new is installed. The local side runs
+  in `job-digger-db`, the Neon side in a throwaway container (`neon.ts`).
+- **The direct connection**, `MIGRATION_DATABASE_URL` in `.env.neon`: Neon advises
+  against `pg_dump` over the pooled one. `.env.neon` is parsed by the script, not loaded
+  with `--env-file`, because both files define `DATABASE_URL`.
+- **`--no-owner --no-acl`**: Neon's roles are not superusers and cannot take over the
+  local owner, and the local role does not exist there. The Neon role becomes the owner.
+- **`--single-transaction`**: a failed restore leaves nothing behind, so it can simply
+  be run again.
+- **Only into an empty database.** The script refuses otherwise. The dump carries the
+  migration history (`drizzle.__drizzle_migrations`), so the first production build
+  finds nothing to migrate. After that build has run, Neon is no longer empty.
+- **The check**: afterwards the row count of every schema table is compared on both
+  sides, and a mismatch is an error.
+- **Certificates**: the `postgres` image has no CA bundle, which libpq needs for
+  `sslmode=verify-full`. The macOS bundle is mounted read-only, and the URL points
+  `sslrootcert` at it. The URL goes into the container as an environment variable, so
+  `ps` never shows the password.
+
+### Backups of Neon
+
+The Free plan restores only the last 6 hours ([plans](https://neon.com/docs/introduction/plans)),
+so the backups stay on the Mac (the author's decision of 05.12.2026, task 7.06):
+`npm run db:backup:neon` (`backup.ts --neon`) dumps Neon over the direct connection into
+the same `BACKUP_DIR` as the local backups, named `neon-job_digger-<UTC time>.dump`, and
+keeps 30 of them. `npm run backup:on` runs it once a day
+([autostart README](../autostart/README.md#the-daily-neon-backup)). GitHub Actions
+artifacts are not an option: downloading one needs only read access to the repository
+([docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)),
+and this repository is public.
+
+Restoring into an empty Neon database (not checked live), with `NEON_URL` the direct
+string plus `&sslrootcert=/ca.pem`:
+
+```sh
+docker run --rm -i -v /private/etc/ssl/cert.pem:/ca.pem:ro -e NEON_URL postgres:18 \
+  sh -c 'pg_restore --no-owner --no-acl --single-transaction -d "$NEON_URL"' < <file>.dump
+```
 
 ### The system user online
 

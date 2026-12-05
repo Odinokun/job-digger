@@ -3,6 +3,7 @@
  * migrations, and over which connection (src/server/db/README.md, "Migrations on
  * Neon"; task 7.14).
  */
+import { isPooledNeonUrl } from "./neon.ts";
 
 export interface VercelBuildPlan {
   /** The direct Neon connection for `drizzle-kit migrate`; `null` - no migrations. */
@@ -38,16 +39,13 @@ export function planVercelBuild(
     );
   }
 
-  let host: string;
-  try {
-    host = new URL(url).hostname;
-  } catch {
+  if (!URL.canParse(url)) {
     throw new Error("MIGRATION_DATABASE_URL is not a valid connection string");
   }
 
-  // Neon's pooled host has `-pooler` after the endpoint id. PgBouncer in
-  // transaction mode keeps no session state, and migrations need the direct one.
-  if (host.split(".")[0].endsWith("-pooler")) {
+  // PgBouncer in transaction mode keeps no session state, and migrations need
+  // the direct connection.
+  if (isPooledNeonUrl(url)) {
     throw new Error(
       "MIGRATION_DATABASE_URL is the pooled connection: migrations need the direct one",
     );
