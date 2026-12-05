@@ -33,3 +33,25 @@ table ([`db/README.md`](../db/README.md)), one row per signed-in browser:
   whose email is still on the allow-list. An email removed from `AUTH_ALLOWED_EMAILS`
   loses access on the next request, even with a valid cookie.
 - `signOut` removes only this browser's session.
+
+## Google
+
+`google.ts` (test: `google.test.ts`) uses
+[`oauth4webapi`](https://github.com/panva/oauth4webapi), a certified OpenID Connect
+client with no dependencies, for the authorization code flow:
+
+- `startGoogleSignIn` builds the Google URL with PKCE (`S256`), `state` and `nonce`,
+  scope `openid email`. The three random values go into a short-lived cookie until the
+  callback.
+- `finishGoogleSignIn` checks the callback (`state`, an error such as a cancelled
+  sign-in), exchanges the code with the client secret and returns the email in lower
+  case. It throws unless the email is verified (`email_verified`; a boolean by the
+  spec, the string `"true"` in Google's docs sample, so both are accepted).
+- Google's endpoints come from its
+  [discovery document](https://accounts.google.com/.well-known/openid-configuration)
+  and are fixed in the code: a sign-in makes one request to Google, the code exchange.
+- The ID token's signature is not checked. It comes straight from Google's token
+  endpoint over HTTPS, and Google allows skipping the check in that case
+  ([docs](https://developers.google.com/identity/openid-connect/openid-connect#obtainuserinfo)).
+  `oauth4webapi` checks `iss`, `aud`, `exp` and `nonce`.
+- The allow-list is checked by the caller, not here.
