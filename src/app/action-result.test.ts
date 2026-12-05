@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { runAction } from "./action-result";
@@ -30,5 +31,15 @@ describe("runAction", () => {
     await runAction(() => Promise.reject(failure));
 
     expect(logged).toHaveBeenCalledWith("Server action failed", failure);
+  });
+
+  it("lets a redirect through to Next instead of calling it a failure", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    // getCurrentUser redirects to /sign-in when the session is gone on Vercel.
+    await expect(runAction(() => redirect("/sign-in"))).rejects.toThrow(
+      "NEXT_REDIRECT",
+    );
+    expect(logged).not.toHaveBeenCalled();
   });
 });
