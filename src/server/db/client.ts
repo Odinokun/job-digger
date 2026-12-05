@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { drizzle } from "drizzle-orm/node-postgres";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -47,7 +48,15 @@ export function getDb(): Database {
     );
   }
 
-  const pool = globalForDb.jobDiggerPool ?? new Pool({ connectionString });
+  let pool = globalForDb.jobDiggerPool;
+  if (!pool) {
+    pool = new Pool({ connectionString });
+    // Fluid compute suspends a function between requests; Vercel's helper
+    // releases the pool's idle clients first, so their Neon connections do not
+    // hang open (https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package).
+    // Vercel sets VERCEL=1 at runtime; locally there is nothing to suspend.
+    if (process.env.VERCEL) attachDatabasePool(pool);
+  }
   const db = drizzle({ client: pool });
 
   globalForDb.jobDiggerPool = pool;

@@ -10,7 +10,7 @@ of Docker commands: [the root README](../../../README.md#database).
 | --------------------- | ----------------------------------------------------------------- |
 | `schema.ts`           | Tables as code - the source of truth about the database structure |
 | `client.ts`           | `getDb()` - the connection pool and the single point of access to the database |
-| `client.test.ts`      | One pool per process, in production too                           |
+| `client.test.ts`      | One pool per process, in production too; on Vercel it goes to `attachDatabasePool` |
 | `system-user.ts`      | `seedSystemUser(db)` creates, `getSystemUser(db)` only reads, `renameSystemUser(db, email)` hands the data to the author online |
 | `rename-system-user.ts` | The rename runner on Neon (`npm run db:rename-system-user:neon`, [The system user online](#the-system-user-online)) |
 | `seed.ts`             | The initial data runner (`npm run db:seed`)                       |
@@ -247,6 +247,16 @@ module does, but `getDb()` is called on every request, and `next start` created 
 on every call. E2E (which runs on a production build) ran into PostgreSQL's limit - "sorry,
 too many clients already" - as soon as the unread counter (3.19) added a query to every
 render. The test is `client.test.ts`.
+
+**On Vercel the pool is handed to `attachDatabasePool`** from `@vercel/functions` (task
+7.08, the author's decision of 05.12.2026). Fluid compute, on by default for new projects,
+suspends a function between requests; the helper releases the pool's idle clients first,
+so their Neon connections do not hang open
+([docs](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package)).
+It runs only with `VERCEL` set. The package is Vercel's own, has no install scripts, and
+brings its OIDC helpers along (`@vercel/oidc`), which the app does not use. The
+alternative, a short `idleTimeoutMillis`, is a guess at the suspend timing rather than
+a signal from it.
 
 **The connection is created on the first `getDb()` call, not when the module is
 imported.** `next build` executes page modules to collect their configuration: while the
