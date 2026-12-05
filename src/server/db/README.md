@@ -19,6 +19,9 @@ of Docker commands: [the root README](../../../README.md#database).
 | `time.ts`             | `dbTimeText` - the database time with microseconds for cursors and boundaries, `DB_TIME_PATTERN` |
 | `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` / `pg_restore` against Neon ([Moving the data to Neon](#moving-the-data-to-neon)) |
 | `neon.test.ts` | The pooled string is refused and never echoed, the certificate is checked, the URL stays off the command line |
+| `move-to-neon.ts` | The one-off move of the working database to Neon (`npm run db:move-to-neon`) |
+| `neon-move-plan.ts` | What the move counts and compares, and its refusal of a Neon database that is not empty |
+| `neon-move-plan.test.ts`, `neon-move-plan.integration.test.ts` | Every schema table is counted, mismatches are named; the queries run on a real database |
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
