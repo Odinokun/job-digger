@@ -307,6 +307,11 @@ The online version is not deployed yet (task 7.08). What is already decided live
   preview deployments (task 7.15): a pull request is checked by [CI](#ci) and by hand
   locally, a preview with unmerged code would otherwise need its own database, and every
   build spends the Hobby limits the account shares with another site.
+- **Functions run in Frankfurt** (`"regions": ["fra1"]`), next to the Neon database
+  (`aws-eu-central-1`). Without it new projects run in Washington, D.C. (`iad1`), and
+  every query would cross the Atlantic. Hobby allows a single region, and `vercel.json`
+  overrides the region in the project settings
+  ([docs](https://vercel.com/docs/functions/configuring-functions/region)).
 - **The build command** applies the migrations before `next build`
   ([Migrations on Neon](src/server/db/README.md#migrations-on-neon), task 7.14).
 - **Every environment variable is set for Production only**: `DATABASE_URL`,
