@@ -299,6 +299,10 @@ code never reaches the production database before its migration.
   time too ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
   A preview build does not migrate: it must not change the production database (task
   7.15).
+- **No system variables, no build.** Vercel exposes `VERCEL` and `VERCEL_ENV` only with
+  "Enable access to System Environment Variables" on. Without `VERCEL` the build stops:
+  the app would otherwise run with the background loops on and sign-in off (task 7.07),
+  and the build would skip the migrations.
 - **The direct connection.** `MIGRATION_DATABASE_URL` holds the direct Neon string, in the
   Production environment of Vercel only. Only the migration's child process gets it as
   `DATABASE_URL`; the app keeps the pooled one. A production build without it, or with

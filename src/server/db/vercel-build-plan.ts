@@ -20,6 +20,15 @@ export interface VercelBuildPlan {
 export function planVercelBuild(
   env: Readonly<Record<string, string | undefined>>,
 ): VercelBuildPlan {
+  // The build runs only on Vercel (vercel.json). Without `VERCEL` the project
+  // has the system variables off: the app would then start the background loops
+  // and leave sign-in off, and this build would skip the migrations.
+  if (!env.VERCEL) {
+    throw new Error(
+      'VERCEL is not set: turn on "Enable access to System Environment Variables" in the project settings',
+    );
+  }
+
   if (env.VERCEL_ENV !== "production") return { migrationUrl: null };
 
   const url = env.MIGRATION_DATABASE_URL?.trim() ?? "";
