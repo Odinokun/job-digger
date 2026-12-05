@@ -56,7 +56,7 @@ Client components never import modules from `src/server`: shared pure logic move
 - One general check at a time per user. Details in [src/server/checks/README.md](src/server/checks/README.md) and [src/server/queue/README.md](src/server/queue/README.md).
 - **A new platform (parser)** is added only for a real source, following the checklist [«Як додати платформу»](src/server/parsers/README.md#how-to-add-a-platform). A parser also touches the platform enum migration, address recognition, search by name, the fake server and the translations.
 
-Tables: `users`, `companies`, `career_sources`, `vacancies`, `check_runs`, `check_tasks`, `settings`, `queue_leases` ([src/server/db/README.md](src/server/db/README.md)). The local version has a single system user, but data is always scoped to a user.
+Tables: `users`, `companies`, `career_sources`, `vacancies`, `check_runs`, `check_tasks`, `settings`, `queue_leases`, `sessions` ([src/server/db/README.md](src/server/db/README.md)). The local version has a single system user, but data is always scoped to a user.
 
 Screens: **Jobs** (Unread / Read / Favorites / All), **Companies** (Tracked / Not tracked / Needs attention / All with search), **History**, **Settings** ([src/app/README.md](src/app/README.md#routes)).
 

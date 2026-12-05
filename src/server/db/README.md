@@ -176,6 +176,10 @@ name)` - the same pair it is sorted by unless the user picks Recently added.
 through another table: the queue and its politeness limits are shared by all users. Why a row and not
 an advisory lock, and the rules: [`queue/README.md`](../queue/README.md#lease).
 
+**Sign-in sessions (`sessions`, migration 0028, task 7.07)** exist only online: one row
+per signed-in browser, removed by cascade with its user. The id is a hash of the cookie
+token, not the token. The rules: [`auth/README.md`](../auth/README.md#sessions).
+
 ## How the database structure changes
 
 1. Edit `schema.ts`.
