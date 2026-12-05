@@ -176,6 +176,10 @@ name)` - the same pair it is sorted by unless the user picks Recently added.
 through another table: the queue and its politeness limits are shared by all users. Why a row and not
 an advisory lock, and the rules: [`queue/README.md`](../queue/README.md#lease).
 
+**Sign-in sessions (`sessions`, migration 0028, task 7.07)** exist only online: one row
+per signed-in browser, removed by cascade with its user. The id is a hash of the cookie
+token, not the token. The rules: [`auth/README.md`](../auth/README.md#sessions).
+
 ## How the database structure changes
 
 1. Edit `schema.ts`.
@@ -295,6 +299,10 @@ code never reaches the production database before its migration.
   time too ([docs](https://vercel.com/docs/environment-variables/system-environment-variables)).
   A preview build does not migrate: it must not change the production database (task
   7.15).
+- **No system variables, no build.** Vercel exposes `VERCEL` and `VERCEL_ENV` only with
+  "Enable access to System Environment Variables" on. Without `VERCEL` the build stops:
+  the app would otherwise run with the background loops on and sign-in off (task 7.07),
+  and the build would skip the migrations.
 - **The direct connection.** `MIGRATION_DATABASE_URL` holds the direct Neon string, in the
   Production environment of Vercel only. Only the migration's child process gets it as
   `DATABASE_URL`; the app keeps the pooled one. A production build without it, or with

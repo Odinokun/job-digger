@@ -11,28 +11,40 @@ describe("planVercelBuild", () => {
   it("migrates a production build over the direct connection", () => {
     expect(
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "production",
         MIGRATION_DATABASE_URL: direct,
       }),
     ).toEqual({ migrationUrl: direct });
   });
 
-  it("does not migrate preview builds or a build outside Vercel", () => {
+  it("stops without the system variables, which sign-in and the loops rely on", () => {
+    expect(() => planVercelBuild({})).toThrow(/System Environment Variables/);
+    expect(() =>
+      planVercelBuild({
+        VERCEL_ENV: "production",
+        MIGRATION_DATABASE_URL: direct,
+      }),
+    ).toThrow(/System Environment Variables/);
+  });
+
+  it("does not migrate a preview build", () => {
     expect(
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "preview",
         MIGRATION_DATABASE_URL: direct,
       }),
     ).toEqual({ migrationUrl: null });
-    expect(planVercelBuild({})).toEqual({ migrationUrl: null });
   });
 
   it("stops a production build without the migration connection", () => {
-    expect(() => planVercelBuild({ VERCEL_ENV: "production" })).toThrow(
-      /MIGRATION_DATABASE_URL/,
-    );
+    expect(() =>
+      planVercelBuild({ VERCEL: "1", VERCEL_ENV: "production" }),
+    ).toThrow(/MIGRATION_DATABASE_URL/);
     expect(() =>
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "production",
         MIGRATION_DATABASE_URL: " ",
       }),
@@ -42,12 +54,14 @@ describe("planVercelBuild", () => {
   it("refuses the pooled connection and an invalid address", () => {
     expect(() =>
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "production",
         MIGRATION_DATABASE_URL: pooled,
       }),
     ).toThrow(/pooled/);
     expect(() =>
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "production",
         MIGRATION_DATABASE_URL: "not a url",
       }),
@@ -57,6 +71,7 @@ describe("planVercelBuild", () => {
   it("never puts the connection string into the error", () => {
     expect(() =>
       planVercelBuild({
+        VERCEL: "1",
         VERCEL_ENV: "production",
         MIGRATION_DATABASE_URL: pooled,
       }),

@@ -1,10 +1,14 @@
+import { ArrowRightFromSquare } from "@gravity-ui/icons";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { signOutAction } from "@/app/auth/actions";
 import { getPlatformLabels } from "@/app/companies/platform-labels";
+import { getViewer } from "@/app/viewer";
 
 import { CheckProgress } from "./check-progress";
 import { HeaderAddCompany } from "./header-add-company";
+import { IconButton } from "./icon-button";
 import { MobileNav } from "./mobile-nav";
 import { NavLink } from "./nav-link";
 import { getAttentionCount, getUnreadCount } from "./header-counts";
@@ -23,9 +27,10 @@ export async function AppHeader() {
   const platformLabels = getPlatformLabels(
     await getTranslations("CompaniesPage"),
   );
-  const [unread, attention] = await Promise.all([
+  const [unread, attention, viewer] = await Promise.all([
     getUnreadCount(),
     getAttentionCount(),
+    getViewer(),
   ]);
   // The number next to a menu item only when it is not zero: unread next to
   // Jobs, companies needing attention next to Companies (task 6.11).
@@ -79,6 +84,19 @@ export async function AppHeader() {
           <CheckProgress />
           <HeaderAddCompany platformLabels={platformLabels} />
           <MobileNav label={t("menu")} items={items} />
+          {/* Only online, with a session: locally there is no sign-in. */}
+          {viewer.signInOn && viewer.user && (
+            <form action={signOutAction}>
+              <IconButton
+                type="submit"
+                label={t("signOut")}
+                variant="tertiary"
+                size="sm"
+              >
+                <ArrowRightFromSquare />
+              </IconButton>
+            </form>
+          )}
         </div>
       </div>
     </header>

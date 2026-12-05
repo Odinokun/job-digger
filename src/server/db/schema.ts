@@ -419,3 +419,24 @@ export const queueLeases = pgTable("queue_leases", {
   holder: uuid("holder").notNull(),
   expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
 });
+
+/**
+ * Sign-in sessions on Vercel (src/server/auth/README.md, "Sessions"; task 7.07).
+ *
+ * The id is the SHA-256 of the token in the cookie, not the token itself: a
+ * leaked copy of the table cannot be turned into a signed-in cookie.
+ */
+export const sessions = pgTable(
+  "sessions",
+  {
+    id: text("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [index("sessions_user_id_idx").on(table.userId)],
+);
