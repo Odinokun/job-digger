@@ -177,6 +177,12 @@ In `components/`:
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
   `WithTooltip` (a tooltip over a button HeroUI draws itself) - see "Icon-only
   buttons".
+- `back-to-top.tsx` - the "Back to top" arrow in the bottom right corner (task
+  back-to-top-button). It sits in `layout.tsx`, so every page has it, and shows up once
+  the page is scrolled down by more than the window height. The bottom right corner is
+  free because HeroUI toasts appear at the bottom centre. After the press the button
+  disappears, so focus moves to `<main>` instead of falling back to `<body>`; under
+  `prefers-reduced-motion` the jump is instant. Checked in `e2e/back-to-top.spec.ts`.
 - `info-hint.tsx` - `InfoHint`, an ⓘ button next to a field label whose press opens the
   field's explanation in a popover (task career-pages-multi-add). A press, not a tooltip
   alone, because a tooltip never shows on a phone.
@@ -549,7 +555,7 @@ the code:
 - **A target is at least 24×24 px** ([2.5.8](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum)). A small link outside running text (the menu counter) gets `min-w-6`.
 - **Changes are announced**: check progress through a permanent `role="status"` in `check-progress.tsx` (the region has to exist before the text appears), HeroUI toasts through React Aria's `ToastRegion`, errors in dialogs through `role="alert"`.
 - **Headings without skips.** Company card titles are `h3`, because HeroUI `Card.Title` renders no other tag. So above the list in `companies-list.tsx` stands an `h2` with the tab name that only screen readers see (`sr-only`). axe in E2E checks `heading-order`, although it is not a WCAG criterion.
-- **Motion.** HeroUI animations turn themselves off under `prefers-reduced-motion`; the app has no motion animations of its own, only `transition-colors`.
+- **Motion.** HeroUI animations turn themselves off under `prefers-reduced-motion`; the app has no motion animations of its own, only `transition-colors` and the smooth scroll of Back to top, which turns into a jump under the same setting.
 - **Modals in E2E.** axe run in the middle of the opening animation sees text almost the colour of the background. Before scanning, the scenario waits until `document.getAnimations()` have finished.
 
 ## Ink theme
