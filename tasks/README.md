@@ -245,3 +245,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [SmartRecruiters parser](smartrecruiters-parser.md)                                        | done      |
 | [Ashby names with a space, empty softgarden boards](ashby-softgarden-reading.md)           | done      |
 | [Back to top button](back-to-top-button.md)                                                | todo      |
+| [Read pages with a browser](browser-reading.md)                                            | todo      |
+| [A vacancy filter on a source](source-filter.md)                                           | todo      |
