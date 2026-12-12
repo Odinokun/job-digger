@@ -56,7 +56,14 @@ test("adds a company from one address, edits it and deletes it", async ({
     .click();
   const editDialog = page.getByRole("dialog", { name: "Edit company" });
 
+  // Edit opens as text; the pencil opens the name and site for editing.
+  await expect(editDialog.getByLabel("Company name")).toHaveCount(0);
+  await editDialog
+    .getByRole("button", { name: "Edit name and website" })
+    .click();
   await editDialog.getByLabel("Company name").fill("Bosch Group");
+  await editDialog.getByRole("button", { name: "Done" }).click();
+  await expect(editDialog.getByText("Bosch Group")).toBeVisible();
   await editDialog.getByRole("button", { name: "Save" }).click();
   await expect(editDialog).toBeHidden();
 
@@ -134,11 +141,30 @@ test("adds and edits a company with several career pages at once", async ({
   await expect(
     editDialog.getByRole("textbox", { name: "Address" }),
   ).toHaveCount(2);
+
+  // A page opens for editing by its pencil; Remove only marks it until Save.
+  const lever = editDialog
+    .getByRole("listitem")
+    .filter({ hasText: "jobs.lever.co/manyboards" });
+  await lever.getByRole("button", { name: "Edit career page" }).click();
+  await lever.getByLabel("Label").fill("Old board");
+  await lever.getByRole("button", { name: "Remove page" }).click();
+  await expect(lever).toContainText("Removed when you save");
+  const greenhouse = editDialog
+    .getByRole("listitem")
+    .filter({ hasText: "job-boards.greenhouse.io/manyboards" });
+  await greenhouse.getByRole("button", { name: "Edit career page" }).click();
+  await greenhouse.getByLabel("Label").fill("Main");
+  await greenhouse.getByRole("button", { name: "Done" }).click();
+  await expect(greenhouse).toContainText("Main");
+
   await editDialog.getByRole("button", { name: "Save" }).click();
   await expect(editDialog).toBeHidden();
 
   await expect(card).toContainText("Ashby");
   await expect(card).toContainText("Workable");
+  await expect(card).toContainText("Main");
+  await expect(card).not.toContainText("Lever");
 });
 
 // Task 6.12: the name suggestion arrives when the address field loses focus - that

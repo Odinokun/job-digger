@@ -400,6 +400,8 @@ The Companies page keeps its own components next to it, in `companies/`:
   task 5.08, `trackedIn` in `FoundPage`, filled in by `findPagesAction`): Save would
   refuse it with `source-taken` anyway.
 - `edit-company-dialog.tsx` - the Edit button and the edit modal; a client component.
+- `edit-source-block.tsx` - `EditSourceBlock`, one existing career page in the Edit
+  modal, read as text or open for editing (see "Editing a company").
 - `career-pages-field.tsx` - `CareerPagesField`, the list of new career pages shared by
   the Add and Edit modals (see "The career pages list").
 - `find-pages-dialog.tsx` - Find pages on a Not tracked card (task 5.14): the search by
@@ -922,8 +924,18 @@ tab, the row comes as `null`, and it is exactly this company that has to be remo
 ## Editing a company
 
 The Edit modal has the company's name and site, a label for each career source, their
-removal and a block for adding a new page. What the server does with all this is in
+removal and a block for adding new pages. What the server does with all this is in
 [`server/companies`](../server/companies/README.md).
+
+**Edit opens as text, like the card** (task edit-dialog-read-mode). A wall of identical
+fields did not say which one belonged to what before anything was changed. The name
+with the site and every career page is a block with a pencil (`IconButton`); the pencil
+opens that block alone, and Done closes it. One block is open at a time, and the edits
+of a closed one stay: Save sends everything at once, Cancel drops everything. A closed
+block sends its values as hidden fields, so the Server Action reads the same form either
+way. Only the block for new pages is always fields. A refusal of the name or the site
+shows under them in read mode as well. Save and Cancel stay at the bottom while the body
+scrolls, under a line.
 
 **Name and site are required - here and in Add company** (task company-site-required, UI
 audit B4): Save is disabled while either is empty, so an empty Save that never said what
@@ -1129,14 +1141,14 @@ does not replace the server check - the fields come from the client - but `ftp:/
 duplicate show up at once, not only after Save. Sources marked for removal are left out
 of the check, as on the server.
 
-**The source row in Edit is a grid** (UI audit, A5): on the left the platform and the full
-address, wrapped (`break-all`) - only here is the address visible in full, on the card it
-is truncated; on the right a red trash button (`IconButton`), always in the same place.
-Before, a text Remove button stood right after the address and wrapped to a new line
-depending on its length. A marked source is struck through, and the button shows a
-"back" arrow with the tooltip Keep. The trash colour comes through `--button-fg`:
-`text-danger` alone loses to `color: var(--button-fg)` from the button's base class. The
-label field has a visible "Label" label, not a placeholder.
+**A source in Edit is a block** (`edit-source-block.tsx`): the platform, the label, the
+failure of the last check and the full address, wrapped (`break-all`) - only here is
+the address visible in full, on the card it is truncated. The pencil on the right stays
+in the same place however long the address (UI audit, A5). The open block has the
+label field with a visible "Label" label, a red Remove page button and Done. A removed
+source stays in the list as a dashed block, struck through, with Undo. The red comes
+through `--button-fg`: `text-danger` alone loses to `color: var(--button-fg)` from the
+button's base class.
 
 **A placeholder only shows a format** (rule 4): `e.g. bosch.com` in address fields. The
 company name and the source label have no placeholder - "Bosch" and "Remote Canada"
