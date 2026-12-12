@@ -237,3 +237,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Add Company button in the header](header-add-company.md)                                  | done      |
 | [Sorting company cards](companies-sorting.md)                                              | done      |
 | [Company filters above the tabs](companies-filters.md)                                     | done      |
+| [An empty Needs attention tab](companies-attention-cleanup.md)                             | todo      |
