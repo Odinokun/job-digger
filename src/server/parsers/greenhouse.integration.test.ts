@@ -64,6 +64,17 @@ describe("readGreenhouse", () => {
     expect(result.ok && result.vacancies).toHaveLength(26);
   });
 
+  it("reads an EU board through the same API host", async () => {
+    // The saved answer is under `boards-api.greenhouse.io`: an EU board must
+    // not be sent to a host of its own.
+    const result = await readGreenhouse(
+      "https://job-boards.eu.greenhouse.io/discord",
+      clientFor(fakeWeb.origin),
+    );
+
+    expect(result.ok && result.vacancies).toHaveLength(26);
+  });
+
   it("reports a board that does not exist", async () => {
     const result = await readGreenhouse(
       "https://job-boards.greenhouse.io/no-such-board",

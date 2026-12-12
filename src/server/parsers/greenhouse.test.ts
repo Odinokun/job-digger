@@ -36,6 +36,19 @@ describe("greenhouseBoardToken", () => {
     );
   });
 
+  // Brainrocket's board lives on the EU host, and the main Job Board API
+  // serves it (checked 12.12.2026); `boards.eu` redirects to `job-boards.eu`.
+  it("takes the board name from a board in the EU region", () => {
+    expect(
+      greenhouseBoardToken(
+        "https://job-boards.eu.greenhouse.io/brainrocketltd",
+      ),
+    ).toBe("brainrocketltd");
+    expect(
+      greenhouseBoardToken("https://boards.eu.greenhouse.io/brainrocketltd"),
+    ).toBe("brainrocketltd");
+  });
+
   it("takes the board name from a link to one vacancy", () => {
     expect(
       greenhouseBoardToken(

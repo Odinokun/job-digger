@@ -175,8 +175,11 @@ authorization ([documentation](https://docs.greenhouse.io/job-board.html)).
 `career_sources.url` (absolute, as the user typed it): the board itself
 (`job-boards.greenhouse.io/discord`, `boards.greenhouse.io/discord`), a vacancy link
 (`.../discord/jobs/123`), an embedded board (`/embed/job_board?for=discord`). Not a
-Greenhouse board - `null`. The EU host (`job-boards.eu.greenhouse.io`) is not supported:
-there is no confirmed API for it.
+Greenhouse board - `null`. Boards in the EU region (`job-boards.eu.greenhouse.io`, and
+`boards.eu.greenhouse.io`, which redirects there) are read through the same
+`boards-api.greenhouse.io`: the documentation names no other API host, and
+`boards-api.eu.greenhouse.io` does not exist (checked 12.12.2026 on Brainrocket's board,
+task [greenhouse-eu-host](../../../tasks/greenhouse-eu-host.md)).
 
 `parseGreenhouseJobs` takes from each vacancy `id` (the posting ID, the same as in the link;
 `internal_job_id` is the position ID, and it is `null` for "prospect" postings), `title`,

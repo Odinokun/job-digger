@@ -14,12 +14,17 @@ import {
 import type { ParseResult } from "./types.ts";
 
 /**
- * The hosts where Greenhouse shows boards. The EU region is left out on purpose:
- * there is no confirmed API for it (tasks/3.06-greenhouse-parser.md).
+ * The hosts where Greenhouse shows boards, the EU region included. Every board
+ * is read through the one documented API host, `boards-api.greenhouse.io`: it
+ * serves EU boards too, and `boards-api.eu.greenhouse.io` does not exist
+ * (checked 12.12.2026, tasks/greenhouse-eu-host.md). The EU region was left out
+ * in task 3.06, before this was known.
  */
 const BOARD_HOSTS = new Set([
   "job-boards.greenhouse.io",
   "boards.greenhouse.io",
+  "job-boards.eu.greenhouse.io",
+  "boards.eu.greenhouse.io",
 ]);
 
 /**
