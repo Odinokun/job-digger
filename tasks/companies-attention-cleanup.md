@@ -24,7 +24,7 @@ Greenhouse EU: `boards-api.greenhouse.io/v1/boards/brainrocketltd/jobs` відд
 ## Кроки
 
 - [ ] Автор чистить дані через Edit: Boosta (PeopleForce), Innovecs (Greenhouse), Quartsoft (`careers.quartsoft.com`), Brainrocket (дубль з `gh_src`)
-- [ ] Окрема задача з кодом: Greenhouse EU-хост (тест, збережена відповідь, `platform.ts` і пошук за назвою — за чеклістом «How to add a platform», де стосується)
+- [x] Окрема задача з кодом: Greenhouse EU-хост — [greenhouse-eu-host](greenhouse-eu-host.md) (12.12.2026)
 - [ ] BambooHR 500: подивитися через пару днів, чи повторюється; якщо так — у 7.16
 - [ ] SoftServe і Yozmatech: рішення автора — Link only чи видалити сторінки
 - [ ] Unsupported-сторінки (38 компаній): переглянути кожну, згрупувати (власний сайт, невідома ATS, захист), запропонувати парсер, рецепт власної сторінки або Link only
