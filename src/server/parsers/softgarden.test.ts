@@ -101,6 +101,17 @@ describe("parseSoftgardenBoard", () => {
     });
   });
 
+  it("reads a real board that says it has no jobs", () => {
+    // An empty old board has no map data at all, only the "No job
+    // advertisements found" block (Evolved Ideas, 12.12.2026).
+    expect(
+      parseSoftgardenBoard(
+        saved("secret-source.softgarden.io/en/vacancies"),
+        "https://secret-source.softgarden.io/en/vacancies",
+      ),
+    ).toEqual({ ok: true, vacancies: [], skipped: 0 });
+  });
+
   it("skips a job with an empty title and leaves no location as null", () => {
     const result = parseSoftgardenBoard(
       board(card(1, " ") + card(2, "QA"), [1, 2]),

@@ -228,7 +228,9 @@ demo site - 10, a site that does not exist - `not-found`.
 The API is `https://api.ashbyhq.com/posting-api/job-board/{name}`, without authorization
 ([documentation](https://developers.ashbyhq.com/docs/public-job-posting-api)). The board
 name is the first path segment of `jobs.ashbyhq.com/{name}`; case does not matter (checked:
-`Ashby` and `ashby` return the same).
+`Ashby` and `ashby` return the same). A name may have a space (`Sine%20Engineering`), so
+`ashbyBoard` decodes the segment: the request encodes the name again, and an encoded one
+became `%2520` and a 404 (fixed 12.12.2026).
 
 **One request with a bigger size limit.** The API has no pages and always returns vacancy
 descriptions: OpenAI (839 vacancies) is 14 MB, Ashby itself (77) is 4.4 MB, with the
@@ -477,10 +479,12 @@ Cheerio.
 - **We trust a zero through the map data.** JavaScript fills in the "Your search returned
   {0} positions" counter, so the HTML has no number. But the page's script puts every vacancy
   with a geolocation into `SG.allJobLocations` with a `postingId`: every such ID must be
-  among the cards, otherwise `unreadable`. On all 7 boards the sets matched completely. A page
-  without `SG.allJobLocations` is `unreadable` too. **No board without vacancies was found**,
-  so a zero was checked only with a test: if a real empty board looks different, it will
-  give `unreadable`, not zero.
+  among the cards, otherwise `unreadable`. On all 7 boards the sets matched completely.
+- **A real empty board looks different** (Evolved Ideas, 12.12.2026): it has no
+  `SG.allJobLocations` at all, only the block `.job-search-panel .no-jobs` ("No job
+  advertisements found"). That block gives zero; a page with neither the map data nor
+  the block is `unreadable`. Until this board was found, an empty one was checked only
+  with a test, and the real one gave `unreadable`.
 - **An unknown company** is a 404. The page does not show the company site (there are no
   external links), so ownership is not checked.
 

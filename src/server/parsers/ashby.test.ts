@@ -45,6 +45,17 @@ describe("ashbyBoard", () => {
     expect(ashbyBoard("https://jobs.ashbyhq.com/linear/embed")).toBe("linear");
   });
 
+  it("decodes a board name with a space", () => {
+    // Sine Engineering's board: the address carries `%20`, and the request
+    // encodes the name again, so it must not stay encoded here (12.12.2026).
+    expect(ashbyBoard("https://jobs.ashbyhq.com/Sine%20Engineering")).toBe(
+      "Sine Engineering",
+    );
+    expect(ashbyBoard("https://jobs.ashbyhq.com/bad%E0name")).toBe(
+      "bad%E0name",
+    );
+  });
+
   it("finds no board where there is none", () => {
     expect(ashbyBoard("https://jobs.ashbyhq.com/")).toBeNull();
     expect(ashbyBoard("https://ashbyhq.com/linear")).toBeNull();
