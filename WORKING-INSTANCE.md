@@ -63,9 +63,20 @@ from a development branch.
 Online the same rule holds: a merge to `main` starts a Vercel production build, and that
 build applies the migrations to Neon before the new code goes live
 ([`src/server/db/README.md`](src/server/db/README.md#migrations-on-neon)). Since the move
-the clone needs no `app:update` (it migrates and builds the local instance): after a
-merge, `git pull --ff-only` in the clone keeps the backup script current, plus `npm ci`
-when the dependencies changed.
+the clone needs no `app:update` (it migrates and builds the local instance), and not
+every merge needs a `git pull` there either (the author's decision of 13.12.2026). The
+backup job runs `src/server/db/backup.ts`, `backup-plan.ts` and `neon.ts`, which use only
+built-in Node modules, and `pg_dump` copies the whole database whatever its schema. So
+`git pull --ff-only` in the clone is needed only after a merge that changed those files
+or `src/server/autostart/`; `npm ci` is never needed for the backup.
+
+**A check every two weeks.** Claude reads `~/Library/Logs/job-digger/backup.log` once in
+two weeks. The log has no timestamps of its own, but a successful backup prints a
+`Database backup: <path>` line whose file name carries the UTC time
+(`neon-job_digger-2026-12-12T16-05-35Z.dump`); runs that were not due print nothing. If
+the last such line is older than two days (Docker was off, the
+job stopped running), the author makes one by hand in the clone with
+`npm run db:backup:neon`, exports a CSV in Settings, and runs `git pull --ff-only` there.
 
 ## Backups
 
