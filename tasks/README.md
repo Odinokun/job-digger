@@ -242,3 +242,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Several career pages at once in Add and Edit](career-pages-multi-add.md)                  | done      |
 | [The Edit dialog reads as text, with pencils](edit-dialog-read-mode.md)                    | done      |
 | [Greenhouse boards in the EU region](greenhouse-eu-host.md)                                | done      |
+| [SmartRecruiters parser](smartrecruiters-parser.md)                                        | done      |

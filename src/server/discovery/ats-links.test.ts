@@ -70,13 +70,13 @@ describe("atsLinksOnPage", () => {
     // We don't know the board form of such a platform, so vacancies of one board
     // are merged by platform: the first link stays.
     const html = `
-      <a href="https://jobs.smartrecruiters.com/Acme/1-designer">Designer</a>
-      <a href="https://jobs.smartrecruiters.com/Acme/2-engineer">Engineer</a>
+      <a href="https://jobs.jobvite.com/acme/job/1">Designer</a>
+      <a href="https://jobs.jobvite.com/acme/job/2">Engineer</a>
       <a href="https://jobs.lever.co/acme">Worldwide</a>`;
 
     expect(atsLinksOnPage(html, PAGE)).toEqual([
       {
-        url: "https://jobs.smartrecruiters.com/Acme/1-designer",
+        url: "https://jobs.jobvite.com/acme/job/1",
         platform: "unsupported",
       },
       { url: "https://jobs.lever.co/acme", platform: "lever" },

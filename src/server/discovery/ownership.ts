@@ -56,6 +56,7 @@ const PLATFORM_DOMAINS = [
   "bamboohr.com",
   "pinpointhq.com",
   "talentadore.com",
+  "smartrecruiters.com",
 ];
 
 /**

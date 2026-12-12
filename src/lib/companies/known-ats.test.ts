@@ -13,9 +13,7 @@ describe("knownAtsName", () => {
   });
 
   it("names an ATS that keeps the company in the path of a shared host", () => {
-    expect(knownAtsName("https://jobs.smartrecruiters.com/Acme")).toBe(
-      "SmartRecruiters",
-    );
+    expect(knownAtsName("https://jobs.jobvite.com/acme/jobs")).toBe("Jobvite");
   });
 
   it("names an ATS that shares its host with the vendor's website", () => {
@@ -46,6 +44,9 @@ describe("knownAtsName", () => {
     // BambooHR in task 6.26, Pinpoint in 6.27.
     expect(knownAtsName("https://acme.bamboohr.com/careers")).toBeNull();
     expect(knownAtsName("https://acme.pinpointhq.com/")).toBeNull();
+    // SmartRecruiters in task smartrecruiters-parser.
+    expect(knownAtsName("https://careers.smartrecruiters.com/Acme")).toBeNull();
+    expect(knownAtsName("https://jobs.smartrecruiters.com/Acme/1")).toBeNull();
   });
 
   it("returns null for a company's own page and for garbage", () => {

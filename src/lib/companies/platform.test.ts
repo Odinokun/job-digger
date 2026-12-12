@@ -70,6 +70,18 @@ describe("detectPlatform", () => {
     expect(detectPlatform("static.softgarden.de/x.js")).toBe("unsupported");
   });
 
+  it("reads smartrecruiters career pages and vacancies, not the vendor site", () => {
+    expect(detectPlatform("careers.smartrecruiters.com/Playtech")).toBe(
+      "smartrecruiters",
+    );
+    expect(detectPlatform("jobs.smartrecruiters.com/Playtech/7440001")).toBe(
+      "smartrecruiters",
+    );
+    expect(detectPlatform("www.smartrecruiters.com/Playtech")).toBe(
+      "unsupported",
+    );
+  });
+
   it("falls back to unsupported for a page on the company's own domain", () => {
     expect(detectPlatform("www.lifeatspotify.com/jobs")).toBe("unsupported");
   });

@@ -26,9 +26,9 @@ served by the local fake web server the E2E tests use.
 - **Find career pages.** Find pages follows links from the company site to an ATS,
   looks for career pages on the site itself and tries boards with the company's name.
   Every finding is read once before you save it.
-- **Read 14 ATS platforms**: Greenhouse, Lever, Ashby, Workday, PeopleForce, Breezy HR,
-  CleverStaff, Hurma, Personio, softgarden, Workable, BambooHR, Pinpoint and
-  TalentAdore. A company's own career page without an ATS can be read too, once you
+- **Read 15 ATS platforms**: Greenhouse, Lever, Ashby, Workday, PeopleForce, Breezy HR,
+  CleverStaff, Hurma, Personio, softgarden, Workable, BambooHR, Pinpoint, TalentAdore
+  and SmartRecruiters. A company's own career page without an ATS can be read too, once you
   confirm which links on it are vacancies.
 - **Check on a schedule.** Scheduled auto-checks (every 3-24 h), Check all, Check now
   and Retry go through one queue in PostgreSQL: at most 5 sources at once, at most 2

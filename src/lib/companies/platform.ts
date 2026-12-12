@@ -30,6 +30,7 @@ export const CAREER_PLATFORMS = [
   "bamboohr",
   "pinpoint",
   "talentadore",
+  "smartrecruiters",
   "schema_org",
   "own_page",
   "unsupported",
@@ -72,6 +73,9 @@ export type CareerPlatform = (typeof CAREER_PLATFORMS)[number];
  *   (task 6.27).
  * - `ats.talentadore.com` - the TalentAdore vacancies JSON, `positions/{token}/json`
  *   (task 6.28). `talentadore.com` itself is the vendor's site.
+ * - `careers.smartrecruiters.com` (the company's list) and `jobs.smartrecruiters.com`
+ *   (a vacancy), the company in the first path segment (task
+ *   smartrecruiters-parser). `www.smartrecruiters.com` is the vendor's site.
  */
 const PLATFORM_DOMAINS: Array<[suffix: string, platform: CareerPlatform]> = [
   ["greenhouse.io", "greenhouse"],
@@ -91,6 +95,8 @@ const PLATFORM_DOMAINS: Array<[suffix: string, platform: CareerPlatform]> = [
   ["bamboohr.com", "bamboohr"],
   ["pinpointhq.com", "pinpoint"],
   ["ats.talentadore.com", "talentadore"],
+  ["careers.smartrecruiters.com", "smartrecruiters"],
+  ["jobs.smartrecruiters.com", "smartrecruiters"],
 ];
 
 /**

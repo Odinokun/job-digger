@@ -32,8 +32,6 @@
  * d.vinci - the client `impulse`).
  */
 const KNOWN_ATS: Array<[pattern: string, name: string]> = [
-  ["jobs.smartrecruiters.com", "SmartRecruiters"],
-  ["careers.smartrecruiters.com", "SmartRecruiters"],
   [".recruitee.com", "Recruitee"],
   [".teamtailor.com", "Teamtailor"],
   [".applytojob.com", "JazzHR"],
