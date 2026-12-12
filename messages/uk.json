@@ -9,7 +9,8 @@
     "menu": "Меню",
     "addCompany": "Додати компанію",
     "checking": "Перевірка {checked}/{total}",
-    "signOut": "Вийти"
+    "signOut": "Вийти",
+    "backToTop": "Нагору"
   },
   "JobsPage": {
     "title": "Вакансії",
