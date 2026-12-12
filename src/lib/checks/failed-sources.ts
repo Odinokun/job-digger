@@ -14,6 +14,26 @@ export type FailureReason =
   | "abandoned"
   | "crashed";
 
+const REASON_KEYS = {
+  "not-found": "notFound",
+  unreadable: "unreadable",
+  "bad-status": "badStatus",
+  "fetch-failed": "fetchFailed",
+  stalled: "stalled",
+  abandoned: "abandoned",
+  crashed: "crashed",
+} as const satisfies Record<FailureReason, string>;
+
+/**
+ * The key of the reason's text in `FailedSources.reasons` (messages/*.json). The
+ * drawer and the company card word a failure the same way.
+ */
+export function failureReasonKey(
+  reason: FailureReason,
+): (typeof REASON_KEYS)[FailureReason] {
+  return REASON_KEYS[reason];
+}
+
 /**
  * Why a source's last check failed, as the card shows it (task
  * source-error-visible): from `career_sources.last_error`, which holds only
