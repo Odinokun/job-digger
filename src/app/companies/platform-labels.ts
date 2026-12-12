@@ -32,6 +32,7 @@ export function getPlatformLabels(
     bamboohr: t("platforms.bamboohr"),
     pinpoint: t("platforms.pinpoint"),
     talentadore: t("platforms.talentadore"),
+    smartrecruiters: t("platforms.smartrecruiters"),
     schema_org: t("platforms.schemaOrg"),
     own_page: t("platforms.ownPage"),
     unsupported: t("platforms.unsupported"),

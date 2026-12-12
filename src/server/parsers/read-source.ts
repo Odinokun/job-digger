@@ -11,6 +11,7 @@ import { readCleverStaff } from "./cleverstaff.ts";
 import { readGreenhouse } from "./greenhouse.ts";
 import { readHurma } from "./hurma.ts";
 import { readPersonio } from "./personio.ts";
+import { readSmartRecruiters } from "./smartrecruiters.ts";
 import { readSoftgarden } from "./softgarden.ts";
 import { readTalentAdore } from "./talentadore.ts";
 import { readLever } from "./lever.ts";
@@ -54,6 +55,8 @@ const READERS: Partial<Record<CareerPlatform, Reader>> = {
   bamboohr: readBambooHr,
   pinpoint: readPinpoint,
   talentadore: readTalentAdore,
+  smartrecruiters: (sourceUrl, client, depth) =>
+    readSmartRecruiters(sourceUrl, client, { depth }),
 };
 
 /**

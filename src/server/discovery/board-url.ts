@@ -19,6 +19,7 @@ import { greenhouseBoardToken } from "../parsers/greenhouse.ts";
 import { hurmaBoardUrl, hurmaCompany } from "../parsers/hurma.ts";
 import { personioBoard } from "../parsers/personio.ts";
 import { pinpointCompany } from "../parsers/pinpoint.ts";
+import { smartRecruitersCompany } from "../parsers/smartrecruiters.ts";
 import { softgardenBoardUrl, softgardenSource } from "../parsers/softgarden.ts";
 import {
   talentadoreBoard,
@@ -129,6 +130,15 @@ const BOARDS: Array<[CareerPlatform, BoardOf]> = [
     (link) => {
       const token = talentadoreBoard(link);
       return token === null ? null : talentadoreBoardUrl(token);
+    },
+  ],
+  [
+    "smartrecruiters",
+    (link) => {
+      const company = smartRecruitersCompany(link);
+      return company === null
+        ? null
+        : `https://careers.smartrecruiters.com/${encodeURIComponent(company)}`;
     },
   ],
   [

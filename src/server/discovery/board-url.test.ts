@@ -54,6 +54,11 @@ describe("boardUrlOf", () => {
       "cleverstaff",
     ],
     [
+      "https://jobs.smartrecruiters.com/Playtech/744000158486380-game-artist-animator",
+      "https://careers.smartrecruiters.com/Playtech",
+      "smartrecruiters",
+    ],
+    [
       "https://spribe.hurma.work/public-vacancies/72?lang=en",
       "https://spribe.hurma.work/public-vacancies",
       "hurma",

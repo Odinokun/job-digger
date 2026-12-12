@@ -1,0 +1,1 @@
+ALTER TYPE "public"."career_platform" ADD VALUE 'smartrecruiters' BEFORE 'schema_org';
