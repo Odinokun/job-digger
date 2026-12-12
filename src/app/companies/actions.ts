@@ -467,7 +467,7 @@ export async function updateCompanyAction(
     const db = getDb();
     const user = await getCurrentUser();
 
-    const addSource = addedSource(formData);
+    const addSources = readSourceRows(formData);
     const result = await updateCompany(db, {
       userId: user.id,
       companyId,
@@ -477,11 +477,9 @@ export async function updateCompanyAction(
         .getAll("removeSourceIds")
         .filter((value): value is string => typeof value === "string"),
       sourceLabels: typedLabels(formData),
-      // An empty address field means "no source added", not a bad address: the
-      // same approach as with the career page in the Add company modal.
-      addSource,
+      addSources,
       pagePlatforms: await platformsByPage(
-        addSource === undefined ? [] : [addSource.url],
+        addSources.map((source) => source.url),
         httpClient,
       ),
     });
@@ -703,17 +701,6 @@ function typedLabels(formData: FormData): Record<string, string> {
   }
 
   return labels;
-}
-
-/** The new career source from the Edit modal fields, or `undefined` if none was entered. */
-function addedSource(
-  formData: FormData,
-): { url: string; label?: string } | undefined {
-  const url = readField(formData, "addSourceUrl").trim();
-
-  return url === ""
-    ? undefined
-    : { url, label: readField(formData, "addSourceLabel") };
 }
 
 /**

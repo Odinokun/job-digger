@@ -422,7 +422,7 @@ export function EditCompanyDialog({
 
                   <TextField
                     fullWidth
-                    name="addSourceUrl"
+                    name="sourceUrl"
                     value={newSource.url}
                     onChange={(url) => {
                       // Editing clears the refusal: its text was about the
@@ -443,7 +443,7 @@ export function EditCompanyDialog({
 
                   <TextField
                     fullWidth
-                    name="addSourceLabel"
+                    name="sourceLabel"
                     value={newSource.label}
                     onChange={(label) =>
                       setNewSource((current) => ({ ...current, label }))
