@@ -194,8 +194,10 @@ token, not the token. The rules: [`auth/README.md`](../auth/README.md#sessions).
 2. `npm run db:generate` - Drizzle compares the schema with the snapshot of the previous
    state (`drizzle/meta/*`) and writes the SQL file itself.
 3. Read the generated SQL. It goes into git and is reviewed like ordinary code.
-4. `npm run db:migrate` - applies the migrations the database has not seen yet. On
-   Neon the production build does it ([Migrations on Neon](#migrations-on-neon)).
+4. `npm run db:migrate` - applies the migrations the database has not seen yet. Nobody
+   runs it by hand for the development database: `npm run dev` runs it first (`predev`,
+   [README](../../../README.md#running-locally)). On Neon the production build does it
+   ([Migrations on Neon](#migrations-on-neon)), for E2E `e2e/global-setup.ts`.
 
 The database keeps a log of applied migrations in the `drizzle.__drizzle_migrations` table,
 so running `db:migrate` again does nothing.
@@ -397,5 +399,6 @@ code never reaches the production database before its migration.
   once no deployed code reads the old name (expand, then contract).
 - **Undoing a bad migration:** Neon's restore on the Free plan reaches back 6 hours
   ([above](#neon)). Regular backups of the online database are task 7.06.
-- Claude still never runs migrations: locally `npm run db:migrate` is the author's
-  (`app:update` in the working instance), online it is the Vercel build.
+- Claude never runs `npm run db:migrate` directly. The development database migrates
+  itself on `npm run dev` (whoever starts it, the author's decision of 13.12.2026), online
+  the Vercel build does it.
