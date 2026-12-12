@@ -177,6 +177,9 @@ In `components/`:
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
   `WithTooltip` (a tooltip over a button HeroUI draws itself) - see "Icon-only
   buttons".
+- `info-hint.tsx` - `InfoHint`, an ⓘ button next to a field label whose press opens the
+  field's explanation in a popover (task career-pages-multi-add). A press, not a tooltip
+  alone, because a tooltip never shows on a phone.
 - `header-counts.ts` - the header counters: unread vacancies for the menu next to
   Jobs and for the browser tab title ("(12) Job Digger") - `getUnreadCount`, and the
   companies needing attention next to Companies (task 6.11) - `getAttentionCount`.
@@ -385,18 +388,20 @@ The Companies page keeps its own components next to it, in `companies/`:
 - `found-pages.tsx` - the list of Find pages findings: the platform (or "Own page"); the
   result of the trial read - "N vacancies", "not supported yet" (an own page with no
   parser) or "couldn't read it, try again later" (the board did not answer; task 5.06);
-  the address as a link to a new tab, outside the checkbox label, so a finding can be
-  opened and copied before choosing it (task 6.15); and, for findings by name, the
-  ownership note (task 5.05): a board that leads to the company site gets a quiet
-  caption, one that leads to another site a warning naming it, unknown gets "Found by
-  name - check". A client component. The checkbox is a real `<input name="foundUrl">`,
-  so the chosen addresses go to Save with the form (`addCompany`, `foundUrls`). An
-  unreadable finding cannot be chosen, and neither can one already tracked by another
-  company: it is marked "Already tracked in ..." (task 5.08, `trackedIn` in `FoundPage`,
-  filled in by `findPagesAction`), and Save would refuse it with `source-taken` anyway.
-  In E2E the checkbox is ticked by clicking its label: HeroUI hides the `<input>` itself
-  under the drawn checkbox, and `check()` cannot reach it.
+  the address as a link to a new tab, so a finding can be opened and copied before
+  taking it (task 6.15); and, for findings by name, the ownership note (task 5.05): a
+  board that leads to the company site gets a quiet caption, one that leads to another
+  site a warning naming it, unknown gets "Found by name - check". A client component.
+  What stands on the right is the caller's (`action`): in the Add modal "In the list"
+  or an Add button that puts the address into the career pages list, in Find pages on
+  a Not tracked card a checkbox named by the address. Neither is offered for an
+  unreadable finding or one already tracked by another company, marked "Already
+  tracked in ..." (`canAddFinding` in [`lib/companies`](../lib/companies/README.md),
+  task 5.08, `trackedIn` in `FoundPage`, filled in by `findPagesAction`): Save would
+  refuse it with `source-taken` anyway.
 - `edit-company-dialog.tsx` - the Edit button and the edit modal; a client component.
+- `career-pages-field.tsx` - `CareerPagesField`, the list of new career pages shared by
+  the Add and Edit modals (see "The career pages list").
 - `find-pages-dialog.tsx` - Find pages on a Not tracked card (task 5.14): the search by
   the company's own site and name starts when it opens, the company's existing sources
   are removed from the findings (`findPagesAction` with `companyId`), the chosen ones
@@ -865,15 +870,21 @@ see their data and the messages, so the window is controlled (`useOverlayState` 
 and when focus leaves it the modal calls `suggestCompanyFields`
 ([`lib/companies`](../lib/companies/README.md)): the main site is cut down to the
 domain, the name is guessed from the domain or the ATS slug, and the rest of the address
-goes into the career page field. There is no network request: the real Find pages came
-in stage 5 (task 5.07), and this heuristic stays for cases when the site does not
-answer.
+becomes the first row of the career pages list ("The career pages list" below). There is
+no network request: the real Find pages came in stage 5 (task 5.07), and this heuristic
+stays for cases when the site does not answer.
+
+**Find pages fills the same list** (task career-pages-multi-add). A reliable finding that
+can be added goes in by itself (`joinsListByItself`, [`lib/companies`](../lib/companies/README.md));
+a doubtful one, found by name without a link to the company site, waits for its Add
+button in the findings report. The findings are a report, not form fields: only the list
+is saved.
 
 **One suggestion per pasted address.** Otherwise a user who added a path to the domain
 (`bosch.com` - `bosch.com/careers`) would see the address cut again. The flag resets
 when the address field is cleared: what comes next is another company. The suggestion
-does not write into the name and career page fields if the user has already typed
-something there.
+does not write into the name field or the career pages list if the user has already
+typed something there.
 
 **The fields are controlled, and the form is cleared when the modal opens.** The
 suggestion writes into the fields, so state is unavoidable, and controlled fields do not
@@ -884,8 +895,9 @@ clear themselves after closing. The reset sits in the Add button, not in an effe
 **"Already added" is no longer a dead end.** The modal offers to save the pasted address
 as one more career page of the existing company - with a button that calls a separate
 action (`addCareerSourceAction`) rather than submitting the form again, which would hit
-the same refusal. The offer appears only when the career page field is filled: if the
-user pasted only the main site, there is nothing to add as a source.
+the same refusal. The offer takes the first row of the career pages list that has an
+address, and appears only when there is one: if the user pasted only the main site,
+there is nothing to add as a source.
 
 **The offer works on two signals.** An exact match with the site of an existing company
 (task 2.16) and a match by name (task 2.17). The second is needed because a company
@@ -950,6 +962,32 @@ plain text.
 **Address refusal texts are shared by both modals** (`CompaniesPage.urlErrors`, mapped
 in `companies/url-errors.ts`): "Enter an address" does not depend on whether a company
 or a career page is being added.
+
+## The career pages list
+
+New career pages are typed into one list, the same in Add and Edit
+(`career-pages-field.tsx`, task career-pages-multi-add): a row per page, an address and,
+once there is an address, a label.
+
+**A row is added by the button only.** "Add another page" adds an empty row; Enter and
+Tab never do. The author often works from a phone, where there is no Tab and Enter is
+the keyboard's "Go".
+
+**Pasting several addresses gives a row to each** (`splitPastedAddresses`,
+[`lib/companies`](../lib/companies/README.md)). One address is an ordinary paste.
+
+**The platform is shown while the address is typed**, as a tag inside the field:
+`detectPlatform`, or `knownAtsName` for a known ATS without a parser. An address no
+parser knows gets no tag: after Save its content may still show a platform (task 5.13).
+
+**Mistakes show up before Save**: an unusable address when focus leaves its row, a row
+that repeats an earlier one (`repeatedRows`) at once, and in Edit a page the company
+already has. The server's refusal after Save names its row by `index` and stays on that
+row only while the list is the one that was sent.
+
+**Every row sends `sourceUrl` and `sourceLabel`**, a blank row too (with a hidden empty
+label), so the two lists in `FormData` pair up by position; `readSourceRows` in
+`actions.ts` reads them, and the server skips blank rows.
 
 ## Relative time
 

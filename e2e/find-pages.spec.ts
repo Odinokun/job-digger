@@ -50,17 +50,18 @@ test("Find pages turns a company site into tracked vacancies", async ({
   // The search fills in the company name itself; it can be changed.
   await expect(dialog.getByLabel("Company name")).not.toHaveValue("");
 
-  // A finding's address can be opened to check it before choosing (task 6.15): a
-  // link in a new tab, outside the checkbox label.
+  // A finding's address can be opened to check it (task 6.15): a link in a new
+  // tab.
   const link = found.getByRole("link", { name: BOARD.url });
   await expect(link).toHaveAttribute("target", "_blank");
   await expect(link).toHaveAttribute("rel", "noopener noreferrer");
 
-  // The user chooses the source to track. The click goes to the label, as a person
-  // would do it: HeroUI hides the `<input>` itself under the drawn checkmark, and
-  // `check()` on it does not get through (`checkbox__control` intercepts it).
-  await found.getByText(BOARD.platform, { exact: true }).click();
-  await expect(found.getByRole("checkbox")).toBeChecked();
+  // The company site links to the board, so it goes straight into the career
+  // pages list (task career-pages-multi-add): nothing to choose.
+  await expect(found).toContainText("In the list");
+  await expect(dialog.getByRole("textbox", { name: "Address" })).toHaveValue(
+    `https://${BOARD.url}`,
+  );
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
 

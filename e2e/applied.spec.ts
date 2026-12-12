@@ -24,7 +24,7 @@ test("a favorite can be marked as applied, and the mark survives removing the st
   await dialog.getByLabel("Company website").fill("discord.com");
   await dialog.getByLabel("Company name").fill("Discord");
   await dialog
-    .getByLabel("Career page")
+    .getByRole("textbox", { name: "Address" })
     .fill("job-boards.greenhouse.io/discord");
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();

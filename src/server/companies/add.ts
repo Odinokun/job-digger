@@ -20,6 +20,9 @@ import {
   type UrlRefusalReason,
 } from "../../lib/companies/url.ts";
 
+/** One row of the career pages list in the Add and Edit modals. */
+export type NewCareerSource = { url: string; label?: string };
+
 /** What the user entered in the Add company modal. */
 export type AddCompanyInput = {
   userId: string;
@@ -29,14 +32,14 @@ export type AddCompanyInput = {
    * company-site-required); before that it could be empty (card 2.17).
    */
   url: string;
-  /** The career page. Optional: without it the company goes to Not tracked. */
-  careerUrl?: string;
   /**
-   * The Find pages findings the user chose (src/app/README.md, "Adding a
-   * company"). They come from the client, so they are checked the same way as
-   * `careerUrl`; the same page in the field and among the findings is one source.
+   * The career pages, in the order of the rows in the modal: typed by hand or
+   * put there by Find pages (task career-pages-multi-add). Optional: without
+   * them the company goes to Not tracked. A blank row is skipped, and the same
+   * page written twice is one source. A refusal names the row by its index in
+   * this list, blank rows included, so the modal can mark that very row.
    */
-  foundUrls?: string[];
+  sources?: NewCareerSource[];
   /**
    * The user has already seen a warning - about other companies on the same
    * domain or about a company with the same name - and pressed Save again.
@@ -67,13 +70,25 @@ export type AddCompanyResult =
    * was added without one (card 2.17).
    */
   | { ok: false; problem: "company-url"; reason: UrlRefusalReason }
-  | { ok: false; problem: "career-url"; reason: UrlRefusalReason }
+  /** `index` is the row of `sources` with the unusable address. */
+  | {
+      ok: false;
+      problem: "career-url";
+      reason: UrlRefusalReason;
+      index: number;
+    }
   /**
    * This source already belongs to another company of the same user. Apart from
    * `source-duplicate`: there the page is already in this very company and
    * visible in the list above, while here we have to name who has it (card 2.17).
+   * `index` is the row of `sources` with that page.
    */
-  | { ok: false; problem: "source-taken"; company: CompanyWithSource }
+  | {
+      ok: false;
+      problem: "source-taken";
+      company: CompanyWithSource;
+      index: number;
+    }
   | { ok: false; problem: "already-added"; company: ConflictingCompany }
   | { ok: false; problem: "same-domain"; companies: ConflictingCompany[] }
   /**
@@ -83,8 +98,7 @@ export type AddCompanyResult =
   | { ok: false; problem: "same-name"; companies: NamedCompany[] };
 
 /**
- * Adds a company with its career pages: the one entered by hand and the chosen
- * Find pages findings.
+ * Adds a company with its career pages.
  *
  * Each source's platform is derived from its address with `detectPlatform`, and
  * `discovery_status` stays `not_checked`: search statuses are task 5.11.
@@ -99,8 +113,7 @@ export async function addCompany(
     userId,
     name,
     url,
-    careerUrl,
-    foundUrls = [],
+    sources: rows = [],
     confirmed = false,
     pagePlatforms,
   }: AddCompanyInput,
@@ -114,11 +127,6 @@ export async function addCompany(
   // The site is required: an empty field is an `empty` refusal from
   // `normalizeCompanyUrl` itself, just as `ftp://` is `unsupported-scheme`.
   const typedUrl = url.trim();
-  // The career page field goes first: that way its source is first in the list too.
-  const typedSources = [careerUrl ?? "", ...foundUrls]
-    .map((source) => source.trim())
-    .filter((source) => source !== "");
-
   const normalizedCompanyUrl = normalizeCompanyUrl(typedUrl);
 
   if (!normalizedCompanyUrl.ok) {
@@ -129,19 +137,38 @@ export async function addCompany(
     };
   }
 
-  // Sources without repeats by normalized address: the same board in the field
-  // and among the findings, written differently, is one source.
-  const sources = new Map<string, string>();
+  // Sources without repeats by normalized address, keyed by it: the same board
+  // in two rows, written differently, is one source, and the first row wins.
+  const sources = new Map<
+    string,
+    { typed: string; label: string | null; index: number }
+  >();
 
-  for (const typed of typedSources) {
+  for (const [index, row] of rows.entries()) {
+    const typed = row.url.trim();
+
+    if (typed === "") {
+      continue;
+    }
+
     const normalized = normalizeCompanyUrl(typed);
 
     if (!normalized.ok) {
-      return { ok: false, problem: "career-url", reason: normalized.reason };
+      return {
+        ok: false,
+        problem: "career-url",
+        reason: normalized.reason,
+        index,
+      };
     }
 
     if (!sources.has(normalized.url)) {
-      sources.set(normalized.url, typed);
+      const label = row.label?.trim() ?? "";
+      sources.set(normalized.url, {
+        typed,
+        label: label === "" ? null : label,
+        index,
+      });
     }
   }
 
@@ -177,13 +204,13 @@ export async function addCompany(
   }
 
   return db.transaction(async (tx) => {
-    for (const normalizedUrl of sources.keys()) {
+    for (const [normalizedUrl, { index }] of sources) {
       // The same page in another company means the company has already been
       // added, possibly under another site (card 2.17).
       const taken = await findCompanyWithSource(tx, { userId, normalizedUrl });
 
       if (taken) {
-        return { ok: false, problem: "source-taken", company: taken };
+        return { ok: false, problem: "source-taken", company: taken, index };
       }
     }
 
@@ -229,7 +256,7 @@ export async function addCompany(
 
     if (sources.size > 0) {
       await tx.insert(careerSources).values(
-        [...sources].map(([normalizedUrl, typed]) => {
+        [...sources].map(([normalizedUrl, { typed, label }]) => {
           const platform = detectPlatform(normalizedUrl);
 
           return withPagePlatform(
@@ -237,6 +264,7 @@ export async function addCompany(
               companyId: company.id,
               url: absoluteCompanyUrl(typed),
               normalizedUrl,
+              label,
               platform,
               // A page nothing can read is saved without tracking.
               isTracked: platform !== "unsupported",

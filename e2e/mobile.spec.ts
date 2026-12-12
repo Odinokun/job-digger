@@ -40,7 +40,9 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
   const addDialog = page.getByRole("dialog", { name: "Add company" });
   await addDialog.getByLabel("Company website").fill("acme.example");
   await addDialog.getByLabel("Company name").fill("Acme");
-  await addDialog.getByLabel("Career page").fill(LONG_CAREER_PAGE);
+  await addDialog
+    .getByRole("textbox", { name: "Address" })
+    .fill(LONG_CAREER_PAGE);
   await addDialog.getByRole("button", { name: "Save" }).click();
   await expect(addDialog).toBeHidden();
 

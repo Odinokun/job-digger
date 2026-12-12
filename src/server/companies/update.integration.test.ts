@@ -212,7 +212,7 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: "jobs.lever.co/acme", label: "  Europe  " },
+      addSources: [{ url: "jobs.lever.co/acme", label: "  Europe  " }],
     });
 
     expect(result).toEqual({ ok: true });
@@ -228,6 +228,56 @@ describe("updateCompany adding a career source", () => {
     ]);
   });
 
+  it("adds every page of the list, skipping blank rows and repeats", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Acme");
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Acme",
+      addSources: [
+        { url: "jobs.lever.co/acme", label: "Europe" },
+        { url: "  ", label: "Ignored" },
+        { url: "jobs.ashbyhq.com/acme" },
+        { url: "https://jobs.lever.co/acme/", label: "Repeat" },
+      ],
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(
+      (await readSources(company.id)).map((row) => [row.url, row.label]),
+    ).toEqual([
+      ["https://boards.greenhouse.io/acme", null],
+      ["https://jobs.lever.co/acme", "Europe"],
+      ["https://jobs.ashbyhq.com/acme", null],
+    ]);
+  });
+
+  it("names the row of an unusable address and adds none of the list", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Acme");
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Acme",
+      addSources: [
+        { url: "jobs.lever.co/acme" },
+        { url: "" },
+        { url: "не адреса" },
+      ],
+    });
+
+    expect(result).toEqual({
+      ok: false,
+      problem: "source-url",
+      reason: "not-a-url",
+      index: 2,
+    });
+    expect(await readSources(company.id)).toHaveLength(1);
+  });
+
   it("stores a page nothing can read without tracking it", async () => {
     const user = await seedSystemUser(testDb);
     const { company } = await insertCompany(user.id, "Acme");
@@ -236,7 +286,7 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: "acme.com/careers" },
+      addSources: [{ url: "acme.com/careers" }],
     });
 
     expect(await readSources(company.id)).toContainEqual(
@@ -257,7 +307,7 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: "jobs.acme.com/careers" },
+      addSources: [{ url: "jobs.acme.com/careers" }],
       pagePlatforms: new Map([["jobs.acme.com/careers", "peopleforce"]]),
     });
 
@@ -278,13 +328,14 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme Corp",
-      addSource: { url: "ftp://acme.com/jobs" },
+      addSources: [{ url: "ftp://acme.com/jobs" }],
     });
 
     expect(result).toEqual({
       ok: false,
       problem: "source-url",
       reason: "unsupported-scheme",
+      index: 0,
     });
     // A refusal does not do half the work: no rename, no insert.
     expect((await readCompany(company.id)).name).toBe("Acme");
@@ -300,10 +351,14 @@ describe("updateCompany adding a career source", () => {
       companyId: company.id,
       name: "Acme",
       // The same address `insertCompany` inserted, only with www. and a slash.
-      addSource: { url: "https://www.boards.greenhouse.io/acme/" },
+      addSources: [{ url: "https://www.boards.greenhouse.io/acme/" }],
     });
 
-    expect(result).toEqual({ ok: false, problem: "source-duplicate" });
+    expect(result).toEqual({
+      ok: false,
+      problem: "source-duplicate",
+      index: 0,
+    });
     expect(await readSources(company.id)).toHaveLength(1);
   });
 
@@ -326,10 +381,12 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Mozilla",
-      addSource: {
-        url: "https://www.mozilla.org/en-US/careers/listings/?location=Remote%20US",
-        label: "Remote US",
-      },
+      addSources: [
+        {
+          url: "https://www.mozilla.org/en-US/careers/listings/?location=Remote%20US",
+          label: "Remote US",
+        },
+      ],
     });
 
     expect(result).toEqual({ ok: true });
@@ -347,7 +404,7 @@ describe("updateCompany adding a career source", () => {
       companyId: company.id,
       name: "Acme",
       removeSourceIds: [source.id],
-      addSource: { url: "boards.greenhouse.io/acme", label: "Global" },
+      addSources: [{ url: "boards.greenhouse.io/acme", label: "Global" }],
     });
 
     expect(result).toEqual({ ok: true });
@@ -376,7 +433,7 @@ describe("updateCompany adding a career source", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: "boards.greenhouse.io/acme" },
+      addSources: [{ url: "boards.greenhouse.io/acme" }],
     });
 
     const { items } = await listCompanies(testDb, {
@@ -401,7 +458,7 @@ describe("updateCompany adding a career source", () => {
       userId: owner.id,
       companyId: theirs.company.id,
       name: "Bosch",
-      addSource: { url: "jobs.lever.co/bosch" },
+      addSources: [{ url: "jobs.lever.co/bosch" }],
     });
 
     expect(result).toEqual({ ok: false, problem: "not-found" });
@@ -483,10 +540,12 @@ describe("updateCompany labelling existing sources", () => {
       name: "Mozilla Corporation",
       sourceLabels: { [source.id]: "Global" },
       removeSourceIds: [dropped.id],
-      addSource: {
-        url: "https://www.mozilla.org/en-US/careers/listings/?location=Remote%20US",
-        label: "Remote US",
-      },
+      addSources: [
+        {
+          url: "https://www.mozilla.org/en-US/careers/listings/?location=Remote%20US",
+          label: "Remote US",
+        },
+      ],
     });
 
     expect(result).toEqual({ ok: true });
@@ -511,14 +570,19 @@ describe("updateCompany labelling existing sources", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: "https://www.boards.greenhouse.io/bosch/" },
+      addSources: [
+        { url: "jobs.lever.co/acme" },
+        { url: "https://www.boards.greenhouse.io/bosch/" },
+      ],
     });
 
     expect(result).toMatchObject({
       ok: false,
       problem: "source-taken",
+      index: 1,
       company: { id: other.id, name: "Bosch" },
     });
+    // The first row was fine, yet it is not added either: one Save, one outcome.
     expect(await readSources(company.id)).toHaveLength(1);
   });
 
@@ -532,10 +596,14 @@ describe("updateCompany labelling existing sources", () => {
       userId: user.id,
       companyId: company.id,
       name: "Acme",
-      addSource: { url: source.url },
+      addSources: [{ url: source.url }],
     });
 
-    expect(result).toEqual({ ok: false, problem: "source-duplicate" });
+    expect(result).toEqual({
+      ok: false,
+      problem: "source-duplicate",
+      index: 0,
+    });
   });
 });
 

@@ -160,11 +160,17 @@ exist and for someone else's - otherwise it would hint that such a row exists.
 the source ids come from the client, and without it a source of another company could be
 removed.
 
-**A new source is added by the same Save.** Besides Find pages, this is how a company gets
-a second source by hand - for example, three filters of one `mozilla.org` page (task 2.16).
-`prepareCareerSource` from [`lib/companies`](../../lib/companies/README.md) prepares the
-address, the label and the platform, so the same rule works in the Add company modal's
-offer too.
+**New sources are added by the same Save.** Besides Find pages, this is how a company gets
+more sources by hand - for example, three filters of one `mozilla.org` page (task 2.16).
+`addSources` is the modal's list of rows (task career-pages-multi-add): a blank row is
+skipped, the same page in two rows is added once, and a refusal (`source-url`,
+`source-duplicate`, `source-taken`) names its row by `index`. `prepareCareerSource` from
+[`lib/companies`](../../lib/companies/README.md) prepares the address, the label and the
+platform, so the same rule works in the Add company modal's offer too.
+
+**Pages of other companies are looked for before the first write** of the transaction. A
+refusal returns from the transaction callback, and Drizzle commits on return, so the
+rename and the earlier rows of the list must not have been written yet.
 
 **An existing source's label is saved by the same Save.** The form sends the fields of all
 sources, so an empty label means "remove the label", not "leave it alone". There are as
@@ -247,9 +253,11 @@ else's.
 ## Adding a company
 
 `addCompany` is the whole server side of the Add company modal, except the search itself
-(`src/server/discovery`). The sources are the career page from the field and the chosen
-Find pages findings (`foundUrls`): each is checked the same way as the field
-(`career-url`, `source-taken`), and the same page written differently is one source. The
+(`src/server/discovery`). The sources come as one list of rows (`sources`, an address and
+an optional label each), typed by hand or put there by Find pages (task
+career-pages-multi-add). A blank row is skipped, every other row is checked
+(`career-url`, `source-taken`, both with `index`, the row in that list, so the modal can
+mark it), and the same page written differently is one source, labelled by its first row. The
 platform of each source is derived from the address, and `discovery_status` stays
 `not_checked`: the search statuses are set elsewhere (task 5.11).
 

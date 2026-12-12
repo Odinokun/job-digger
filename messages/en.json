@@ -141,6 +141,14 @@
     },
     "sourceLabel": "Label",
     "sourceDuplicate": "This company already has this career page.",
+    "careerPages": {
+      "about": "About career pages",
+      "address": "Address",
+      "addressPlaceholder": "e.g. jobs.lever.co/acme",
+      "addAnother": "Add another page",
+      "removeRow": "Remove this page",
+      "repeated": "This address is already in the list."
+    },
     "editCompany": {
       "open": "Edit",
       "title": "Edit company",
@@ -153,10 +161,8 @@
       "lastSourceWarning": "Without a career page the company moves to Not tracked.",
       "save": "Save",
       "cancel": "Cancel",
-      "addSource": "Add a career page",
-      "addSourceUrl": "Address",
-      "addSourceUrlPlaceholder": "e.g. jobs.lever.co/acme",
-      "addSourceHint": "Optional. Every address is checked on its own, so the same page with another filter is a separate career page.",
+      "addSource": "Add career pages",
+      "addSourceHint": "Every address is checked on its own, so the same page with another filter is a separate career page. Paste several addresses at once, and each gets its own row.",
       "errors": {
         "nameRequired": "Enter a company name.",
         "notFound": "This company is no longer there.",
@@ -178,9 +184,9 @@
       "url": "Company website",
       "urlPlaceholder": "e.g. bosch.com",
       "urlHint": "Paste the company site or a career page - the name and the other address are filled in from it. A job board link fills in the career page; the company website you enter yourself.",
-      "careerUrl": "Career page",
-      "careerUrlPlaceholder": "e.g. job-boards.greenhouse.io/bosch",
-      "careerUrlHint": "Optional. Without it the company goes to Not tracked.",
+      "urlAbout": "What to paste here",
+      "careerPages": "Career pages",
+      "careerPagesHint": "Optional. Without a career page the company goes to Not tracked. Every address is checked on its own, so the same page with another filter is a separate career page. Paste several addresses at once, and each gets its own row.",
       "save": "Save",
       "addAnyway": "Add anyway",
       "cancel": "Cancel",
@@ -206,13 +212,16 @@
         "nothing": "No career pages found. If you know one, paste it below.",
         "byNameConfirmed": "Found by name, links to the company site",
         "byNameOther": "Links to {site} - probably another company",
-        "alreadyTracked": "Already tracked in {name}"
+        "alreadyTracked": "Already tracked in {name}",
+        "listed": "In the list",
+        "add": "Add"
       }
     },
     "findPages": {
       "open": "Find pages",
       "title": "Find pages for {name}",
       "searching": "Looking for career pages…",
+      "choose": "Choose {url}",
       "save": "Save",
       "cancel": "Cancel"
     },

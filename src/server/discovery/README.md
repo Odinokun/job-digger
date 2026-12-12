@@ -16,8 +16,7 @@ Every request goes through the single HTTP client ([`src/server/http`](../http/R
 
 | File                | Role                                                          |
 | ------------------- | ------------------------------------------------------------- |
-| `discover.ts` | `discoverSources` - the search for Find pages (`discoverCompany` - the same, together with whether the company site answered): three methods, a trial read of every finding (only the first page, `more` means "there is more", task 6.16), one finding per board, ownership of findings by name; `isReliableFinding` - whether a finding can be relied on without a person |
-| `discover.test.ts` | Unit tests of `isReliableFinding` |
+| `discover.ts` | `discoverSources` - the search for Find pages (`discoverCompany` - the same, together with whether the company site answered): three methods, a trial read of every finding (only the first page, `more` means "there is more", task 6.16), one finding per board, ownership of findings by name. Whether a finding can be relied on without a person (`isReliableFinding`) lives in [`lib/companies/findings.ts`](../../lib/companies/findings.ts): the Add company modal needs it too |
 | `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person and which status to set (task 5.10) |
 | `new-pages.test.ts` | Unit tests of `decideNewPages` |
 | `discover.integration.test.ts` | `discoverSources` and `discoverCompany` through the fake web server, including a confirmed and a foreign board by name and a site that did not answer |

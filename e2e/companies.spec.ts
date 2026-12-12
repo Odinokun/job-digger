@@ -37,7 +37,7 @@ test("adds a company from one address, edits it and deletes it", async ({
     "bosch.com",
   );
   await expect(addDialog.getByLabel("Company name")).toHaveValue("Bosch");
-  await expect(addDialog.getByLabel("Career page")).toHaveValue(
+  await expect(addDialog.getByRole("textbox", { name: "Address" })).toHaveValue(
     "bosch.com/de/careers/jobs",
   );
 
@@ -90,6 +90,55 @@ test("adds a company from one address, edits it and deletes it", async ({
   await expect(deleteDialog).toBeHidden();
 
   await expect(companyCard(page, "Bosch Group")).toHaveCount(0);
+});
+
+// Task career-pages-multi-add: several career pages in one Save, in Add by the
+// "Add another page" button and in Edit by pasting a column of addresses.
+test("adds and edits a company with several career pages at once", async ({
+  page,
+}) => {
+  await page.goto("/companies?tab=all");
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
+  const addDialog = page.getByRole("dialog", { name: "Add company" });
+
+  await addDialog.getByLabel("Company website").fill("manyboards.example");
+  await addDialog.getByLabel("Company name").fill("Manyboards");
+  const addresses = addDialog.getByRole("textbox", { name: "Address" });
+  await addresses.first().fill("job-boards.greenhouse.io/manyboards");
+  await addDialog.getByRole("button", { name: "Add another page" }).click();
+  await addresses.nth(1).fill("jobs.lever.co/manyboards");
+  await addDialog.getByRole("button", { name: "Save" }).click();
+  await expect(addDialog).toBeHidden();
+
+  const card = companyCard(page, "Manyboards");
+  await expect(card).toContainText("Greenhouse");
+  await expect(card).toContainText("Lever");
+
+  await card.getByRole("button", { name: "Edit" }).click();
+  const editDialog = page.getByRole("dialog", { name: "Edit company" });
+  await editDialog.getByRole("textbox", { name: "Address" }).focus();
+  // A pasted column becomes one row per address.
+  await page.evaluate(() => {
+    const data = new DataTransfer();
+    data.setData(
+      "text/plain",
+      "jobs.ashbyhq.com/manyboards\napply.workable.com/manyboards",
+    );
+    document.activeElement?.dispatchEvent(
+      new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
+    );
+  });
+  await expect(
+    editDialog.getByRole("textbox", { name: "Address" }),
+  ).toHaveCount(2);
+  await editDialog.getByRole("button", { name: "Save" }).click();
+  await expect(editDialog).toBeHidden();
+
+  await expect(card).toContainText("Ashby");
+  await expect(card).toContainText("Workable");
 });
 
 // Task 6.12: the name suggestion arrives when the address field loses focus - that

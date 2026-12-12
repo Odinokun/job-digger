@@ -11,6 +11,7 @@ import {
   type UrlRefusalReason,
 } from "../../lib/companies/url.ts";
 import { careerSources, companies } from "../db/schema.ts";
+import type { NewCareerSource } from "./add.ts";
 import {
   findCompanyUrlConflict,
   type ConflictingCompany,
@@ -40,11 +41,12 @@ export type UpdateCompanyInput = {
    */
   sourceLabels?: Record<string, string>;
   /**
-   * A new career page entered by hand. Until there was automatic search
-   * (task 5.07), this was the only way to give a company a second source - for
-   * example, three filters of one mozilla.org page (card 2.16).
+   * New career pages entered by hand, the rows of the modal's list (task
+   * career-pages-multi-add) - for example, three filters of one mozilla.org
+   * page (card 2.16). A blank row is skipped, the same page in two rows is
+   * added once, and a refusal names the row by its index in this list.
    */
-  addSource?: { url: string; label?: string };
+  addSources?: NewCareerSource[];
   /** Platforms recognised by page content (`platformsByPage`, task 5.13). */
   pagePlatforms?: PagePlatforms;
 };
@@ -63,14 +65,25 @@ export type UpdateCompanyResult =
   | { ok: false; problem: "company-url"; reason: UrlRefusalReason }
   /** Another company of the user already has this site. */
   | { ok: false; problem: "already-added"; company: ConflictingCompany }
-  | { ok: false; problem: "source-url"; reason: UrlRefusalReason }
-  | { ok: false; problem: "source-duplicate" }
+  /** `index` in the three refusals below is the row of `addSources`. */
+  | {
+      ok: false;
+      problem: "source-url";
+      reason: UrlRefusalReason;
+      index: number;
+    }
+  | { ok: false; problem: "source-duplicate"; index: number }
   /**
    * This source already belongs to another company of the same user. Apart from
    * `source-duplicate`: there the page is already in this very company and
    * visible in the list above, while here we have to name who has it (card 2.17).
    */
-  | { ok: false; problem: "source-taken"; company: CompanyWithSource };
+  | {
+      ok: false;
+      problem: "source-taken";
+      company: CompanyWithSource;
+      index: number;
+    };
 
 /**
  * Renames the company, relabels and deletes its career sources, and adds a new one.
@@ -91,7 +104,7 @@ export async function updateCompany(
     url,
     removeSourceIds = [],
     sourceLabels = {},
-    addSource,
+    addSources = [],
     pagePlatforms,
   }: UpdateCompanyInput,
 ): Promise<UpdateCompanyResult> {
@@ -129,29 +142,75 @@ export async function updateCompany(
     };
   }
 
-  let newSource: PreparedCareerSource | null = null;
+  const newSources: (PreparedCareerSource & { index: number })[] = [];
+  const typedRows = addSources
+    .map((row, index) => ({ ...row, index }))
+    .filter((row) => row.url.trim() !== "");
 
-  if (addSource) {
-    const prepared = prepareCareerSource({
-      url: addSource.url,
-      label: addSource.label,
-      existingUrls: await keptSourceUrls(db, {
-        userId,
-        companyId,
-        removeSourceIds,
-      }),
+  if (typedRows.length > 0) {
+    const kept = await keptSourceUrls(db, {
+      userId,
+      companyId,
+      removeSourceIds,
     });
 
-    if (!prepared.ok) {
-      return prepared.problem === "url"
-        ? { ok: false, problem: "source-url", reason: prepared.reason }
-        : { ok: false, problem: "source-duplicate" };
-    }
+    for (const row of typedRows) {
+      // The same page in an earlier row is no refusal: it is simply added once,
+      // as in `addCompany`. Only a page the company keeps is a duplicate.
+      const repeat = prepareCareerSource({
+        url: row.url,
+        existingUrls: newSources.map((source) => source.url),
+      });
 
-    newSource = withPagePlatform(prepared, pagePlatforms);
+      if (!repeat.ok && repeat.problem === "duplicate") {
+        continue;
+      }
+
+      const prepared = prepareCareerSource({
+        url: row.url,
+        label: row.label,
+        existingUrls: kept,
+      });
+
+      if (!prepared.ok) {
+        return prepared.problem === "url"
+          ? {
+              ok: false,
+              problem: "source-url",
+              reason: prepared.reason,
+              index: row.index,
+            }
+          : { ok: false, problem: "source-duplicate", index: row.index };
+      }
+
+      newSources.push({
+        ...withPagePlatform(prepared, pagePlatforms),
+        index: row.index,
+      });
+    }
   }
 
   return db.transaction(async (tx) => {
+    // Pages of other companies are looked for before the first write: a refusal
+    // returns from the callback, which commits, so there must be nothing to
+    // commit yet - no rename, and none of the earlier rows of the list.
+    for (const newSource of newSources) {
+      const taken = await findCompanyWithSource(tx, {
+        userId,
+        normalizedUrl: newSource.normalizedUrl,
+        exceptCompanyId: companyId,
+      });
+
+      if (taken) {
+        return {
+          ok: false,
+          problem: "source-taken",
+          company: taken,
+          index: newSource.index,
+        };
+      }
+    }
+
     // The name is updated with a condition on the user, and that condition also
     // checks access: someone else's row will not update and returns nothing.
     const [updated] = await tx
@@ -196,17 +255,7 @@ export async function updateCompany(
         );
     }
 
-    if (newSource) {
-      const taken = await findCompanyWithSource(tx, {
-        userId,
-        normalizedUrl: newSource.normalizedUrl,
-        exceptCompanyId: companyId,
-      });
-
-      if (taken) {
-        return { ok: false, problem: "source-taken", company: taken };
-      }
-
+    for (const newSource of newSources) {
       await tx.insert(careerSources).values({
         companyId,
         url: newSource.url,
