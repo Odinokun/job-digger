@@ -244,5 +244,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Greenhouse boards in the EU region](greenhouse-eu-host.md)                                | done      |
 | [SmartRecruiters parser](smartrecruiters-parser.md)                                        | done      |
 | [Ashby names with a space, empty softgarden boards](ashby-softgarden-reading.md)           | done      |
-| [Back to top button](back-to-top-button.md)                                                | todo      |
+| [Back to top button](back-to-top-button.md)                                                | done      |
 | [No manual pull and migrate after a merge](dev-auto-migrate.md)                            | done      |

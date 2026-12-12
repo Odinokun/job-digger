@@ -11,6 +11,7 @@ import { getLocale } from "next-intl/server";
 
 import "./globals.css";
 import { AppHeader } from "./components/app-header";
+import { BackToTop } from "./components/back-to-top";
 import { CheckStatusProvider } from "./components/check-status-provider";
 import { CheckSummary } from "./components/check-summary";
 import { CompaniesBoardLinkProvider } from "./components/companies-board-link";
@@ -114,6 +115,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           {/* The notification region. Without the `queue` prop it takes the
               global queue - the same one `toast` writes to from any component. */}
           <Toast.Provider />
+          <BackToTop />
         </NextIntlClientProvider>
       </body>
     </html>
