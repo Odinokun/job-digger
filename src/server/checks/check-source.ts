@@ -68,6 +68,7 @@ export async function checkSource(
             lastCheckedAt: checkedAt,
             lastSuccessAt: checkedAt,
             consecutiveFailures: 0,
+            lastError: null,
             ...(depth === "full" || !result.truncated
               ? { lastFullReadAt: checkedAt }
               : {}),
@@ -75,6 +76,9 @@ export async function checkSource(
         : {
             lastCheckedAt: checkedAt,
             consecutiveFailures: sql`${careerSources.consecutiveFailures} + 1`,
+            // Written with the counter, so the reason the card shows always
+            // belongs to the failure the counter counts.
+            lastError: result.error,
           },
     )
     .where(eq(careerSources.id, source.id));
