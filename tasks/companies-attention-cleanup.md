@@ -21,11 +21,46 @@ BambooHR у Boosta і Brainrocket онлайн працює, тож 500 — аб
 
 Greenhouse EU: `boards-api.greenhouse.io/v1/boards/brainrocketltd/jobs` віддає 13 вакансій з посиланнями на `job-boards.eu.greenhouse.io`, тобто звичайне API обслуговує і EU-дошки. У 3.06 EU-хост виключили, бо API не було підтверджене (`BOARD_HOSTS` у `src/server/parsers/greenhouse.ts`).
 
+## Unsupported-сторінки (13.12.2026)
+
+Сторінки з Needs attention, які застосунок не читає. Розбір у три групи.
+
+**Є ATS, яку читаємо, і поруч власна сторінка.** Власна сторінка нічого не додає: Link only: Canonical, Ciklum, Coventit, Elk Studios, Empat, Futurragroup, Growe, Hacksawgaming, Iconic21, Intellectsoft, Kissmyapps, Lynksen, Mwdn, Openbet, Pragmaticplaycareers, Pushgaming, Scompler, Solidgate, Star. Evolution і Playtechpeople: їхні сторінки `careers.smartrecruiters.com/...` досі Unsupported, хоча парсер SmartRecruiters з'явився в #197. Причина: `platform` записується один раз, коли сторінку зберігають (`src/lib/companies/platform.ts`), а міграція 0030 лише додала значення в enum. Сторінки, збережені до #197, лишились `unsupported`. Те саме чекає будь-який новий парсер: чекліст «How to add a platform» про вже збережені сторінки нічого не каже. Окремо: Sineeng → `jobs.ashbyhq.com/Sine%20Engineering`, Evolved Ideas → `secret-source.softgarden.io/en/vacancies` (додає автор).
+
+**Майданчик без парсера:** DOU (Uklon, Unitedtech, Wltech), Comeet (Tango), join.com (Whow), Djinni (Insiders). Поки Link only.
+
+**Лише власні сторінки (18 компаній).** Кожну сторінку завантажено з Mac з чесним User-Agent і пропущено через `findLinkGroups`, тобто через ту саму логіку, що й Read as list; потім відкрито в браузері.
+
+| Компанія | Що на сторінці | Пропозиція |
+| --- | --- | --- |
+| Softswiss | `careers.softswiss.com/` віддає в HTML 26 вакансій групою `careers.softswiss.com/vacancies/`; `/vacancies/` лише 6 (решта на наступних сторінках) | Read as list на `careers.softswiss.com/`, сторінку `/vacancies/` видалити |
+| MacPaw | `macpaw.com/careers` віддає в HTML 6 вакансій групою `macpaw.com/careers/`; `/careers-all` показує 13, але список малює JavaScript | Read as list на `/careers` (видно лише частину) або Link only на `/careers-all` — рішення автора |
+| Epam | список (`/en/vacancy/...`) малює JavaScript | Link only, лишити одну з `ua`/`en` |
+| Adidas | список малює JavaScript; є XML-фід `careers.adidas-group.com/jobs/feed.xml` (усі вакансії світу, 4,7 МБ, SuccessFactors) | Link only на сторінці з фільтром Technology, `/jobs` без фільтра видалити |
+| Puma | список малює JavaScript | Link only |
+| Playrix | `/job/open` у браузері має 27 вакансій, сервер отримує порожню заготовку (3 КБ); `/careers` і `/jobs` — «This page doesn't exist» | Link only на `/job/open`, `/careers` і `/jobs` видалити |
+| Svitla | у браузері список `svitla.com/career/job/...`, сервер отримує заготовку 4,6 КБ без посилань | Link only на сторінці з фільтром країн, `/career/` видалити |
+| Qatestlab | список (`/ua/career/...`) підвантажується після завантаження сторінки | Link only |
+| Sigma | список (`/vacancy/...`) підвантажується після завантаження | Link only |
+| Edvantis | справжня адреса `www.edvantis.com/careers/`; з Mac 403 і з `www`, і без | Link only |
+| Rocknapps | 3 вакансії, але «View Details» — кнопки, не посилання | Link only |
+| Ikg | вакансії ведуть на Deel (`jobs.deel.com/ikg-group/...`) і 104.com.tw, список малює JavaScript | Link only; парсер Deel — лише окремою задачею |
+| Trust Sourcing | посилання «hot positions» на `trust.traffit.com` (Traffit, парсера нема) | Link only або замінити адресою Traffit |
+| Evoplay | на `/career` списку вакансій нема взагалі; `/contacts/` — не сторінка вакансій | Link only на `/career`, `/contacts/` видалити |
+| Yelk | списку вакансій нема | Link only |
+| Unity Bars | три адреси — та сама сторінка, вакансій нема, лише пошта HR | Link only на `/vacancies`, `/careers` і `/jobs` видалити |
+| Shouldcode | `/jobs` порожня, `/careers` малює JavaScript | Link only на `/careers`, `/jobs` видалити |
+| Zone3000 | з Mac 403 на всіх трьох; `/careers` у браузері — «Page not found», вакансії лише в Telegram-каналі | Link only на одній адресі (яка з `/vacancies` і `/jobs` жива — не перевіряв), решту видалити |
+
+Read as list читає лише те, що є в HTML: JavaScript застосунок не виконує ([own page](../src/server/parsers/README.md#own-page)). Тому для Epam, Puma, Playrix, Svitla, Qatestlab і Sigma рецепт не спрацює, хоча в браузері список видно.
+
 ## Кроки
 
 - [ ] Автор чистить дані через Edit: Boosta (PeopleForce), Innovecs (Greenhouse), Quartsoft (`careers.quartsoft.com`), Brainrocket (дубль з `gh_src`)
 - [x] Окрема задача з кодом: Greenhouse EU-хост — [greenhouse-eu-host](greenhouse-eu-host.md) (12.12.2026)
 - [ ] BambooHR 500: подивитися через пару днів, чи повторюється; якщо так — у 7.16
 - [ ] SoftServe і Yozmatech: рішення автора — Link only чи видалити сторінки
-- [ ] Unsupported-сторінки (38 компаній): переглянути кожну, згрупувати (власний сайт, невідома ATS, захист), запропонувати парсер, рецепт власної сторінки або Link only
+- [x] Unsupported-сторінки: переглянути кожну, згрупувати (власний сайт, невідома ATS, захист), запропонувати парсер, рецепт власної сторінки або Link only (13.12.2026)
+- [ ] Автор застосовує розбір онлайн: Read as list для Softswiss (і MacPaw), видалення зайвих адрес, Link only — в самому кінці
+- [ ] Evolution і Playtechpeople: SmartRecruiters-сторінки збережені до парсера — рішення автора: видалити й додати заново чи окрема задача з кодом (перерахунок платформи для старих сторінок)
 - [ ] Needs attention порожня
