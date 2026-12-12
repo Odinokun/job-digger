@@ -239,5 +239,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Company filters above the tabs](companies-filters.md)                                     | done      |
 | [An empty Needs attention tab](companies-attention-cleanup.md)                             | todo      |
 | [A failing page shows its error](source-error-visible.md)                                  | done      |
-| [Several career pages at once in Add and Edit](career-pages-multi-add.md)                  | todo      |
+| [Several career pages at once in Add and Edit](career-pages-multi-add.md)                  | done      |
 | [The Edit dialog reads as text, with pencils](edit-dialog-read-mode.md)                    | todo      |

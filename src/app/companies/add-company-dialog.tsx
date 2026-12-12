@@ -529,8 +529,11 @@ export function AddCompanyDialog({
                 >
                   {/* The hint is behind ⓘ: under the field only the error is
                       left (task career-pages-multi-add). */}
+                  {/* `isRequired` on the label itself: HeroUI draws the
+                      asterisk only for a label that is a direct child of the
+                      required field, and this one sits in a row with ⓘ. */}
                   <div className="flex items-center gap-1">
-                    <Label>{t("url")}</Label>
+                    <Label isRequired>{t("url")}</Label>
                     <InfoHint label={t("urlAbout")}>{t("urlHint")}</InfoHint>
                   </div>
                   <Input placeholder={t("urlPlaceholder")} />
