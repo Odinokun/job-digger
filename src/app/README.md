@@ -389,8 +389,9 @@ The Companies page keeps its own components next to it, in `companies/`:
   opened and copied before choosing it (task 6.15); and, for findings by name, the
   ownership note (task 5.05): a board that leads to the company site gets a quiet
   caption, one that leads to another site a warning naming it, unknown gets "Found by
-  name - check". A client component. The checkbox is a real `<input name="foundUrl">`,
-  so the chosen addresses go to Save with the form (`addCompany`, `foundUrls`). An
+  name - check". A client component. The checkbox is a real `<input name="sourceUrl">`,
+  so the chosen addresses go to Save with the form, as rows of `addCompany`'s `sources`
+  (`readSourceRows` in `actions.ts`). An
   unreadable finding cannot be chosen, and neither can one already tracked by another
   company: it is marked "Already tracked in ..." (task 5.08, `trackedIn` in `FoundPage`,
   filled in by `findPagesAction`), and Save would refuse it with `source-taken` anyway.

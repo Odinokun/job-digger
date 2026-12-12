@@ -53,7 +53,7 @@ describe("addCompany", () => {
       userId,
       name: "Spotify",
       url: "https://www.spotify.com",
-      careerUrl: "https://jobs.lever.co/spotify",
+      sources: [{ url: "https://jobs.lever.co/spotify" }],
     });
 
     expect(result).toEqual({ ok: true, companyId: expect.any(String) });
@@ -83,7 +83,7 @@ describe("addCompany", () => {
       userId,
       name: "GitLab",
       url: "about.gitlab.com",
-      careerUrl: "job-boards.greenhouse.io/gitlab",
+      sources: [{ url: "job-boards.greenhouse.io/gitlab" }],
     });
 
     expect(result.ok).toBe(true);
@@ -107,7 +107,7 @@ describe("addCompany", () => {
       userId,
       name: "Spotify",
       url: "https://www.spotify.com",
-      careerUrl: "https://www.lifeatspotify.com/jobs",
+      sources: [{ url: "https://www.lifeatspotify.com/jobs" }],
     });
 
     expect(result.ok).toBe(true);
@@ -125,7 +125,7 @@ describe("addCompany", () => {
       userId,
       name: "SoftConstruct",
       url: "https://www.softconstruct.com",
-      careerUrl: "https://peopleforce.softconstruct.com/careers",
+      sources: [{ url: "https://peopleforce.softconstruct.com/careers" }],
       pagePlatforms: new Map([
         ["peopleforce.softconstruct.com/careers", "peopleforce"],
       ]),
@@ -167,7 +167,7 @@ describe("addCompany", () => {
       userId,
       name: "Valve",
       url: "https://www.valvesoftware.com",
-      careerUrl: "   ",
+      sources: [{ url: "   " }],
     });
 
     expect(result.ok).toBe(true);
@@ -232,13 +232,14 @@ describe("addCompany", () => {
       userId,
       name: "Valve",
       url: "https://www.valvesoftware.com",
-      careerUrl: "javascript:alert(1)",
+      sources: [{ url: "javascript:alert(1)" }],
     });
 
     expect(result).toEqual({
       ok: false,
       problem: "career-url",
       reason: "unsupported-scheme",
+      index: 0,
     });
     // Addresses are checked before the insert, otherwise a company without a source would be left.
     expect(await testDb.select().from(companies)).toHaveLength(0);
@@ -346,7 +347,7 @@ describe("addCompany", () => {
         userId,
         name: "Spotify",
         url: "https://www.spotify.com",
-        careerUrl: "https://jobs.lever.co/spotify",
+        sources: [{ url: "https://jobs.lever.co/spotify" }],
       });
 
       // We wait for the lock itself, not a timer: without this the test could
@@ -398,7 +399,7 @@ describe("addCompany", () => {
       userId,
       name: "Spotify",
       url: "   ",
-      careerUrl: "jobs.lever.co/spotify",
+      sources: [{ url: "jobs.lever.co/spotify" }],
     });
 
     // The site is required: a company found only on an ATS can no longer be
@@ -418,7 +419,7 @@ describe("addCompany", () => {
       userId,
       name: "Spotify",
       url: "ftp://spotify.com",
-      careerUrl: "jobs.lever.co/spotify",
+      sources: [{ url: "jobs.lever.co/spotify" }],
     });
 
     expect(result).toEqual({
@@ -436,7 +437,7 @@ describe("addCompany", () => {
       userId,
       name: "Spotify",
       url: "spotify.com",
-      careerUrl: "jobs.lever.co/spotify",
+      sources: [{ url: "jobs.lever.co/spotify" }],
     });
 
     const result = await addCompany(testDb, {
@@ -444,7 +445,7 @@ describe("addCompany", () => {
       name: "Spotify Technology",
       url: "spotify-technology.com",
       // The same page written differently: the comparison uses the normalized form.
-      careerUrl: "https://www.jobs.lever.co/spotify/",
+      sources: [{ url: "https://www.jobs.lever.co/spotify/" }],
     });
 
     // This is exactly what keeps away twins of a company nothing else tells apart:
@@ -464,7 +465,7 @@ describe("addCompany", () => {
       userId,
       name: "Linear",
       url: "linear.io",
-      careerUrl: "jobs.ashbyhq.com/linear",
+      sources: [{ url: "jobs.ashbyhq.com/linear" }],
     });
 
     const result = await addCompany(testDb, {
@@ -491,7 +492,7 @@ describe("addCompany", () => {
       userId,
       name: "Linear",
       url: "linear.io",
-      careerUrl: "jobs.ashbyhq.com/linear",
+      sources: [{ url: "jobs.ashbyhq.com/linear" }],
     });
 
     const result = await addCompany(testDb, {
@@ -541,25 +542,27 @@ describe("addCompany", () => {
       userId: owner,
       name: "Linear",
       url: "linear.io",
-      careerUrl: "jobs.ashbyhq.com/linear",
+      sources: [{ url: "jobs.ashbyhq.com/linear" }],
     });
 
     expect(result.ok).toBe(true);
   });
 
-  describe("with pages found by Find pages", () => {
-    it("saves every chosen page together with the typed one", async () => {
+  describe("with several career pages", () => {
+    it("saves every page of the list with its label, in list order", async () => {
       const userId = await user();
 
       const result = await addCompany(testDb, {
         userId,
         name: "Spotify",
         url: "https://www.spotify.com",
-        careerUrl: "jobs.lever.co/spotify",
-        // The same board as in the field - one source, not two.
-        foundUrls: [
-          "https://jobs.lever.co/spotify",
-          "https://job-boards.greenhouse.io/spotify",
+        sources: [
+          { url: "jobs.lever.co/spotify", label: " Stockholm " },
+          // An empty row of the form is not a page.
+          { url: "   " },
+          { url: "https://job-boards.greenhouse.io/spotify" },
+          // The same board written differently - one source, not two.
+          { url: "https://jobs.lever.co/spotify", label: "Duplicate" },
         ],
       });
 
@@ -568,64 +571,76 @@ describe("addCompany", () => {
 
       const sources = await sourcesOf(result.companyId);
       expect(
-        sources.map(({ url, platform, isTracked }) => ({
+        sources.map(({ url, platform, isTracked, label }) => ({
           url,
           platform,
           isTracked,
+          label,
         })),
       ).toEqual([
         {
           url: "https://jobs.lever.co/spotify",
           platform: "lever",
           isTracked: true,
+          label: "Stockholm",
         },
         {
           url: "https://job-boards.greenhouse.io/spotify",
           platform: "greenhouse",
           isTracked: true,
+          label: null,
         },
       ]);
     });
 
-    it("refuses a found page that already belongs to another company", async () => {
+    it("names the row of a page that already belongs to another company", async () => {
       const userId = await user();
       await addCompany(testDb, {
         userId,
         name: "Spotify",
         url: "spotify.com",
-        careerUrl: "jobs.lever.co/spotify",
+        sources: [{ url: "jobs.lever.co/spotify" }],
       });
 
       const result = await addCompany(testDb, {
         userId,
         name: "Spotify AB",
         url: "spotify.se",
-        foundUrls: ["https://jobs.lever.co/spotify"],
+        sources: [
+          { url: "job-boards.greenhouse.io/spotify" },
+          { url: "https://jobs.lever.co/spotify" },
+        ],
       });
 
       expect(result).toMatchObject({
         ok: false,
         problem: "source-taken",
+        index: 1,
         company: { name: "Spotify" },
       });
       expect(await testDb.select().from(companies)).toHaveLength(1);
     });
 
-    it("refuses a found address it cannot use", async () => {
-      // Findings come from the client, so they are checked the same way as the field.
+    it("names the row of an address it cannot use", async () => {
+      // The list comes from the client, so every row is checked.
       const userId = await user();
 
       const result = await addCompany(testDb, {
         userId,
         name: "Acme",
         url: "https://acme.example",
-        foundUrls: ["ftp://acme.example/jobs"],
+        sources: [
+          { url: "jobs.lever.co/acme" },
+          { url: "" },
+          { url: "ftp://acme.example/jobs" },
+        ],
       });
 
       expect(result).toEqual({
         ok: false,
         problem: "career-url",
         reason: "unsupported-scheme",
+        index: 2,
       });
       expect(await testDb.select().from(companies)).toHaveLength(0);
     });

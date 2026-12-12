@@ -247,9 +247,11 @@ else's.
 ## Adding a company
 
 `addCompany` is the whole server side of the Add company modal, except the search itself
-(`src/server/discovery`). The sources are the career page from the field and the chosen
-Find pages findings (`foundUrls`): each is checked the same way as the field
-(`career-url`, `source-taken`), and the same page written differently is one source. The
+(`src/server/discovery`). The sources come as one list of rows (`sources`, an address and
+an optional label each), typed by hand or put there by Find pages (task
+career-pages-multi-add). A blank row is skipped, every other row is checked
+(`career-url`, `source-taken`, both with `index`, the row in that list, so the modal can
+mark it), and the same page written differently is one source, labelled by its first row. The
 platform of each source is derived from the address, and `discovery_status` stays
 `not_checked`: the search statuses are set elsewhere (task 5.11).
 

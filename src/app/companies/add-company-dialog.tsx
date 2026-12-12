@@ -539,7 +539,7 @@ export function AddCompanyDialog({
 
                 <TextField
                   fullWidth
-                  name="careerUrl"
+                  name="sourceUrl"
                   value={fields.careerUrl}
                   onChange={(value) => changeField("careerUrl", value)}
                   onBlur={() => checkAddress("careerUrl")}

@@ -17,7 +17,7 @@ import { startCheckAll } from "@/server/checks/check-all";
 import { getCheckStatus } from "@/server/checks/check-status";
 import { checkCompany } from "@/server/checks/check-company";
 import { startFindNewPages } from "@/server/checks/find-new-pages";
-import { addCompany } from "@/server/companies/add";
+import { addCompany, type NewCareerSource } from "@/server/companies/add";
 import { deleteCompany } from "@/server/companies/delete";
 import { findCompanyInTab, listCompanies } from "@/server/companies/list";
 import { platformsByPage } from "@/server/companies/page-platform";
@@ -66,20 +66,15 @@ export async function addCompanyAction(
     const db = getDb();
     const user = await getCurrentUser();
 
-    const careerUrl = readField(formData, "careerUrl");
-    // Chosen Find pages findings: the list checkboxes with `name="foundUrl"`.
-    const foundUrls = formData
-      .getAll("foundUrl")
-      .filter((value): value is string => typeof value === "string");
+    const sources = readSourceRows(formData);
 
     const result = await addCompany(db, {
       userId: user.id,
       name: readField(formData, "name"),
       url: readField(formData, "url"),
-      careerUrl,
-      foundUrls,
+      sources,
       pagePlatforms: await platformsByPage(
-        [careerUrl, ...foundUrls],
+        sources.map((source) => source.url),
         httpClient,
       ),
       // The flag appears in the form only after a warning - about the domain or
@@ -206,6 +201,24 @@ function readField(formData: FormData, name: string): string {
   const value = formData.get(name);
 
   return typeof value === "string" ? value : "";
+}
+
+/**
+ * The rows of the career pages list: every row sends `sourceUrl` and
+ * `sourceLabel`, and `getAll` keeps the order of the form, so the two lists
+ * pair up by position.
+ */
+function readSourceRows(formData: FormData): NewCareerSource[] {
+  const strings = (name: string) =>
+    formData
+      .getAll(name)
+      .map((value) => (typeof value === "string" ? value : ""));
+  const labels = strings("sourceLabel");
+
+  return strings("sourceUrl").map((url, index) => ({
+    url,
+    label: labels[index] ?? "",
+  }));
 }
 
 /**

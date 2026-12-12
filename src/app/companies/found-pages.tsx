@@ -22,7 +22,7 @@ interface FoundPagesProps {
  * (src/server/discovery/README.md): the platform, the address and the result of
  * the trial read.
  *
- * The checkbox is a real `<input name="foundUrl">` (HeroUI passes `name` and
+ * The checkbox is a real `<input name="sourceUrl">` (HeroUI passes `name` and
  * `value` to the React Aria field), so the chosen addresses go to Save with the
  * form by themselves. A finding that cannot be read cannot be chosen. Neither can
  * one already tracked by another company: Save would refuse it with
@@ -49,7 +49,7 @@ export function FoundPages({
         {findings.map((finding) => (
           <li key={finding.url}>
             <Checkbox
-              name="foundUrl"
+              name="sourceUrl"
               value={finding.url}
               isSelected={selected.includes(finding.url)}
               isDisabled={
