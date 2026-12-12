@@ -67,6 +67,7 @@ project's MIT licence.
 | `responses/gig.pinpointhq.com/postings.json` | The JSON of a Pinpoint careers page, the company GiG (16 vacancies with descriptions, 100 KB; one position in several cities) | 20.11.2026 |
 | `responses/ats.talentadore.com/positions/rR1TqSR/json` | The JSON of a TalentAdore widget, ELK Studios (3 vacancies; city and country plus the office address in `location`) | 20.11.2026 |
 | `responses/apply.workable.com/api/v1/widget/accounts/goreel` | The JSON of a Workable widget, the GoReel account (3 vacancies with a company description) | 20.11.2026 |
+| `responses/api.smartrecruiters.com/v1/companies/Playtech/postings` | A SmartRecruiters Posting API page, Playtech (`limit=5`: 5 of 95 postings; one remote, one title with a trailing space). The `creator` fields with recruiter names were removed | 12.12.2026 |
 | `responses/kinggroup.io/vacancies/tech` | kinggroup's own page on Framer, the Tech section: 10 vacancies as `./design/<slug>` links, the title is an `h2` in the link (221 KB) | 20.11.2026 |
 | `responses/www.delasport.com/careers/index` | delasport's own page (WordPress): 6 vacancies, "View & Apply" links, the title is an `h3` in the card | 20.11.2026 |
 | `responses/ncube.com/career` | ncube's own page (WordPress): 12 vacancies, empty links, the title is `div.vacancies__title` | 20.11.2026 |

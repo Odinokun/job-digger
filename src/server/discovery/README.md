@@ -56,6 +56,7 @@ read by the same code as one added by hand. There is one address form per platfo
 | BambooHR    | `https://{company}.bamboohr.com/careers`         |
 | Pinpoint    | `https://{company}.pinpointhq.com/`              |
 | TalentAdore | `https://ats.talentadore.com/positions/{token}/json` - there is no page for people; the address comes from the widget's `data-url` on the company page |
+| SmartRecruiters | `https://careers.smartrecruiters.com/{company}`; a vacancy `jobs.smartrecruiters.com/{company}/{id}` gives the same board |
 | Workable    | `https://apply.workable.com/{account}/`; the short vacancy link `/j/{shortcode}` does not contain the account - no finding |
 | CleverStaff | `https://cleverstaff.net/i/{alias}-vacancies`; a vacancy link `/i/vacancy-{id}` stays as it is - the parser learns the company alias with a separate request |
 
@@ -151,6 +152,8 @@ to its own site, which the parser also takes as "no board". A Hurma page does no
 the company site (only the name and the logo), so a Hurma board found by name always
 stays "found by name - check". CleverStaff is not tried by name: the alias is
 case-sensitive (`MEV` exists, `mev` does not), and name variants are always lowercase.
+SmartRecruiters is not tried by name either: its API answers 200 with an empty list for
+any name, so every company would get a board.
 As a side effect, the number of vacancies on the board is known. Workday is not guessed:
 its address contains a cluster number and a site name.
 

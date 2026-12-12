@@ -57,6 +57,9 @@ and with it Load more and dynamic loading.
 | `workable.ts`        | Workable: `readWorkable(sourceUrl, client)`, `workableAccount`, `parseWorkableWidget` |
 | `workable.test.ts`   | Unit tests of the Workable parser                |
 | `workable.integration.test.ts` | `readWorkable` through the fake web server: the account from a vacancy address, case, 404 |
+| `smartrecruiters.ts` | SmartRecruiters: `readSmartRecruiters(sourceUrl, client)`, `smartRecruitersCompany`, `parseSmartRecruitersPostings` |
+| `smartrecruiters.test.ts` | Unit tests of the SmartRecruiters parser   |
+| `smartrecruiters.integration.test.ts` | `readSmartRecruiters` through the fake web server and servers with pages and an empty answer |
 | `vacancies-to-check.ts` | `VACANCIES_TO_CHECK` - the shared vacancy limit for parsers that read in pages; `pagesToRead` - how many pages that is at a `ReadDepth`; `parseVacanciesToCheck` |
 | `vacancies-to-check.test.ts` | Parsing the variable and how many pages to read |
 | `own-page.ts`        | An own page with a recipe (task 6.21): `findLinkGroups` (recipe candidates), `parseOwnPage` and `readOwnPage` (reading by prefix) |
@@ -92,10 +95,10 @@ A parser returns `{ ok: true, vacancies, skipped }` or `{ ok: false, error }` (`
 
 ## Vacancy limit and depth
 
-Parsers that read the list in pages (Lever, Workday, PeopleForce, Hurma) read at most
+Parsers that read the list in pages (Lever, Workday, PeopleForce, Hurma, SmartRecruiters) read at most
 `VACANCIES_TO_CHECK` vacancies (`vacancies-to-check.ts`, the variable of the same name in
 `.env.example`, 500 by default). Pages are counted from the platform's page size
-(`pagesToRead`): PeopleForce - 50, Workday - 25, Lever and Hurma - 5. Until task 6.16 the
+(`pagesToRead`): PeopleForce - 50, Workday - 25, Lever and Hurma - 5, SmartRecruiters - 5. Until task 6.16 the
 limit was in pages (`PAGES_TO_CHECK = 5`), and the same limit gave 50 vacancies in one
 place and 500 in another.
 
@@ -597,6 +600,32 @@ documentation; checked with real requests on 20.11.2026 with the app's User-Agen
 **Rules.** [TalentAdore's terms](https://www.talentadore.com/legal/terms-and-conditions) say
 nothing about automated reading; `robots.txt` closes `/api/` and `/authorize/`, not
 `/positions/`. The author decided to go ahead.
+
+## SmartRecruiters
+
+Task [smartrecruiters-parser](../../../tasks/smartrecruiters-parser.md). We read the public
+[Posting API](https://developers.smartrecruiters.com/docs/posting-api),
+`GET https://api.smartrecruiters.com/v1/companies/{company}/postings`. Checked with real
+requests on 12.12.2026 with the app's User-Agent:
+
+- no key; `{ offset, limit, totalFound, content }`. `limit` is at most 100 (the
+  documentation), so `readSmartRecruiters` reads pages of 100 by `offset` up to the
+  vacancy limit and stops once `totalFound` is read;
+- **an unknown company is not a 404:** the API answers 200 with `totalFound: 0` for any
+  name, so it cannot be told from a company without vacancies. That is why there is no
+  search by name for SmartRecruiters (`src/server/discovery/by-name.ts`): every name
+  would give a board;
+- the company identifier is not case-sensitive (`Playtech` and `playtech` give the same).
+
+**Addresses.** The company is the first path segment of the careers page
+`careers.smartrecruiters.com/{company}` and of a vacancy
+`jobs.smartrecruiters.com/{company}/{id}-{slug}`. Find pages saves the careers page.
+
+**A vacancy:** the key is `id`, the title is `name`. The list has no public link (`ref` is
+the API address), so the link is built as `jobs.smartrecruiters.com/{company}/{id}`: that
+page opens the vacancy (checked). The location is `location.fullLocation` without the empty
+and repeated parts - the API writes "Tallinn, , Estonia" and "Kyiv, Kyiv, Ukraine" - with
+a "remote" note for `remote: true`. `hybrid` is not shown.
 
 ## Own page
 

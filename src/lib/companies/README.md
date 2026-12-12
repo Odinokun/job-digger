@@ -16,7 +16,7 @@ The server side of companies (duplicates in the database, lists, adding):
 | ------------- | ------------------------------------------------------------------------------ |
 | `url.ts`      | `normalizeCompanyUrl` - the address in comparable form, `companyUrlHost` - its host |
 | `platform.ts` | `CAREER_PLATFORMS`, `detectPlatform` and `platformHostSuffix`                   |
-| `known-ats.ts` | `knownAtsName` - the name of a known ATS without a parser by address (SmartRecruiters, Teamtailor ...); the domain list and why only domains are in the file's comments |
+| `known-ats.ts` | `knownAtsName` - the name of a known ATS without a parser by address (Teamtailor, Recruitee ...); the domain list and why only domains are in the file's comments |
 | `suggest.ts`  | `suggestCompanyFields` - suggestions for the modal fields from one address       |
 | `career-source.ts` | `prepareCareerSource` - a source's address, label, platform and duplicate within the company |
 | `findings.ts` | Find pages findings: `isReliableFinding` (no human check needed, also used by Find new pages on the server), `canAddFinding` and `joinsListByItself` - what the Add modal offers and what it puts into the list by itself |
@@ -106,6 +106,7 @@ page an own page by confirming a recipe (task 6.21).
 | `bamboohr.com` | bamboohr |
 | `pinpointhq.com` | pinpoint |
 | `ats.talentadore.com` | talentadore |
+| `careers.smartrecruiters.com`, `jobs.smartrecruiters.com` | smartrecruiters |
 | anything else                           | unsupported |
 
 Where the domains come from is in the comment on `PLATFORM_DOMAINS`: Greenhouse
