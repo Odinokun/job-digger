@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRotateLeft, PencilToSquare, TrashBin } from "@gravity-ui/icons";
+import { PencilToSquare } from "@gravity-ui/icons";
 import {
   Button,
   FieldError,
@@ -16,7 +16,6 @@ import { useActionState, useEffect, useState, useTransition } from "react";
 import { IconButton, WithTooltip } from "@/app/components/icon-button";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import { prepareCareerSource } from "@/lib/companies/career-source";
-import { knownAtsName } from "@/lib/companies/known-ats";
 import type {
   CompaniesTab,
   CompanyListItem,
@@ -30,7 +29,7 @@ import {
   type CareerPageRow,
 } from "./career-pages-field";
 import { EDIT_COMPANY_INITIAL_STATE } from "./form-state";
-import { SourceFailure } from "./source-failure";
+import { EditSourceBlock } from "./edit-source-block";
 import { URL_ERROR_KEYS } from "./url-errors";
 
 interface EditCompanyDialogProps {
@@ -56,6 +55,9 @@ interface EditCompanyDialogProps {
  * second source was needed already: on mozilla.org vacancies are filtered by
  * country, and every filter is a separate page (task 2.16).
  *
+ * The modal opens as text, like the card, and a pencil opens one block at a
+ * time (task edit-dialog-read-mode, src/app/README.md, "Editing a company").
+ *
  * Removing a source only marks it, and Save applies it: there is no separate
  * confirmation dialog for one source (src/app/README.md, "Screens"), so undoing
  * has to stay possible until saving.
@@ -80,6 +82,10 @@ export function EditCompanyDialog({
   );
 
   const [removed, setRemoved] = useState<string[]>([]);
+  // The block open for editing: "name" for the name and site, a source id for
+  // a career page, `null` when everything reads as text. One at a time; the
+  // edits of a closed block stay and go to Save.
+  const [openBlock, setOpenBlock] = useState<string | null>(null);
   // Name and site are controlled: Save is disabled while either is empty (UI
   // audit, B4), and React resets an uncontrolled form after submission.
   const [name, setName] = useState(company.name);
@@ -129,6 +135,7 @@ export function EditCompanyDialog({
     setName(company.name);
     setSiteUrl(company.url);
     setRemoved([]);
+    setOpenBlock(null);
     setLabels(
       Object.fromEntries(
         company.sources.map((source) => [source.id, source.label ?? ""]),
@@ -140,12 +147,13 @@ export function EditCompanyDialog({
     overlay.open();
   }
 
-  function toggleRemoved(sourceId: string) {
-    setRemoved((current) =>
-      current.includes(sourceId)
-        ? current.filter((id) => id !== sourceId)
-        : [...current, sourceId],
-    );
+  function removeSource(sourceId: string) {
+    setRemoved((current) => [...current, sourceId]);
+    setOpenBlock(null);
+  }
+
+  function restoreSource(sourceId: string) {
+    setRemoved((current) => current.filter((id) => id !== sourceId));
   }
 
   /**
@@ -258,36 +266,84 @@ export function EditCompanyDialog({
                   this list after saving. */}
               <input type="hidden" name="tab" value={tab} />
 
-              <Modal.Body className="flex flex-col gap-4">
-                <TextField
-                  autoFocus
-                  fullWidth
-                  isRequired
-                  name="name"
-                  value={name}
-                  onChange={setName}
-                  isInvalid={nameError !== null}
-                >
-                  <Label>{t("name")}</Label>
-                  <Input />
-                  <FieldError>{nameError}</FieldError>
-                </TextField>
+              <Modal.Body className="flex flex-col gap-6">
+                {openBlock === "name" ? (
+                  <div className="flex flex-col gap-3 rounded-lg border bg-surface-secondary p-3">
+                    <TextField
+                      autoFocus
+                      fullWidth
+                      isRequired
+                      name="name"
+                      value={name}
+                      onChange={setName}
+                      isInvalid={nameError !== null}
+                    >
+                      <Label>{t("name")}</Label>
+                      <Input />
+                      <FieldError>{nameError}</FieldError>
+                    </TextField>
 
-                {/* The site is required and editable (task
-                    company-site-required): otherwise a mistake in it could only
-                    be fixed by deleting the company and adding it again. */}
-                <TextField
-                  fullWidth
-                  isRequired
-                  name="url"
-                  value={siteUrl}
-                  onChange={setSiteUrl}
-                  isInvalid={siteError !== null}
-                >
-                  <Label>{t("url")}</Label>
-                  <Input />
-                  <FieldError>{siteError}</FieldError>
-                </TextField>
+                    {/* The site is required and editable (task
+                        company-site-required): otherwise a mistake in it could
+                        only be fixed by deleting the company and adding it
+                        again. */}
+                    <TextField
+                      fullWidth
+                      isRequired
+                      name="url"
+                      value={siteUrl}
+                      onChange={setSiteUrl}
+                      isInvalid={siteError !== null}
+                    >
+                      <Label>{t("url")}</Label>
+                      <Input />
+                      <FieldError>{siteError}</FieldError>
+                    </TextField>
+
+                    <div className="flex justify-end">
+                      {/* Closing with an empty field would show a blank
+                          heading; Save is disabled then anyway. */}
+                      <Button
+                        size="sm"
+                        variant="secondary"
+                        type="button"
+                        isDisabled={name.trim() === "" || siteUrl.trim() === ""}
+                        onPress={() => setOpenBlock(null)}
+                      >
+                        {t("done")}
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex items-start gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-lg font-semibold wrap-break-word">
+                        {name}
+                      </p>
+                      <p className="text-sm break-all text-muted">{siteUrl}</p>
+                      {/* A refusal from Save shows in read mode too: the
+                          pencil opens the fields to fix it. */}
+                      {[nameError, siteError].map((error) =>
+                        error === null ? null : (
+                          <p key={error} className="text-sm text-danger">
+                            {error}
+                          </p>
+                        ),
+                      )}
+                    </div>
+                    <IconButton
+                      size="sm"
+                      variant="tertiary"
+                      label={t("editName")}
+                      type="button"
+                      onPress={() => setOpenBlock("name")}
+                    >
+                      <PencilToSquare />
+                    </IconButton>
+                    <input type="hidden" name="name" value={name} />
+                    <input type="hidden" name="url" value={siteUrl} />
+                  </div>
+                )}
 
                 <div className="flex flex-col gap-2">
                   <span className="text-sm font-semibold">{t("sources")}</span>
@@ -295,97 +351,24 @@ export function EditCompanyDialog({
                   {company.sources.length === 0 ? (
                     <p className="text-sm text-muted">{t("noSources")}</p>
                   ) : (
-                    <ul className="flex flex-col gap-6">
-                      {company.sources.map((source) => {
-                        const isRemoved = removed.includes(source.id);
-
-                        return (
-                          <li key={source.id} className="flex flex-col gap-2">
-                            {/* The platform and the full address on the left,
-                                the trash button on the right - always in the
-                                same place, however long the address (UI audit,
-                                A5). Here the address is full and wraps: on the
-                                card it is truncated, and Edit is the only place
-                                where it is visible in full. */}
-                            <div className="flex items-start justify-between gap-3">
-                              <div
-                                className={
-                                  isRemoved
-                                    ? "min-w-0 text-sm text-muted line-through"
-                                    : "min-w-0 text-sm"
-                                }
-                              >
-                                {/* The failure next to the platform, as on the
-                                    card: the broken address must be visible
-                                    here too (task source-error-visible). */}
-                                <p className="flex flex-wrap items-baseline gap-x-2">
-                                  <span className="font-medium">
-                                    {knownAtsName(source.url) ??
-                                      platformLabels[source.platform]}
-                                  </span>
-                                  {isRemoved ? null : (
-                                    <SourceFailure source={source} />
-                                  )}
-                                </p>
-                                <p className="break-all text-muted">
-                                  {source.url}
-                                </p>
-                              </div>
-
-                              {/* Removing is a dangerous action, so the trash
-                                  button is red. A marked source can be restored
-                                  with the same button - it then shows a "back"
-                                  arrow. `--button-fg` is overridden through the
-                                  variable: `text-danger` alone would lose to
-                                  `color: var(--button-fg)` from the base class. */}
-                              <IconButton
-                                size="sm"
-                                variant="tertiary"
-                                label={isRemoved ? t("keep") : t("remove")}
-                                className={
-                                  isRemoved
-                                    ? ""
-                                    : "[--button-fg:var(--color-danger)]"
-                                }
-                                type="button"
-                                onPress={() => toggleRemoved(source.id)}
-                              >
-                                {isRemoved ? <ArrowRotateLeft /> : <TrashBin />}
-                              </IconButton>
-                            </div>
-
-                            {/* The label is how the user tells sources of one
-                                site apart: three mozilla.org filters look the
-                                same otherwise. A visible field label, not a
-                                placeholder (audit A4, A5). The label of a row
-                                marked for removal is not sent anywhere: a
-                                disabled field does not get into FormData. */}
-                            <TextField
-                              fullWidth
-                              name={`sourceLabel.${source.id}`}
-                              value={labels[source.id] ?? ""}
-                              onChange={(value) =>
-                                changeLabel(source.id, value)
-                              }
-                              isDisabled={isRemoved}
-                            >
-                              <Label>{tShared("sourceLabel")}</Label>
-                              <Input />
-                            </TextField>
-
-                            {/* A marked source travels in the form as a field:
-                                the Server Action reads all `removeSourceIds`
-                                together. */}
-                            {isRemoved ? (
-                              <input
-                                type="hidden"
-                                name="removeSourceIds"
-                                value={source.id}
-                              />
-                            ) : null}
-                          </li>
-                        );
-                      })}
+                    <ul className="flex flex-col gap-2">
+                      {company.sources.map((source) => (
+                        <EditSourceBlock
+                          key={source.id}
+                          source={source}
+                          platformLabel={platformLabels[source.platform]}
+                          label={labels[source.id] ?? ""}
+                          onLabelChange={(value) =>
+                            changeLabel(source.id, value)
+                          }
+                          isOpen={openBlock === source.id}
+                          onOpen={() => setOpenBlock(source.id)}
+                          onDone={() => setOpenBlock(null)}
+                          isRemoved={removed.includes(source.id)}
+                          onRemove={() => removeSource(source.id)}
+                          onRestore={() => restoreSource(source.id)}
+                        />
+                      ))}
                     </ul>
                   )}
 
@@ -410,7 +393,9 @@ export function EditCompanyDialog({
                 </div>
               </Modal.Body>
 
-              <Modal.Footer>
+              {/* The footer stays at the bottom while the body scrolls
+                  (`scroll="inside"`); the line shows where the list is cut. */}
+              <Modal.Footer className="border-t pt-4">
                 <Button slot="close" variant="secondary" type="button">
                   {t("cancel")}
                 </Button>
