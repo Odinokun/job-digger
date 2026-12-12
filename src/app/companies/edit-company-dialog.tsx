@@ -22,9 +22,13 @@ import type {
   CompanyListItem,
   CompanySource,
 } from "@/lib/companies/company-list";
-import type { UrlRefusalReason } from "@/lib/companies/url";
-
 import { updateCompanyAction } from "./actions";
+import {
+  CareerPagesField,
+  careerPageRow,
+  hasCareerPage,
+  type CareerPageRow,
+} from "./career-pages-field";
 import { EDIT_COMPANY_INITIAL_STATE } from "./form-state";
 import { SourceFailure } from "./source-failure";
 import { URL_ERROR_KEYS } from "./url-errors";
@@ -40,9 +44,6 @@ interface EditCompanyDialogProps {
    */
   onSaved: (companyId: string, saved: CompanyListItem | null) => void;
 }
-
-/** An empty add block: both the initial state and what it returns to. */
-const EMPTY_NEW_SOURCE = { url: "", label: "" };
 
 /**
  * The Edit modal: the company name and site, career source labels, removing
@@ -86,14 +87,10 @@ export function EditCompanyDialog({
   // The label fields and the add block are controlled: React resets an
   // uncontrolled form after submission, and on a refusal the user would lose the input.
   const [labels, setLabels] = useState<Record<string, string>>({});
-  const [newSource, setNewSource] = useState(EMPTY_NEW_SOURCE);
-  // A refusal visible before Save: the server does the same check, but there is
-  // no reason to wait for submission to see `ftp://`.
-  const [newSourceRefusal, setNewSourceRefusal] = useState<
-    | { problem: "source-url"; reason: UrlRefusalReason }
-    | { problem: "source-duplicate" }
-    | null
-  >(null);
+  const [newRows, setNewRows] = useState(() => [careerPageRow()]);
+  // The rows as they were sent: the server's refusal names a row by its index,
+  // and once the list changes that index may point at another row.
+  const [sentRows, setSentRows] = useState<CareerPageRow[] | null>(null);
   const [, startSubmit] = useTransition();
   // Whether the form was submitted since the window opened: `useActionState`
   // survives closing the modal, and without the flag the next opening would show
@@ -137,8 +134,8 @@ export function EditCompanyDialog({
         company.sources.map((source) => [source.id, source.label ?? ""]),
       ),
     );
-    setNewSource(EMPTY_NEW_SOURCE);
-    setNewSourceRefusal(null);
+    setNewRows([careerPageRow()]);
+    setSentRows(null);
     setSubmitted(false);
     overlay.open();
   }
@@ -152,38 +149,42 @@ export function EditCompanyDialog({
   }
 
   /**
-   * Checks the typed address when focus leaves the field - with the same pure
-   * function the server uses later (`prepareCareerSource` in `src/lib`).
+   * Why a new row cannot be saved, beyond what the list itself checks (an
+   * unusable address, a row repeated in the list).
    *
-   * This does not replace the server check: the fields come from the client, and
-   * the sources may change between the check and the insert. But a bad address
-   * and a duplicate show up at once, not only after Save.
+   * A page the company keeps is found at once, with the same pure function
+   * the server uses (`prepareCareerSource` in `src/lib`); sources marked for
+   * removal do not count, since after Save they are gone. The server's refusal
+   * after Save counts only while the list is the one that was sent.
    */
-  function checkNewSource() {
-    const typed = newSource.url.trim();
-
-    // An empty field means "no source added", not an error.
-    if (typed === "") {
-      setNewSourceRefusal(null);
-      return;
-    }
-
+  function newRowError(index: number): string | null {
+    const row = newRows[index];
     const prepared = prepareCareerSource({
-      url: typed,
-      // Sources marked for removal do not count: after Save they are gone, so the
-      // same address does not become a duplicate.
+      url: row.url,
       existingUrls: company.sources
         .filter((source) => !removed.includes(source.id))
         .map((source) => source.url),
     });
 
-    setNewSourceRefusal(
-      prepared.ok
-        ? null
-        : prepared.problem === "url"
-          ? { problem: "source-url", reason: prepared.reason }
-          : { problem: "source-duplicate" },
-    );
+    if (!prepared.ok && prepared.problem === "duplicate") {
+      return tShared("sourceDuplicate");
+    }
+
+    if (sentRows !== newRows || failure === null || !("index" in failure)) {
+      return null;
+    }
+
+    if (failure.index !== index) {
+      return null;
+    }
+
+    return failure.problem === "source-url"
+      ? tUrlError(URL_ERROR_KEYS[failure.reason])
+      : failure.problem === "source-duplicate"
+        ? tShared("sourceDuplicate")
+        : // Another company's page: it is not visible in the list above, so
+          // the refusal names who has it (task 2.17).
+          tShared("sourceTaken", { name: failure.company.name });
   }
 
   function changeLabel(sourceId: string, value: string) {
@@ -205,25 +206,6 @@ export function EditCompanyDialog({
       : failure?.problem === "already-added"
         ? t("errors.siteTaken", { name: failure.company.name })
         : null;
-
-  // A client-side refusal wins: it is newer than the state of the last submission.
-  const sourceRefusal =
-    newSourceRefusal ??
-    (failure?.problem === "source-url" ||
-    failure?.problem === "source-duplicate"
-      ? failure
-      : null);
-
-  const newSourceError =
-    sourceRefusal?.problem === "source-url"
-      ? tUrlError(URL_ERROR_KEYS[sourceRefusal.reason])
-      : sourceRefusal?.problem === "source-duplicate"
-        ? tShared("sourceDuplicate")
-        : // Another company's source: it is not visible in the list above, so the
-          // refusal names who has it (task 2.17).
-          failure?.problem === "source-taken"
-          ? tShared("sourceTaken", { name: failure.company.name })
-          : null;
 
   return (
     <>
@@ -267,6 +249,7 @@ export function EditCompanyDialog({
                 const fieldsToSend = new FormData(event.currentTarget);
 
                 setSubmitted(true);
+                setSentRows(newRows);
                 startSubmit(() => submit(fieldsToSend));
               }}
             >
@@ -410,48 +393,20 @@ export function EditCompanyDialog({
                       without sources moves to Not tracked. */}
                   {removed.length > 0 &&
                   removed.length === company.sources.length &&
-                  newSource.url.trim() === "" ? (
+                  !hasCareerPage(newRows) ? (
                     <p className="text-sm">{t("lastSourceWarning")}</p>
                   ) : null}
                 </div>
 
-                <div className="flex flex-col gap-2 border-t pt-4">
-                  <span className="text-sm font-semibold">
-                    {t("addSource")}
-                  </span>
-
-                  <TextField
-                    fullWidth
-                    name="sourceUrl"
-                    value={newSource.url}
-                    onChange={(url) => {
-                      // Editing clears the refusal: its text was about the
-                      // previous value.
-                      setNewSourceRefusal(null);
-                      setNewSource((current) => ({ ...current, url }));
-                    }}
-                    onBlur={checkNewSource}
-                    isInvalid={newSourceError !== null}
-                  >
-                    <Label>{t("addSourceUrl")}</Label>
-                    <Input placeholder={t("addSourceUrlPlaceholder")} />
-                    <FieldError>{newSourceError}</FieldError>
-                    <span className="text-hint text-muted">
-                      {t("addSourceHint")}
-                    </span>
-                  </TextField>
-
-                  <TextField
-                    fullWidth
-                    name="sourceLabel"
-                    value={newSource.label}
-                    onChange={(label) =>
-                      setNewSource((current) => ({ ...current, label }))
-                    }
-                  >
-                    <Label>{tShared("sourceLabel")}</Label>
-                    <Input />
-                  </TextField>
+                <div className="border-t pt-4">
+                  <CareerPagesField
+                    rows={newRows}
+                    onChange={setNewRows}
+                    heading={t("addSource")}
+                    hint={t("addSourceHint")}
+                    platformLabels={platformLabels}
+                    rowError={newRowError}
+                  />
                 </div>
               </Modal.Body>
 

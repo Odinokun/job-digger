@@ -177,6 +177,9 @@ In `components/`:
 - `icon-button.tsx` - `IconButton` (an icon-only button with a tooltip) and
   `WithTooltip` (a tooltip over a button HeroUI draws itself) - see "Icon-only
   buttons".
+- `info-hint.tsx` - `InfoHint`, an ⓘ button next to a field label whose press opens the
+  field's explanation in a popover (task career-pages-multi-add). A press, not a tooltip
+  alone, because a tooltip never shows on a phone.
 - `header-counts.ts` - the header counters: unread vacancies for the menu next to
   Jobs and for the browser tab title ("(12) Job Digger") - `getUnreadCount`, and the
   companies needing attention next to Companies (task 6.11) - `getAttentionCount`.
@@ -398,6 +401,8 @@ The Companies page keeps its own components next to it, in `companies/`:
   In E2E the checkbox is ticked by clicking its label: HeroUI hides the `<input>` itself
   under the drawn checkbox, and `check()` cannot reach it.
 - `edit-company-dialog.tsx` - the Edit button and the edit modal; a client component.
+- `career-pages-field.tsx` - `CareerPagesField`, the list of new career pages shared by
+  the Add and Edit modals (see "The career pages list").
 - `find-pages-dialog.tsx` - Find pages on a Not tracked card (task 5.14): the search by
   the company's own site and name starts when it opens, the company's existing sources
   are removed from the findings (`findPagesAction` with `companyId`), the chosen ones
@@ -951,6 +956,32 @@ plain text.
 **Address refusal texts are shared by both modals** (`CompaniesPage.urlErrors`, mapped
 in `companies/url-errors.ts`): "Enter an address" does not depend on whether a company
 or a career page is being added.
+
+## The career pages list
+
+New career pages are typed into one list, the same in Add and Edit
+(`career-pages-field.tsx`, task career-pages-multi-add): a row per page, an address and,
+once there is an address, a label.
+
+**A row is added by the button only.** "Add another page" adds an empty row; Enter and
+Tab never do. The author often works from a phone, where there is no Tab and Enter is
+the keyboard's "Go".
+
+**Pasting several addresses gives a row to each** (`splitPastedAddresses`,
+[`lib/companies`](../lib/companies/README.md)). One address is an ordinary paste.
+
+**The platform is shown while the address is typed**, as a tag inside the field:
+`detectPlatform`, or `knownAtsName` for a known ATS without a parser. An address no
+parser knows gets no tag: after Save its content may still show a platform (task 5.13).
+
+**Mistakes show up before Save**: an unusable address when focus leaves its row, a row
+that repeats an earlier one (`repeatedRows`) at once, and in Edit a page the company
+already has. The server's refusal after Save names its row by `index` and stays on that
+row only while the list is the one that was sent.
+
+**Every row sends `sourceUrl` and `sourceLabel`**, a blank row too (with a hidden empty
+label), so the two lists in `FormData` pair up by position; `readSourceRows` in
+`actions.ts` reads them, and the server skips blank rows.
 
 ## Relative time
 

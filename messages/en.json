@@ -141,6 +141,14 @@
     },
     "sourceLabel": "Label",
     "sourceDuplicate": "This company already has this career page.",
+    "careerPages": {
+      "about": "About career pages",
+      "address": "Address",
+      "addressPlaceholder": "e.g. jobs.lever.co/acme",
+      "addAnother": "Add another page",
+      "removeRow": "Remove this page",
+      "repeated": "This address is already in the list."
+    },
     "editCompany": {
       "open": "Edit",
       "title": "Edit company",
@@ -153,10 +161,8 @@
       "lastSourceWarning": "Without a career page the company moves to Not tracked.",
       "save": "Save",
       "cancel": "Cancel",
-      "addSource": "Add a career page",
-      "addSourceUrl": "Address",
-      "addSourceUrlPlaceholder": "e.g. jobs.lever.co/acme",
-      "addSourceHint": "Optional. Every address is checked on its own, so the same page with another filter is a separate career page.",
+      "addSource": "Add career pages",
+      "addSourceHint": "Every address is checked on its own, so the same page with another filter is a separate career page. Paste several addresses at once, and each gets its own row.",
       "errors": {
         "nameRequired": "Enter a company name.",
         "notFound": "This company is no longer there.",
