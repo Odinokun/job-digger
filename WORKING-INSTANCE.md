@@ -1,5 +1,12 @@
 # Working instance
 
+**Since 12.12.2026 the author works online, on Vercel** (task
+[7.08](tasks/7.08-first-vercel-deploy.md)). The local server on port 3100 is off and its
+autostart removed. The clone stays for one job: the daily Neon backup (`backup:on`), which
+runs from its folder and reads its `.env` and `.env.neon`. The `job_digger_app` database
+is kept for now as a fallback. The rest of this page describes the local setup as it was,
+and the move.
+
 How the author runs Job Digger day to day: a separate `git clone` on `main` with its
 own database (the author's decision of 20.11.2026, task
 [6.08](tasks/6.08-separate-work-instance.md)). The development folder stays for
@@ -53,10 +60,12 @@ After every merge to `main`: stop the server (Ctrl+C), `npm run app:update`, `np
 This is the only way a new migration reaches the working database - after a merge, not
 from a development branch.
 
-Once the working instance moves online (stage 7), the same rule holds there: a merge to
-`main` starts a Vercel production build, and that build applies the migrations to Neon
-before the new code goes live
-([`src/server/db/README.md`](src/server/db/README.md#migrations-on-neon)).
+Online the same rule holds: a merge to `main` starts a Vercel production build, and that
+build applies the migrations to Neon before the new code goes live
+([`src/server/db/README.md`](src/server/db/README.md#migrations-on-neon)). Since the move
+the clone needs no `app:update` (it migrates and builds the local instance): after a
+merge, `git pull --ff-only` in the clone keeps the backup script current, plus `npm ci`
+when the dependencies changed.
 
 ## Backups
 

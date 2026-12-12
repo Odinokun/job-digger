@@ -297,8 +297,9 @@ is not used: on Hobby it runs once a day at most
 
 ## Vercel
 
-The online version is not deployed yet (task 7.08). What is already decided lives in
-[`vercel.json`](vercel.json) and here.
+The online version has run on Vercel's Hobby plan since 12.12.2026 (task 7.08), behind
+Google sign-in for the author only. Its settings live in [`vercel.json`](vercel.json)
+and here.
 
 - **Only `main` is deployed.** `git.deploymentEnabled` turns automatic deployments off for
   every other branch: `"**"` and not `"*"`, because in minimatch `*` does not match the `/`
@@ -426,8 +427,8 @@ AI coding agent, and the author reviews every change:
 - **Tasks** live in [`tasks/`](tasks/README.md): one table with every task and its status,
   and a file per task with its description and steps. The work went in stages: the
   foundation, companies, parsing and vacancies, the queue and checks, career page search,
-  automation and Settings. Stage 7 - moving to Vercel with Neon and Google sign-in - is
-  still ahead.
+  automation and Settings. Stage 7 moved the app to Vercel with Neon and Google
+  sign-in (December 2026).
 - **One task is one branch and one pull request.** Commits and PR titles follow
   Conventional Commits; the agent commits step by step and opens the PR, the author
   reviews it, checks it by hand and squash-merges it.
