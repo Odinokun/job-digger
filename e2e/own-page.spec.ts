@@ -29,7 +29,7 @@ test("an own career page is read as a list after the user confirms its links", a
     .getByLabel("Company website")
     .fill("kinggroup.io/vacancies/tech");
   await addDialog.getByLabel("Company website").blur();
-  await expect(addDialog.getByLabel("Career page")).toHaveValue(
+  await expect(addDialog.getByRole("textbox", { name: "Address" })).toHaveValue(
     "kinggroup.io/vacancies/tech",
   );
   await addDialog.getByRole("button", { name: "Save" }).click();

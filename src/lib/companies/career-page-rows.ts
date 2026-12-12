@@ -11,6 +11,24 @@ export function splitPastedAddresses(text: string): string[] {
 }
 
 /**
+ * Whether one of the rows already holds this address, compared in the
+ * normalized form: Find pages uses it to say a finding is "In the list"
+ * instead of offering to add it again.
+ */
+export function listsAddress(urls: string[], url: string): boolean {
+  const wanted = normalizeCompanyUrl(url.trim());
+
+  return (
+    wanted.ok &&
+    urls.some((row) => {
+      const normalized = normalizeCompanyUrl(row.trim());
+
+      return normalized.ok && normalized.url === wanted.url;
+    })
+  );
+}
+
+/**
  * The rows of the list that repeat an earlier row: the same page, compared in
  * the normalized form the server uses, so `www.` and a trailing slash do not
  * make a second page, while another query does (card 2.16). Blank rows and

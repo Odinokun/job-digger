@@ -1,6 +1,12 @@
 "use client";
 
-import { Button, Modal, Spinner, useOverlayState } from "@heroui/react";
+import {
+  Button,
+  Checkbox,
+  Modal,
+  Spinner,
+  useOverlayState,
+} from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
@@ -11,6 +17,7 @@ import type {
   CompanyListItem,
   CompanySource,
 } from "@/lib/companies/company-list";
+import { canAddFinding } from "@/lib/companies/findings";
 
 import {
   addFoundPagesAction,
@@ -152,8 +159,21 @@ export function FindPagesDialog({
               ) : findings === null ? null : (
                 <FoundPages
                   findings={findings}
-                  selected={selected}
-                  onToggle={toggle}
+                  // A checkbox named by the address it chooses: the finding
+                  // text is beside it, not inside a label (task 6.15 keeps
+                  // the address selectable and openable).
+                  action={(finding) => (
+                    <Checkbox
+                      aria-label={t("choose", { url: finding.url })}
+                      isSelected={selected.includes(finding.url)}
+                      isDisabled={!canAddFinding(finding)}
+                      onChange={(isSelected) => toggle(finding.url, isSelected)}
+                    >
+                      <Checkbox.Control>
+                        <Checkbox.Indicator />
+                      </Checkbox.Control>
+                    </Checkbox>
+                  )}
                   platformLabels={platformLabels}
                 />
               )}

@@ -37,7 +37,7 @@ test("adds a company from one address, edits it and deletes it", async ({
     "bosch.com",
   );
   await expect(addDialog.getByLabel("Company name")).toHaveValue("Bosch");
-  await expect(addDialog.getByLabel("Career page")).toHaveValue(
+  await expect(addDialog.getByRole("textbox", { name: "Address" })).toHaveValue(
     "bosch.com/de/careers/jobs",
   );
 

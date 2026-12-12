@@ -22,6 +22,9 @@ import {
 } from "react";
 
 import { WithTooltip } from "@/app/components/icon-button";
+import { InfoHint } from "@/app/components/info-hint";
+import { listsAddress } from "@/lib/companies/career-page-rows";
+import { canAddFinding, joinsListByItself } from "@/lib/companies/findings";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import type {
   CompaniesTab,
@@ -44,18 +47,20 @@ import {
   addCompanyAction,
   findPagesAction,
 } from "./actions";
+import {
+  CareerPagesField,
+  careerPageRow,
+  type CareerPageRow,
+} from "./career-pages-field";
 import { FoundPages } from "./found-pages";
 import { ADD_COMPANY_INITIAL_STATE } from "./form-state";
 import { URL_ERROR_KEYS } from "./url-errors";
 
 /** An empty form: both the initial state and what it returns to after success. */
-const EMPTY_FIELDS = { url: "", name: "", careerUrl: "" };
+const EMPTY_FIELDS = { url: "", name: "" };
 
 /** Fields the suggestion leaves alone if the user has already typed something there. */
-const EMPTY_EDITS = { name: false, careerUrl: false };
-
-/** No client-side refusals: both the initial state and the reset on edit. */
-const EMPTY_REFUSALS = { url: null, careerUrl: null };
+const EMPTY_EDITS = { name: false, careerPages: false };
 
 /**
  * The Add button and the add-company modal.
@@ -99,6 +104,7 @@ export function AddCompanyDialog({
   renderTrigger,
 }: AddCompanyDialogProps) {
   const t = useTranslations("CompaniesPage.addCompany");
+  const tFound = useTranslations("CompaniesPage.addCompany.found");
   const tUrlError = useTranslations("CompaniesPage.urlErrors");
   // The source label and the duplicate text are set in two modals, so their
   // texts live one level up, next to `urlErrors`.
@@ -114,6 +120,10 @@ export function AddCompanyDialog({
   // The fields are controlled because the suggestion from the address writes
   // into them: without state there is nothing to fill in.
   const [fields, setFields] = useState(EMPTY_FIELDS);
+  const [rows, setRows] = useState(() => [careerPageRow()]);
+  // The rows as they were sent: the server's refusal names a row by its index,
+  // and once the list changes that index may point at another row.
+  const [sentRows, setSentRows] = useState<CareerPageRow[] | null>(null);
   const [editedByHand, setEditedByHand] = useState(EMPTY_EDITS);
   const [isSuggested, setSuggested] = useState(false);
 
@@ -137,13 +147,9 @@ export function AddCompanyDialog({
   // fields come from the client - but there is no point sending `ftp://` there
   // and back. Find pages findings: `null` means no search for this address yet.
   const [findings, setFindings] = useState<FoundPage[] | null>(null);
-  const [selectedFound, setSelectedFound] = useState<string[]>([]);
   const [isFinding, startFinding] = useTransition();
   const [findError, setFindError] = useState<"address-required" | null>(null);
-  const [refusals, setRefusals] = useState<{
-    url: UrlRefusalReason | null;
-    careerUrl: UrlRefusalReason | null;
-  }>(EMPTY_REFUSALS);
+  const [urlRefusal, setUrlRefusal] = useState<UrlRefusalReason | null>(null);
 
   // Success closes the modal, not the button itself: until the company is
   // saved, the user has to see their data and the error message.
@@ -196,14 +202,15 @@ export function AddCompanyDialog({
   // cascading render (`react-hooks/set-state-in-effect`).
   function openDialog() {
     setFields(EMPTY_FIELDS);
+    setRows([careerPageRow()]);
+    setSentRows(null);
     setEditedByHand(EMPTY_EDITS);
     setSuggested(false);
     setSourceState(null);
     setSourceLabel("");
     setSubmitted(false);
-    setRefusals(EMPTY_REFUSALS);
+    setUrlRefusal(null);
     setFindings(null);
-    setSelectedFound([]);
     setFindError(null);
     overlay.open();
   }
@@ -211,15 +218,12 @@ export function AddCompanyDialog({
   function changeField(field: keyof typeof EMPTY_FIELDS, value: string) {
     setFields((previous) => ({ ...previous, [field]: value }));
 
-    // The refusal text was about the field's previous value.
-    if (field !== "name") {
-      setRefusals((previous) => ({ ...previous, [field]: null }));
-    }
-
     if (field === "url") {
-      // The findings were about the previous address.
+      // The refusal text was about the field's previous value.
+      setUrlRefusal(null);
+      // The findings were about the previous address. The rows they added
+      // stay: they are the user's list now, and the trash button removes them.
       setFindings(null);
-      setSelectedFound([]);
       setFindError(null);
 
       // The field was cleared - another address comes next, and the suggestion has to work again.
@@ -231,6 +235,11 @@ export function AddCompanyDialog({
     }
 
     setEditedByHand((previous) => ({ ...previous, [field]: true }));
+  }
+
+  function changeRows(next: CareerPageRow[]) {
+    setRows(next);
+    setEditedByHand((previous) => ({ ...previous, careerPages: true }));
   }
 
   /**
@@ -267,18 +276,20 @@ export function AddCompanyDialog({
       nextFocus instanceof HTMLInputElement && nextFocus.name === "name";
     const suggestsName =
       !editedByHand.name && !isTypingName && suggestion.name !== "";
-    const suggestsCareerUrl =
-      !editedByHand.careerUrl && suggestion.careerUrl !== "";
-
     setSuggested(true);
     setFields((previous) => ({
       // An ATS address gives no main site, and the field is left empty on
-      // purpose: the address moved to the career field, and the user types the
-      // company site.
+      // purpose: the address moved to the career pages list, and the user types
+      // the company site.
       url: suggestion.url,
       name: suggestsName ? suggestion.name : previous.name,
-      careerUrl: suggestsCareerUrl ? suggestion.careerUrl : previous.careerUrl,
     }));
+
+    // The career page goes into the first row, while the list is still the
+    // modal's own: once the user has typed there, the rows are theirs.
+    if (!editedByHand.careerPages && suggestion.careerUrl !== "") {
+      setRows([careerPageRow(suggestion.careerUrl)]);
+    }
   }
 
   /**
@@ -298,12 +309,16 @@ export function AddCompanyDialog({
 
       if (result.ok) {
         setFindings(result.findings);
-        setSelectedFound([]);
+        addToList(
+          result.findings
+            .filter(joinsListByItself)
+            .map((finding) => finding.url),
+        );
         return;
       }
 
       if (result.problem === "company-url") {
-        setRefusals((previous) => ({ ...previous, url: result.reason }));
+        setUrlRefusal(result.reason);
       } else if (result.problem === "address-required") {
         setFindError("address-required");
       } else {
@@ -312,53 +327,61 @@ export function AddCompanyDialog({
     });
   }
 
-  function toggleFound(url: string, isSelected: boolean) {
-    setSelectedFound((previous) =>
-      isSelected
-        ? [...previous, url]
-        : previous.filter((selected) => selected !== url),
-    );
+  /**
+   * Puts Find pages findings into the career pages list (task
+   * career-pages-multi-add): after the rows that have an address, skipping
+   * those already there. Blank rows go, so a finding does not land under an
+   * empty first row.
+   */
+  function addToList(urls: string[]) {
+    setRows((current) => {
+      const typed = current.filter((row) => row.url.trim() !== "");
+      const fresh = urls
+        .filter(
+          (url) =>
+            !listsAddress(
+              typed.map((row) => row.url),
+              url,
+            ),
+        )
+        .map((url) => careerPageRow(url));
+
+      return fresh.length === 0 ? current : [...typed, ...fresh];
+    });
+    // The suggestion from the address must not replace them later.
+    setEditedByHand((previous) => ({ ...previous, careerPages: true }));
   }
 
   /**
-   * Saves the pasted address as one more source of the company found.
-   *
-   * The address comes from the career page field: that is where the suggestion
-   * put it after recognising it is not the main site (`suggestCompanyFields`).
+   * The row the offer "add as a career page of ..." takes its address from:
+   * the first one with an address. That is where the suggestion puts a pasted
+   * job board link after recognising it is not the main site
+   * (`suggestCompanyFields`).
    */
+  const attachIndex = rows.findIndex((row) => row.url.trim() !== "");
+
+  /** Saves that address as one more source of the company found. */
   function addAsSource(companyId: string) {
+    const url = rows[attachIndex]?.url ?? "";
+
     startAddingSource(async () => {
       setSourceState(
-        await addCareerSourceAction(
-          companyId,
-          fields.careerUrl,
-          sourceLabel,
-          tab,
-        ),
+        await addCareerSourceAction(companyId, url, sourceLabel, tab),
       );
     });
   }
 
   /**
-   * Checks the address when focus leaves the field.
+   * Checks the company address when focus leaves the field.
    *
    * An empty field is not an error: the company address is required, but Save
    * says so, not leaving a field where nothing was typed yet.
    */
-  function checkAddress(field: "url" | "careerUrl") {
-    const typed = fields[field].trim();
-
-    if (typed === "") {
-      setRefusals((previous) => ({ ...previous, [field]: null }));
-      return;
-    }
-
+  function checkAddress() {
+    const typed = fields.url.trim();
     const normalized = normalizeCompanyUrl(typed);
 
-    setRefusals((previous) => ({
-      ...previous,
-      [field]: normalized.ok ? null : normalized.reason,
-    }));
+    setUrlRefusal(typed === "" || normalized.ok ? null : normalized.reason);
   }
 
   const failure =
@@ -372,8 +395,8 @@ export function AddCompanyDialog({
     failure?.problem === "name-required" ? t("errors.nameRequired") : null;
 
   // A client-side refusal is newer than the state of the last submission, so it comes first.
-  const urlError = refusals.url
-    ? tUrlError(URL_ERROR_KEYS[refusals.url])
+  const urlError = urlRefusal
+    ? tUrlError(URL_ERROR_KEYS[urlRefusal])
     : failure?.problem === "company-url"
       ? tUrlError(URL_ERROR_KEYS[failure.reason])
       : failure?.problem === "already-added"
@@ -387,19 +410,32 @@ export function AddCompanyDialog({
   const sourceFailure =
     sourceState?.status === "failed" ? sourceState.result : null;
 
-  const careerUrlError = refusals.careerUrl
-    ? tUrlError(URL_ERROR_KEYS[refusals.careerUrl])
-    : failure?.problem === "career-url"
-      ? tUrlError(URL_ERROR_KEYS[failure.reason])
-      : sourceFailure?.problem === "source-url"
-        ? tUrlError(URL_ERROR_KEYS[sourceFailure.reason])
-        : sourceFailure?.problem === "source-duplicate"
-          ? tShared("sourceDuplicate")
-          : failure?.problem === "source-taken"
-            ? tShared("sourceTaken", { name: failure.company.name })
-            : sourceFailure?.problem === "source-taken"
-              ? tShared("sourceTaken", { name: sourceFailure.company.name })
-              : null;
+  /**
+   * The server's refusal for a row: from Save, by the row's index, while the
+   * list is the one that was sent; or from the "add as a career page" offer,
+   * on the row whose address it took.
+   */
+  function rowError(index: number): string | null {
+    if (sentRows === rows && failure !== null && "index" in failure) {
+      if (failure.index === index) {
+        return failure.problem === "career-url"
+          ? tUrlError(URL_ERROR_KEYS[failure.reason])
+          : tShared("sourceTaken", { name: failure.company.name });
+      }
+    }
+
+    if (sourceFailure === null || index !== attachIndex) {
+      return null;
+    }
+
+    return sourceFailure.problem === "source-url"
+      ? tUrlError(URL_ERROR_KEYS[sourceFailure.reason])
+      : sourceFailure.problem === "source-duplicate"
+        ? tShared("sourceDuplicate")
+        : sourceFailure.problem === "source-taken"
+          ? tShared("sourceTaken", { name: sourceFailure.company.name })
+          : null;
+  }
 
   /**
    * Companies that can take the pasted address instead of creating a new
@@ -409,13 +445,13 @@ export function AddCompanyDialog({
    * and a match by name (task 2.17) - one company publishes vacancies on several
    * platforms, and every next address should go into the existing card.
    *
-   * The condition on the career page field is shared: if the user pasted only
-   * the main site, there is nothing to add as a source.
+   * The condition on the career pages is shared: if the user pasted only the
+   * main site, there is nothing to add as a source.
    *
    * Only `id` and the name are needed - enough for the button and for the call.
    */
   const attachTargets: { id: string; name: string }[] =
-    fields.careerUrl.trim() === ""
+    attachIndex === -1
       ? []
       : failure?.problem === "already-added"
         ? [failure.company]
@@ -466,6 +502,7 @@ export function AddCompanyDialog({
                 const fieldsToSend = new FormData(event.currentTarget);
 
                 setSubmitted(true);
+                setSentRows(rows);
                 startSubmit(() => submit(fieldsToSend));
               }}
             >
@@ -486,14 +523,18 @@ export function AddCompanyDialog({
                   onChange={(value) => changeField("url", value)}
                   onBlur={(event: FocusEvent) => {
                     suggestFromUrl(event.relatedTarget);
-                    checkAddress("url");
+                    checkAddress();
                   }}
                   isInvalid={urlError !== null}
                 >
-                  <Label>{t("url")}</Label>
+                  {/* The hint is behind ⓘ: under the field only the error is
+                      left (task career-pages-multi-add). */}
+                  <div className="flex items-center gap-1">
+                    <Label>{t("url")}</Label>
+                    <InfoHint label={t("urlAbout")}>{t("urlHint")}</InfoHint>
+                  </div>
                   <Input placeholder={t("urlPlaceholder")} />
                   <FieldError>{urlError}</FieldError>
-                  <span className="text-hint text-muted">{t("urlHint")}</span>
                 </TextField>
 
                 {/* The search runs on the server and reads other sites with
@@ -517,8 +558,25 @@ export function AddCompanyDialog({
                   {findings === null ? null : (
                     <FoundPages
                       findings={findings}
-                      selected={selectedFound}
-                      onToggle={toggleFound}
+                      action={(finding) =>
+                        listsAddress(
+                          rows.map((row) => row.url),
+                          finding.url,
+                        ) ? (
+                          <span className="text-sm text-muted">
+                            {tFound("listed")}
+                          </span>
+                        ) : canAddFinding(finding) ? (
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant="secondary"
+                            onPress={() => addToList([finding.url])}
+                          >
+                            {tFound("add")}
+                          </Button>
+                        ) : null
+                      }
                       platformLabels={platformLabels}
                     />
                   )}
@@ -537,21 +595,16 @@ export function AddCompanyDialog({
                   <FieldError>{nameError}</FieldError>
                 </TextField>
 
-                <TextField
-                  fullWidth
-                  name="sourceUrl"
-                  value={fields.careerUrl}
-                  onChange={(value) => changeField("careerUrl", value)}
-                  onBlur={() => checkAddress("careerUrl")}
-                  isInvalid={careerUrlError !== null}
-                >
-                  <Label>{t("careerUrl")}</Label>
-                  <Input placeholder={t("careerUrlPlaceholder")} />
-                  <FieldError>{careerUrlError}</FieldError>
-                  <span className="text-hint text-muted">
-                    {t("careerUrlHint")}
-                  </span>
-                </TextField>
+                <div className="border-t pt-4">
+                  <CareerPagesField
+                    rows={rows}
+                    onChange={changeRows}
+                    heading={t("careerPages")}
+                    hint={t("careerPagesHint")}
+                    platformLabels={platformLabels}
+                    rowError={rowError}
+                  />
+                </div>
 
                 {sameName ? (
                   <div className="flex flex-col gap-1 text-sm">

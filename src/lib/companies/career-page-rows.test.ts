@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { repeatedRows, splitPastedAddresses } from "./career-page-rows";
+import {
+  listsAddress,
+  repeatedRows,
+  splitPastedAddresses,
+} from "./career-page-rows";
 
 describe("splitPastedAddresses", () => {
   it("splits a pasted column of addresses into one per row", () => {
@@ -21,6 +25,21 @@ describe("splitPastedAddresses", () => {
     expect(splitPastedAddresses(" jobs.lever.co/acme ")).toEqual([
       "jobs.lever.co/acme",
     ]);
+  });
+});
+
+describe("listsAddress", () => {
+  it("finds the address among the rows however it is written", () => {
+    expect(
+      listsAddress(
+        ["", "https://www.jobs.lever.co/acme/"],
+        "jobs.lever.co/acme",
+      ),
+    ).toBe(true);
+    expect(listsAddress(["jobs.lever.co/acme"], "jobs.lever.co/other")).toBe(
+      false,
+    );
+    expect(listsAddress([""], "")).toBe(false);
   });
 });
 

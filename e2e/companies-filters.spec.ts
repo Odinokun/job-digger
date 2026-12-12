@@ -23,7 +23,8 @@ async function addCompany(page: Page, name: string, careerPage?: string) {
     .getByLabel("Company website")
     .fill(`${name.toLowerCase().replace(" ", "-")}.example`);
   await dialog.getByLabel("Company name").fill(name);
-  if (careerPage) await dialog.getByLabel("Career page").fill(careerPage);
+  if (careerPage)
+    await dialog.getByRole("textbox", { name: "Address" }).fill(careerPage);
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
 }
