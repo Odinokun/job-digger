@@ -37,7 +37,21 @@ export function ashbyBoard(sourceUrl: string): string | null {
 
   const [board] = url.pathname.split("/").filter(Boolean);
 
-  return board ?? null;
+  return board === undefined ? null : decoded(board);
+}
+
+/**
+ * The path segment as the board is named: a name with a space comes as `%20`
+ * (`Sine%20Engineering`), and the request encodes the name itself, so an encoded
+ * one would turn into `%2520` and a 404. A segment that is not valid encoding
+ * stays as it is.
+ */
+function decoded(segment: string): string {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return segment;
+  }
 }
 
 /**
