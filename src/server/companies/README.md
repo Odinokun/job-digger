@@ -78,7 +78,8 @@ yet. Check now writes it ([`checks`](../checks/README.md)).
 
 **A source's check state** - for the company status and "Last ok". `lastCheck`: `null` -
 never checked, `failed` - `consecutive_failures > 0`, otherwise `ok`. `lastSuccessAt` - as
-is. `isChecking` - the source has a `queued` or `running` task; computed with an `exists`
+is. `lastError` - `last_error` as `{ reason, httpStatus }` (`SourceFailure`), `null` if
+there is none. `isChecking` - the source has a `queued` or `running` task; computed with an `exists`
 subquery, and the table names in it are written explicitly: in a single-table query
 Drizzle writes columns without them, and `"source_id" = "id"` would compare columns of
 `check_tasks` itself (a test for this would fail). The company status itself is put
