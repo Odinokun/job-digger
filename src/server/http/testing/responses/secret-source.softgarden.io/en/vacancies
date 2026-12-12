@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html xmlns:wicket="http://wicket.sourceforge.net/" lang="en" class="no-js no-ie">
+    <head>
+		<meta charset="utf-8" />
+		<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+		<meta name="author" content="softgarden e-recruiting GmbH"/>
+     	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5">
+		<link rel="icon" href="https://static.softgarden.de/favicon/favicon-32x32.png"><!--[if IE]><link rel="shortcut icon" href="https://static.softgarden.de/favicon/favicon.ico"><![endif]--><title>Career board | Evolved Ideas Spain</title><meta name="description" content="career board | © softgarden" />
+<meta name="robots" content="index, follow" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Career board | Evolved Ideas Spain" />
+<meta name="twitter:site" content="@softgarden" />
+<meta name="twitter:description" content="career board | © softgarden" />
+<meta name="twitter:image" content="https://app.softgarden.io/assets/public/media/get/f7b81446-e4be-46bc-a377-61cd20599ad4/1765982444123/1100x0/Evolved-ideas-hero-careers_logo_wide.jpg" />
+<meta property="og:title" content="Career board | Evolved Ideas Spain" />
+<meta property="og:description" content="career board | © softgarden" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://app.softgarden.io/assets/public/media/get/f7b81446-e4be-46bc-a377-61cd20599ad4/1765982444123/1100x576P/Evolved-ideas-hero-careers_logo_wide.jpg" />
+<meta property="og:image:width" content="1100" />
+<meta property="og:image:height" content="576" />
+<script type="text/javascript" src="../wicket/resource/com.softgarden.staffit.webclient.webfrontend.pages.main.js.JavaScriptReference/modernizr-ver-BBD564F40D2D602049100DC76FE17C37.js"></script>
+<script type="text/javascript" id="sg_config">
+/*<![CDATA[*/
+var SG = SG || {};
+/*]]>*/
+</script>
+<script id="Cookiebot" src="https://consent.cookiebot.com/uc.js" data-cbid="c35b88c8-94d0-47e0-9766-97b85eb47618" data-blockingmode="off" type="text/javascript"></script>
+
+<style>
+#CybotCookiebotDialog{padding-top:15px!important;-webkit-box-shadow:rgba(18,18,18,.18) 2px 2px 15px 2px!important;box-shadow:rgba(18,18,18,.18) 2px 2px 15px 2px!important}#CybotCookiebotDialog #CybotCookiebotDialogBody,#CybotCookiebotDialogDetailBody{max-width:860px!important}#CybotCookiebotDialog #CybotCookiebotDialogBodyContentTitle{font-size:18px!important;font-weight:500!important;margin:2px 0 12px;color:#263f4a!important}#CybotCookiebotDialog #CybotCookiebotDialogBodyContentText{line-height:1.4!important;color:#707070!important}#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelectionWrapper .CybotCookiebotDialogBodyButton{font-size:15px!important;min-width:120px}#CybotCookiebotDialogBodyLevelButtons{font-size:14px!important;margin-top:12px!important}#CybotCookiebotDialogDetailBodyContent,.CybotCookiebotDialogDetailBodyContentCookieTypeTable thead td{border-bottom:none!important}#CybotCookiebotDialogDetailBodyContentCookieContainerTypeDetails{font-size:12px!important;color:#707070!important}#CybotCookiebotDialogBody a#CybotCookiebotDialogBodyLevelButtonLevelOptinAllowallSelection{background-color:#fff;border-color:#c4c4c4;color:#717171}a#CybotCookiebotDialogBodyLevelDetailsButton{border:none}
+</style><!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-47874973-1" type="text/plain" data-cookieconsent="statistics"></script>
+<script type="text/javascript" data-cookieconsent="statistics">
+ var gtagCompanySubdomain = window.location.hostname.split('.')[0];
+ window.dataLayer = window.dataLayer || [];function gtag() {
+    dataLayer.push(arguments);
+}
+gtag('js', new Date());
+gtag('set', {
+    'custom_map': {
+        'dimension1': 'company'
+    },
+    'transport': 'beacon',
+    'anonymize_ip': true,
+    'linker': {
+        'domains': ['softgarden.io', 'softgarden.de']
+    }
+});
+gtag('config', 'UA-47874973-1', {
+    'company': gtagCompanySubdomain
+})
+</script><link rel="stylesheet" type="text/css" href="//static.softgarden.de/thirdparty/fonts/css/dosis.css" />
+<link rel="stylesheet" type="text/css" href="//static.softgarden.de/thirdparty/fonts/css/dosis-vietnamese_latin-ext_latin.css" />
+<link rel="stylesheet" type="text/css" href="../wicket/resource/com.softgarden.staffit.webclient.webfrontend.pages.main.css.CssReference/webfrontend-v2-ver-591897EFF2EA75250FF42C429E89BE70.css" />
+<style type="text/css" id="companyCss">
+body { background:  #000 no-repeat 0% 0%; } 
+.content-wrapper, .narrow-page, header.image-header { background-color: #222; } 
+.content-box { background: #F0F0FF; } 
+a, label i, label em { color: #f15a24; } 
+a:visited { color: #e3450d; } 
+a:hover, .btn-link:hover, .btn-link:focus, .btn-link:active { color: #ff7442; } 
+body, h1, h2, h3 { color: #fff; } 
+.secondary-color, label, .control-group.error .control-label { color: #ddd; } 
+textarea:focus, select:focus, input[type="text"]:focus, input[type="password"]:focus, input[type="datetime"]:focus, input[type="datetime-local"]:focus, input[type="date"]:focus, input[type="month"]:focus, input[type="time"]:focus, input[type="week"]:focus, input[type="number"]:focus, input[type="email"]:focus, input[type="url"]:focus, input[type="search"]:focus, input[type="tel"]:focus, input[type="color"]:focus, .uneditable-input:focus, .chosen-container-active .chosen-single, .chosen-container-active .chosen-choices, .chosen-container .chosen-drop { border-color: #f15a24; } 
+.btn, .btn:visited, .btn-primary, .btn-primary:visited, .upload-item { background-color: #f15a24; color: #FFFFFF; background-image: none; } 
+.btn-link, .btn-link:visited { color: #f15a24; } 
+.upload-item a, .upload-item a:visited { color: #FFFFFF; } 
+.thirdparty-btn.thirdparty-btn--cv-upload > * { color: #FFFFFF !important; } 
+.btn-primary:hover, .btn-primary:focus, .btn-primary:active { background-color: #e3450d; color: #FFFFFF; } 
+.thirdparty-btn.thirdparty-btn--cv-upload:hover > *, .thirdparty-btn.thirdparty-btn--cv-upload:active > *, .thirdparty-btn.thirdparty-btn--cv-upload:focus > * { color: #FFFFFF !important; } 
+.navbar .btn-navbar, .navbar .btn-navbar.active, .navbar .btn-navbar:active, .navbar .btn-navbar:focus, .navbar .btn-navbar:hover { background-color: #111; background-image: none; } 
+.navbar .btn-navbar .icon-bar, .navbar .btn-navbar.active .icon-bar, .navbar .btn-navbar:active .icon-bar, .navbar .btn-navbar:focus .icon-bar, .navbar .btn-navbar:hover .icon-bar { background-color: #f15a24; } 
+.sg-rating__star-icn.is-active, .sg-rating__star.is-hover .sg-rating__star-icn { color: #f15a24; } 
+.navbar .navbar-inner, .navbar .dropdown-menu { background-color: #111; } 
+.navbar .nav > li > .dropdown-menu:after { border-bottom-color: #111; } 
+.navbar .nav > li > a, .nav-collapse .dropdown-menu a, .navbar a, .navbar a:visited { color: #f15a24; } 
+.navbar .nav li.dropdown > .dropdown-toggle .caret { border-color: #f15a24; } 
+.navbar .nav > li > a.active, .navbar .nav > li > a:focus, .navbar .nav > li > a:hover, .navbar .nav li.dropdown.open > .dropdown-toggle, .nav-collapse .dropdown-menu a:focus, .nav-collapse .dropdown-menu a:hover, .nav-collapse .nav > li > a:focus, .nav-collapse .nav > li > a:hover { background-color: #333; color: #ff7442; } 
+.navbar .nav li.dropdown > a:focus .caret, .navbar .nav li.dropdown > a:hover .caret, .navbar .nav li.dropdown.open > .dropdown-toggle .caret { border-color: #ff7442; } 
+@font-face {
+font-family: 'Europa Grotesque Light';
+src: url('https://mediaassets.softgarden.de/customer/SecretSource/scangraphic_digital_type_collection_-_europagronr2sb-lig-webfont.woff2') format('woff2')}
+
+@font-face {
+font-family: 'Europa Grotesque Light';
+src: url('https://mediaassets.softgarden.de/customer/SecretSource/scangraphic_digital_type_collection_-_europagronr2sb-lig-webfont.woff') format('woff');
+}
+
+
+
+body {
+  font-family: "Europa Grotesque Light", Arial;
+}
+
+.navbar .nav.nav-public&gt;li&gt;a {
+  background-color: #fff;
+  overflow: hidden;
+ float: left;
+  display: block;
+  color: #0000ff;
+  text-align: center;
+  padding: 9px 16px;
+  text-decoration: none;
+  font-size: 16px;
+ border-bottom: 3px solid transparent;
+}
+
+#get-connected__title:before{
+content: "Submit CV \A \A";
+font-weight:bold;
+display: block;
+margin-bottom: 10px;
+}
+
+#navbar a.link-getconnected, .job-search-get-connected-btn, .job-search-get-connected-btn:hover {
+color: transparent;
+}
+
+#navbar a.link-getconnected:after {
+content: 'Submit CV';
+margin-left: -4.7rem;
+color: #00B0EA;}
+
+.job-search-get-connected-btn:after {
+content: 'Submit CV';
+margin-left: -5.5rem;
+color:#fff;}
+
+#get-connected__title {
+color: transparent;
+}
+
+#get-connected__title:after {
+color: #333;
+content: 'Submit CV';
+margin-left: -12rem;
+}
+
+</style>
+<meta name="wicket.header.items"/>
+    </head>
+    <body>
+		<a href="#content" class="visually-hidden">Skip to main content</a>
+		
+		<div id="navbar" class="navbar navbar-fixed-top">
+			<div class="navbar-inner">
+				<div class="container">
+					<button type="button" class="btn btn-navbar" data-toggle="collapse" data-target=".nav-collapse" aria-label="main menu">
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+						<span class="icon-bar"></span>
+					</button>
+					
+					<a class="brand" href="./vacancies">
+						
+						<img src="https://app.softgarden.io/assets/public/media/get/706c347f-993f-4ff3-8579-269aa97a0e8f/1765982444068/0x45/Evolved_isotype.png" alt="Evolved Ideas"/>
+					</a>
+					
+					<div class="nav-public-collapse nav-collapse collapse">
+						<ul class="nav-public nav">
+					    	<li><a href="./vacancies" class="link-jobs external navlink active">Jobs</a></li><li></li><li></li><li></li><li></li>
+						</ul>
+					</div>
+					
+					<div class="nav-personal-collapse nav-collapse collapse">
+						<ul class="nav-personal nav pull-right">
+							<li><a href="../sign-in?l=en" class="link-signin navlink">Sign in</a></li><li><a href="../sign-up?l=en" class="link-register navlink">Sign up</a></li><li></li>
+							
+							
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	
+
+		<div id="content" class="page-wrapper">
+			<div class="container">
+
+					
+		
+			<header class="image-header">
+				<div class="img-wrap">
+					<img src="https://app.softgarden.io/assets/public/media/get/f7b81446-e4be-46bc-a377-61cd20599ad4/1765982444123/1100x0/Evolved-ideas-hero-careers_logo_wide.jpg" alt="Evolved Ideas">
+				</div>
+			</header>
+		
+
+		
+		
+
+		
+		
+	
+					<div class="body-wrapper">
+						
+		
+		<div class="jobs-page narrow-page">
+			<div>
+		<div class="job-search-panel">
+		
+			<div class="no-jobs">
+				<h2>No job advertisements found</h2>
+				<p>Unfortunately there are no active job advertisements at the moment. Please come back later.</p>
+			</div>
+		
+			
+
+		</div>
+	</div>
+		</div>
+	
+	
+					</div>
+
+
+				
+		<footer id="footer">
+			<ul class="inline">
+				<li><a href="./imprint" target="_blank" class="sg_imprint_link">Imprint</a></li>
+				<li><a href="./data-security" target="_blank" class="sg_data_privacy_link">Privacy Policy</a></li>
+				<li class="powered-by-taloom">
+	<span>
+		powered by 
+		<a href="https://softgarden.com/en" target="_blank">softgarden</a>
+		
+	</span>
+</li>
+			</ul>
+		</footer>
+	
+			</div>
+		</div>
+
+		
+
+		<div id="sg_modal" hidden="" data-wicket-placeholder=""></div>
+
+		
+		<script type="text/javascript" src="../wicket/resource/com.softgarden.staffit.webclient.webfrontend.core.WebFrontendApplication/core-ver-46480A77CA2574AB851CD35B365719CA.js"></script>
+<script type="text/javascript" src="/thirdparty/jquery/query/jquery.query-2.2.3.js"></script>
+<script type="text/javascript" id="make-html-tag-visible-again">
+/*<![CDATA[*/
+jQuery("html").show();
+/*]]>*/
+</script>
+<script type="text/javascript" id="frontend-font">
+/*<![CDATA[*/
+WebFont.load({custom:{families:['Open Sans']}});
+/*]]>*/
+</script>
+
+    </body>
+</html>

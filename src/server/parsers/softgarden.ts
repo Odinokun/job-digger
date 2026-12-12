@@ -76,6 +76,9 @@ export function softgardenBoardUrl(source: SoftgardenSource): string {
 /** The sign of an old board page: vacancy map data in the page script. */
 const MAP_DATA = "SG.allJobLocations = [";
 
+/** The block an old board shows instead of the list when it has no jobs. */
+const NO_JOBS = ".job-search-panel .no-jobs";
+
 const POSTING_ID = /SG\.allJobLocations\.push\(\{[^}]*?postingId:\s*(\d+)/g;
 
 /**
@@ -93,11 +96,15 @@ export function parseSoftgardenBoard(
   html: string,
   pageUrl: string,
 ): ParseResult {
-  if (!html.includes(MAP_DATA)) {
-    return UNREADABLE;
-  }
-
   const $ = cheerio.load(html);
+
+  if (!html.includes(MAP_DATA)) {
+    // An empty board has no map data at all, only the "No job advertisements
+    // found" block. Without either the page is not a board we know.
+    return $(NO_JOBS).length > 0
+      ? { ok: true, vacancies: [], skipped: 0 }
+      : UNREADABLE;
+  }
   // The table header is a `.matchElement` too, but with `.matchHeadline`.
   const cards = $(".matchElement:not(.matchHeadline)")
     .toArray()
