@@ -1,3 +1,4 @@
+import type { SourceFailure } from "../checks/failed-sources";
 import type { CareerPlatform } from "./platform";
 
 /**
@@ -134,6 +135,12 @@ export type CompanySource = {
    * cannot be told from live ones.
    */
   lastSuccessAt: Date | null;
+  /**
+   * Why the last check failed, shown in red next to the source (task
+   * source-error-visible). `null` after a success, before the first check, and
+   * for a failure from before the reason was stored.
+   */
+  lastError: SourceFailure | null;
   /** The source is in the queue: its task is waiting or running. */
   isChecking: boolean;
 };

@@ -15,7 +15,8 @@ imported into client components, and logic they have to share moves here.
 | `vacancies/undo.ts` | `keepRecentUndos` - at most three Undo notices, the oldest are closed (task vacancy-undo-toast) |
 | `vacancies/undo.test.ts` | unit tests for `keepRecentUndos` |
 | `checks/check-status.ts` | `CheckStatus` - the state of a general check and the unread count, which the UI gets by polling |
-| `checks/failed-sources.ts` | `FailedSource`, `FailedSourcesList`, `FailureReason` - rows of the Failed Sources Drawer |
+| `checks/failed-sources.ts` | `FailedSource`, `FailedSourcesList`, `FailureReason` - rows of the Failed Sources Drawer; `SourceFailure` - why a source's last check failed, for the card; `failureReasonKey` - the reason's text key, shared by the drawer and the card |
+| `checks/failed-sources.test.ts` | unit test for `failureReasonKey` |
 | `checks/status-poller.ts` | `createStatusPoller` - when to poll the server about the check state and when to give up; `isBusy` - whether a general check or Find new pages is running |
 | `checks/status-poller.test.ts` | unit tests for the poller on a fake clock |
 | `theme.ts`             | the appearance choice (Light / Dark / System), the cookie name and parsing its value |

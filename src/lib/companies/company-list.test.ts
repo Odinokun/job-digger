@@ -189,6 +189,7 @@ describe("company sources", () => {
     isReferenceOnly: false,
     lastCheck: null,
     lastSuccessAt: null,
+    lastError: null,
     isChecking: false,
     ...overrides,
   });

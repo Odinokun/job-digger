@@ -446,6 +446,11 @@ The Companies page keeps its own components next to it, in `companies/`:
 - `last-checked.tsx` - "Last checked: 5 min ago" and (`message="lastOk"`) "Last ok: 12
   days ago"; a client component, because it updates `useNow` once a minute
   ([Relative time](#relative-time)).
+- `source-failure.tsx` - why a tracked source's last check failed, in red, with "Last
+  ok" or "Never checked successfully" (task source-error-visible); shown on the card and
+  in Edit. The reason texts are the drawer's (`FailedSources.reasons`, through
+  `failureReasonKey`); a failure from before `career_sources.last_error` existed reads
+  "Last check failed" until the next check.
 
 The History page is in `history/`:
 
@@ -933,7 +938,8 @@ untrusted input, and the query checks them.
 remove it from the form separately.
 
 **The source row on a company card** (UI audit, B1): at the top the platform or state,
-the label and the failure; below it the address - always one line with "…", since with
+the label and the failure (its reason in red and the last success, `source-failure.tsx`;
+Edit shows the same next to each source); below it the address - always one line with "…", since with
 filters it can run to four or five lines; below that the source actions (Read as list,
 Change list, Link only) as one group. The full address is in the browser tooltip
 (`title`) and in full in the Edit modal. The gap between sources is bigger than inside a

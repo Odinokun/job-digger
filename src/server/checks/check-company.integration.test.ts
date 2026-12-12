@@ -15,6 +15,7 @@ import { seedSystemUser } from "../db/system-user.ts";
 import { testDb } from "../db/testing/test-db.ts";
 import { createHttpClient, type HttpClient } from "../http/client.ts";
 import type { HostLimiter } from "../http/host-limiter.ts";
+import type { ParserError } from "../parsers/types.ts";
 import { startFakeWeb, type FakeWeb } from "../http/testing/fake-web.ts";
 import { checkCompany } from "./check-company.ts";
 import { companySiteValues } from "../db/testing/company-values.ts";
@@ -54,6 +55,7 @@ interface SourceSeed {
   isTracked?: boolean;
   consecutiveFailures?: number;
   lastSuccessAt?: Date;
+  lastError?: ParserError;
 }
 
 /** A company of the system user with sources - returns the company and source ids. */
@@ -118,6 +120,7 @@ describe("checkCompany", () => {
     const { userId, companyId, sourceIds } = await companyWith({
       url: "job-boards.greenhouse.io/discord",
       consecutiveFailures: 2,
+      lastError: { reason: "bad-status", status: 500 },
     });
 
     const result = await check(userId, companyId);
@@ -128,6 +131,7 @@ describe("checkCompany", () => {
       lastCheckedAt: CHECKED_AT,
       lastSuccessAt: CHECKED_AT,
       consecutiveFailures: 0,
+      lastError: null,
     });
   });
 
@@ -154,6 +158,8 @@ describe("checkCompany", () => {
       lastCheckedAt: CHECKED_AT,
       lastSuccessAt: lastSuccess,
       consecutiveFailures: 2,
+      // The reason the card shows in red (task source-error-visible).
+      lastError: { reason: "not-found" },
     });
   });
 

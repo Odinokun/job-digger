@@ -26,6 +26,7 @@ import type { UrlRefusalReason } from "@/lib/companies/url";
 
 import { updateCompanyAction } from "./actions";
 import { EDIT_COMPANY_INITIAL_STATE } from "./form-state";
+import { SourceFailure } from "./source-failure";
 import { URL_ERROR_KEYS } from "./url-errors";
 
 interface EditCompanyDialogProps {
@@ -331,9 +332,17 @@ export function EditCompanyDialog({
                                     : "min-w-0 text-sm"
                                 }
                               >
-                                <p className="font-medium">
-                                  {knownAtsName(source.url) ??
-                                    platformLabels[source.platform]}
+                                {/* The failure next to the platform, as on the
+                                    card: the broken address must be visible
+                                    here too (task source-error-visible). */}
+                                <p className="flex flex-wrap items-baseline gap-x-2">
+                                  <span className="font-medium">
+                                    {knownAtsName(source.url) ??
+                                      platformLabels[source.platform]}
+                                  </span>
+                                  {isRemoved ? null : (
+                                    <SourceFailure source={source} />
+                                  )}
                                 </p>
                                 <p className="break-all text-muted">
                                   {source.url}

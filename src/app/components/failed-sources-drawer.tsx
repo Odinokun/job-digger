@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 
-import type {
-  FailedSource,
-  FailedSourcesList,
-  FailureReason,
+import {
+  failureReasonKey,
+  type FailedSource,
+  type FailedSourcesList,
 } from "@/lib/checks/failed-sources";
 
 import { retryFailedSourcesAction } from "./check-actions";
@@ -204,17 +204,7 @@ function reasonText(
   t: ReturnType<typeof useTranslations<"FailedSources">>,
   item: FailedSource,
 ): string {
-  const keys: Record<FailureReason, string> = {
-    "not-found": "reasons.notFound",
-    unreadable: "reasons.unreadable",
-    "bad-status": "reasons.badStatus",
-    "fetch-failed": "reasons.fetchFailed",
-    stalled: "reasons.stalled",
-    abandoned: "reasons.abandoned",
-    crashed: "reasons.crashed",
-  };
-
-  return t(keys[item.reason] as "reasons.notFound", {
+  return t(`reasons.${failureReasonKey(item.reason)}`, {
     status: item.httpStatus ?? 0,
   });
 }

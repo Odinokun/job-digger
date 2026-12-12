@@ -1,5 +1,4 @@
 import { Card } from "@heroui/react";
-import { useTranslations } from "next-intl";
 
 import {
   isNotReadSource,
@@ -19,6 +18,7 @@ import { FindPagesDialog } from "./find-pages-dialog";
 import { LastChecked } from "./last-checked";
 import { OwnPageDialog } from "./own-page-dialog";
 import { ReferenceOnlyCheckbox } from "./reference-only-checkbox";
+import { SourceFailure } from "./source-failure";
 
 interface CompanyCardProps {
   company: CompanyListItem;
@@ -107,16 +107,7 @@ export function CompanyCard({
                       mozilla.org filters differ only in the `query` at the end
                       of a long address (task 2.16). */}
                   {source.label === null ? null : <span>{source.label}</span>}
-                  {/* After a failure the source's vacancies are not deleted, and
-                      without the date of the last success dead sources would
-                      look alive. */}
-                  {source.isTracked && source.lastCheck === "failed" ? (
-                    source.lastSuccessAt === null ? (
-                      <NeverOk />
-                    ) : (
-                      <LastChecked at={source.lastSuccessAt} message="lastOk" />
-                    )
-                  ) : null}
+                  <SourceFailure source={source} />
                 </div>
                 {/* The address always goes under the status line and on one
                     line (audit B1): with filters it can run to four or five
@@ -217,11 +208,4 @@ export function CompanyCard({
       </Card.Footer>
     </Card>
   );
-}
-
-/** A failed source that has never been checked successfully. */
-function NeverOk() {
-  const t = useTranslations("CompaniesPage");
-
-  return <span className="text-sm text-danger">{t("neverOk")}</span>;
 }

@@ -63,9 +63,11 @@ itself even on the first page.
   new parser start being checked without changes here.
 - Sources are read **at the same time**. The shared HTTP client keeps politeness towards
   sites (two requests per host, a pause between starts), not the order here.
-- After a check the source gets `last_checked_at`. A success also sets `last_success_at`
-  and `consecutive_failures = 0`; a failure gives `consecutive_failures + 1`, and the
-  vacancies stay (the lifecycle does not touch them).
+- After a check the source gets `last_checked_at`. A success also sets `last_success_at`,
+  `consecutive_failures = 0` and `last_error = null`; a failure gives
+  `consecutive_failures + 1` and the parser error in `last_error` (the card shows it,
+  task source-error-visible), and the vacancies stay (the lifecycle does not touch
+  them).
 - Another user's company - `{ ok: false, reason: "not-found" }`, nothing is checked.
 - While the user's general check runs - `{ ok: false, reason: "check-running" }`: the
   company is being checked anyway, and we do not create duplicates. The button is

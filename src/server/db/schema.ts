@@ -19,6 +19,7 @@ import {
   AUTO_CHECK_INTERVALS,
   DEFAULT_AUTO_CHECK_INTERVAL,
 } from "../../lib/settings/auto-check-interval.ts";
+import type { ParserError } from "../parsers/types.ts";
 import type { CheckTaskError } from "../queue/task-error.ts";
 
 /**
@@ -143,6 +144,10 @@ export const careerSources = pgTable(
     // How many checks in a row ended in an error. Vacancies are not deleted after
     // a failure, so without this counter stale data cannot be told from fresh.
     consecutiveFailures: integer("consecutive_failures").notNull().default(0),
+    // Why the last check failed, written together with the counter and cleared on
+    // success: the card shows it in red (task source-error-visible). `null` after a
+    // success, before the first check, and for failures from before the column.
+    lastError: jsonb("last_error").$type<ParserError>(),
     // The time of the last successful check: showing "Last ok: 12 days ago" is task 4.09.
     lastSuccessAt: timestamp("last_success_at", { withTimezone: true }),
     // The last successful full read - every page up to the limit, or a list that
