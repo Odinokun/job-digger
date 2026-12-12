@@ -13,6 +13,7 @@ function source(overrides: Partial<CompanySource> = {}): CompanySource {
     isReferenceOnly: false,
     lastCheck: "ok",
     lastSuccessAt: new Date("2026-11-19T10:00:00Z"),
+    lastError: null,
     isChecking: false,
     ...overrides,
   };

@@ -350,6 +350,7 @@ async function attachDetails(
       lastCheckedAt: careerSources.lastCheckedAt,
       lastSuccessAt: careerSources.lastSuccessAt,
       consecutiveFailures: careerSources.consecutiveFailures,
+      lastError: careerSources.lastError,
       // A source in the queue means Checking in the company status. A source has
       // only a few tasks in the queue, and there is the `check_tasks_source_idx` index.
       //
@@ -380,11 +381,20 @@ async function attachDetails(
     companyId,
     lastCheckedAt,
     consecutiveFailures,
+    lastError,
     ...source
   } of sources) {
     const list = byCompany.get(companyId) ?? [];
     list.push({
       ...source,
+      lastError:
+        lastError === null
+          ? null
+          : {
+              reason: lastError.reason,
+              httpStatus:
+                lastError.reason === "bad-status" ? lastError.status : null,
+            },
       // A failed last check is one after which the failure counter is not zero.
       lastCheck:
         lastCheckedAt === null

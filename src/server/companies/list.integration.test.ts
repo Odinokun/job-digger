@@ -196,6 +196,7 @@ describe("listCompanies", () => {
         label: null,
         lastCheck: null,
         lastSuccessAt: null,
+        lastError: null,
         isChecking: false,
       },
       {
@@ -207,6 +208,7 @@ describe("listCompanies", () => {
         label: "Remote Canada",
         lastCheck: null,
         lastSuccessAt: null,
+        lastError: null,
         isChecking: false,
       },
     ]);
@@ -882,6 +884,7 @@ describe("findCompanyInTab", () => {
           label: null,
           lastCheck: null,
           lastSuccessAt: null,
+          lastError: null,
           isChecking: false,
         },
       ],
@@ -1089,7 +1092,37 @@ describe("source check state", () => {
     expect(await read()).toMatchObject({
       lastCheck: "failed",
       lastSuccessAt: lastOk,
+      // Failed before `last_error` existed: no reason to show yet.
+      lastError: null,
     });
+  });
+
+  it("reports why the last check failed, with the status for a bad response", async () => {
+    const { source, read } = await sourceOf("Bosch");
+    await testDb
+      .update(careerSources)
+      .set({
+        lastCheckedAt: new Date("2026-11-18T10:00:00Z"),
+        consecutiveFailures: 1,
+        lastError: { reason: "bad-status", status: 403 },
+      })
+      .where(eq(careerSources.id, source.id));
+
+    expect(await read()).toMatchObject({
+      lastCheck: "failed",
+      lastError: { reason: "bad-status", httpStatus: 403 },
+    });
+  });
+
+  it("gives no reason after a successful check", async () => {
+    const { source, read } = await sourceOf("Bosch");
+    const at = new Date("2026-11-18T10:00:00Z");
+    await testDb
+      .update(careerSources)
+      .set({ lastCheckedAt: at, lastSuccessAt: at, consecutiveFailures: 0 })
+      .where(eq(careerSources.id, source.id));
+
+    expect(await read()).toMatchObject({ lastError: null });
   });
 
   it("marks a source with a queued or running task", async () => {

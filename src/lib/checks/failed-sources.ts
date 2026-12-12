@@ -14,6 +14,20 @@ export type FailureReason =
   | "abandoned"
   | "crashed";
 
+/**
+ * Why a source's last check failed, as the card shows it (task
+ * source-error-visible): from `career_sources.last_error`, which holds only
+ * parser errors, so the queue's own reasons never come up here.
+ */
+export interface SourceFailure {
+  reason: Extract<
+    FailureReason,
+    "not-found" | "unreadable" | "bad-status" | "fetch-failed"
+  >;
+  /** The site's response code - only for `bad-status`. */
+  httpStatus: number | null;
+}
+
 export interface FailedSource {
   sourceId: string;
   companyName: string;
