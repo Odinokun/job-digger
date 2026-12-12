@@ -77,6 +77,12 @@ npm run db:seed:demo    # optional: demo companies to click around
 npm run dev             # http://127.0.0.1:3000
 ```
 
+`npm run dev` applies new migrations itself before the server starts (the `predev`
+script, [npm docs](https://docs.npmjs.com/cli/v11/using-npm/scripts#npm-run-user-defined)),
+so the development database never lags behind the code after a `git pull` or a branch
+switch. If a migration fails, npm stops and the server does not start
+([npm docs](https://docs.npmjs.com/cli/v11/using-npm/scripts#exiting)).
+
 The server listens on `127.0.0.1` only and is not reachable from the network. The demo
 companies point at real public career pages, so Check now and Check all on them send
 requests to those sites.
