@@ -33,11 +33,13 @@ export function SourceFailure({ source }: { source: CompanySource }) {
           status: source.lastError.httpStatus ?? 0,
         });
 
+  // Only the reason is red (UI rules, 5): the time of the last success is
+  // metadata, muted like "Last ok", or two red texts would read as two errors.
   return (
     <>
       <span className="text-sm text-danger">{reason}</span>
       {source.lastSuccessAt === null ? (
-        <span className="text-sm text-danger">{t("neverOk")}</span>
+        <span className="text-hint text-muted">{t("neverOk")}</span>
       ) : (
         <LastChecked at={source.lastSuccessAt} message="lastOk" />
       )}
