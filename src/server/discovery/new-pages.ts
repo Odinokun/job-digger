@@ -4,7 +4,8 @@
  * is still nothing to track.
  */
 import type { DiscoveryStatus } from "../../lib/companies/company-list.ts";
-import { isReliableFinding, type Finding } from "./discover.ts";
+import { isReliableFinding } from "../../lib/companies/findings.ts";
+import type { Finding } from "./discover.ts";
 
 export interface NewPagesInput {
   findings: Finding[];

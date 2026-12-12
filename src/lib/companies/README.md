@@ -19,6 +19,7 @@ The server side of companies (duplicates in the database, lists, adding):
 | `known-ats.ts` | `knownAtsName` - the name of a known ATS without a parser by address (SmartRecruiters, Teamtailor ...); the domain list and why only domains are in the file's comments |
 | `suggest.ts`  | `suggestCompanyFields` - suggestions for the modal fields from one address       |
 | `career-source.ts` | `prepareCareerSource` - a source's address, label, platform and duplicate within the company |
+| `findings.ts` | Find pages findings: `isReliableFinding` (no human check needed, also used by Find new pages on the server), `canAddFinding` and `joinsListByItself` - what the Add modal offers and what it puts into the list by itself |
 | `career-page-rows.ts` | The career pages list of the Add and Edit modals: `splitPastedAddresses` turns a pasted column into rows, `repeatedRows` finds rows that repeat an earlier one |
 | `name.ts`     | `normalizeCompanyName` and `sameCompanyName` - when two names are one company    |
 | `company-list.ts` | List row types, the tab and `discovery_status` enums, `parseCompaniesTab`, the list orders (`COMPANIES_SORTS`, `parseCompaniesSort`, the cookie name, `compareCompanyRows`, `compareRecentCompanyRows`), the filters (`COMPANIES_FILTERS`, `parseCompaniesFilters`), `companiesHref` - the page address with the tab, search and filters, `matchesCompanySearch` and `matchesCompanyFilters` - the search and filter rules on the client, the same as in the query |

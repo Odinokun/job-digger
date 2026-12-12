@@ -58,15 +58,6 @@ export type Finding = {
 };
 
 /**
- * Whether a finding can be trusted without a human check: the company site
- * leads to it itself, or the board found by name leads to the company site (the
- * author's decision of 19.11.2026, tasks/5.05-page-ownership-check.md).
- */
-export function isReliableFinding(finding: Finding): boolean {
-  return finding.via === "site" || finding.ownership?.kind === "confirmed";
-}
-
-/**
  * All findings for a company, in order of reliability: boards the site leads
  * to; the company's own career pages; boards found by name.
  *
