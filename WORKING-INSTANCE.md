@@ -71,7 +71,10 @@ built-in Node modules, and `pg_dump` copies the whole database whatever its sche
 or `src/server/autostart/`; `npm ci` is never needed for the backup.
 
 **A check every two weeks.** Claude reads `~/Library/Logs/job-digger/backup.log` once in
-two weeks. If the last successful backup is older than two days (Docker was off, the
+two weeks. The log has no timestamps of its own, but a successful backup prints a
+`Database backup: <path>` line whose file name carries the UTC time
+(`neon-job_digger-2026-12-12T16-05-35Z.dump`); runs that were not due print nothing. If
+the last such line is older than two days (Docker was off, the
 job stopped running), the author makes one by hand in the clone with
 `npm run db:backup:neon`, exports a CSV in Settings, and runs `git pull --ff-only` there.
 
