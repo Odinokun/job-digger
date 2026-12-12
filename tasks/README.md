@@ -245,3 +245,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [SmartRecruiters parser](smartrecruiters-parser.md)                                        | done      |
 | [Ashby names with a space, empty softgarden boards](ashby-softgarden-reading.md)           | done      |
 | [Back to top button](back-to-top-button.md)                                                | todo      |
+| [No manual pull and migrate after a merge](dev-auto-migrate.md)                            | done      |
