@@ -19,7 +19,7 @@ A personal app that finds company career pages, checks them for vacancies and sh
 | HTML parsing | Cheerio                                                             |
 | Localization | next-intl (en/uk, en by default)                                    |
 | Tests        | Vitest (unit and integration), Playwright Test (E2E)                |
-| Hosting      | Vercel (later, stage 7)                                             |
+| Hosting      | Vercel (Hobby, since 12.12.2026)                                    |
 
 Cache Components and the React Compiler are off on purpose. Playwright is a test tool only and never reaches production code.
 
@@ -68,7 +68,7 @@ Screens: **Jobs** (Unread / Read / Favorites / All), **Companies** (Tracked / No
 - **Stop only for the author's decision:** a requirement reads two ways, a fork changes the result, a new task or dependency is needed, or an action needs a permission prompt. Then ask with `AskUserQuestion` (below) instead of guessing.
 - **A new concept** (tool, API, pattern) the author has not met yet is explained in the step or PR summary, with a link to the official documentation. Infrastructure steps (Docker, the database, the backend) get more detail.
 - The question that asks to approve a new task goes on its own line at the end of the message, not at the end of a sentence.
-- **Start of a session:** `gh pr list --state all --limit 5`. If a PR is merged and its local branch is still there, remove it (see "Git and tasks"). After every merge, remind the author to update the working instance ([WORKING-INSTANCE.md](WORKING-INSTANCE.md#updating)).
+- **Start of a session:** `gh pr list --state all --limit 5`. If a PR is merged and its local branch is still there, remove it (see "Git and tasks"). A merge to `main` deploys to Vercel by itself; after a merge, remind the author to pull in the clone that makes the Neon backups ([WORKING-INSTANCE.md](WORKING-INSTANCE.md#updating)).
 - **Choices as tabs, not as a list in the text.** When the decision is the author's and there are several options, Claude asks with `AskUserQuestion`: one tab per option, the first marked as recommended, each with what it means and what it costs. This covers forks in the code and small process questions alike: whether a task is needed, where a change goes, what to do with a branch. With a single option or an obvious answer, just do it and report.
 - The pace can change at any time ("explain less", "these steps can be merged").
 

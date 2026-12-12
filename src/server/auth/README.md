@@ -15,6 +15,11 @@ request:
   the same signal that turns the background loops off ([`../README.md`](../README.md#background-loops)).
 - On Vercel `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `AUTH_ALLOWED_EMAILS` are
   required, and so is Vercel's own `VERCEL_PROJECT_PRODUCTION_URL`. A missing one throws, so a request is never let through unprotected.
+  The build throws too: Vercel sets `VERCEL=1` during the build as well, and prerendering
+  `/_not-found` renders the layout, which reads the settings (`app/viewer.ts`). A
+  production build without the Google keys stops, so they go into Vercel before the
+  first successful deploy (seen on 12.12.2026, task
+  [7.08](../../../tasks/7.08-first-vercel-deploy.md)).
 - `AUTH_ALLOWED_EMAILS` is a comma-separated list, case is ignored. An entry that is
   not an email throws, and the error does not echo the list.
 - `isAllowedEmail` checks an email against the list.

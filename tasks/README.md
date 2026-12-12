@@ -191,7 +191,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.05 Checking Vercel server limits](7.05-vercel-limits.md)                                | backlog   |
 | [7.06 Moving data to Neon](7.06-neon-data-migration.md)                                    | done      |
 | [7.07 Google sign-in with an allow-list](7.07-google-auth-allowlist.md)                    | done      |
-| [7.08 First deploy to Vercel](7.08-first-vercel-deploy.md)                                 | todo      |
+| [7.08 First deploy to Vercel](7.08-first-vercel-deploy.md)                                 | done      |
 | [7.09 Pinned GitHub Actions and Dependabot](7.09-pin-actions-dependabot.md)                | done      |
 | [7.10 Load CSS only for the HeroUI components we use](7.10-heroui-css-subset.md)           | cancelled |
 | [7.11 Background loop only locally](7.11-background-loop-local-only.md)                    | done      |
@@ -201,6 +201,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | done      |
 | [7.16 Sites that refuse datacenter IPs](7.16-datacenter-ip-sites.md)                       | backlog   |
 | [7.17 Documentation after the move](7.17-docs-after-move.md)                               | backlog   |
+| [7.18 Time zone online](7.18-time-zone-online.md)                                          | todo      |
 | [Sort out the npm audit vulnerabilities](npm-audit-vulnerabilities.md)                     | done      |
 | [Split the documentation by app part](split-docs-by-app-part.md)                           | done      |
 | [Check the documentation against the code](docs-sync-with-code.md)                         | done      |
@@ -236,3 +237,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Add Company button in the header](header-add-company.md)                                  | done      |
 | [Sorting company cards](companies-sorting.md)                                              | done      |
 | [Company filters above the tabs](companies-filters.md)                                     | done      |
+| [An empty Needs attention tab](companies-attention-cleanup.md)                             | todo      |
+| [A failing page shows its error](source-error-visible.md)                                  | todo      |
+| [Several career pages at once in Add and Edit](career-pages-multi-add.md)                  | todo      |
+| [The Edit dialog reads as text, with pencils](edit-dialog-read-mode.md)                    | todo      |
