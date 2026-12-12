@@ -243,3 +243,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [The Edit dialog reads as text, with pencils](edit-dialog-read-mode.md)                    | done      |
 | [Greenhouse boards in the EU region](greenhouse-eu-host.md)                                | done      |
 | [SmartRecruiters parser](smartrecruiters-parser.md)                                        | done      |
+| [Ashby names with a space, empty softgarden boards](ashby-softgarden-reading.md)           | done      |
