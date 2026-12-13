@@ -19,6 +19,7 @@ import { LastChecked } from "./last-checked";
 import { OwnPageDialog } from "./own-page-dialog";
 import { ReferenceOnlyCheckbox } from "./reference-only-checkbox";
 import { SourceFailure } from "./source-failure";
+import { SourceVacancyCount } from "./source-vacancy-count";
 
 interface CompanyCardProps {
   company: CompanyListItem;
@@ -107,6 +108,7 @@ export function CompanyCard({
                       mozilla.org filters differ only in the `query` at the end
                       of a long address (task 2.16). */}
                   {source.label === null ? null : <span>{source.label}</span>}
+                  <SourceVacancyCount source={source} />
                   <SourceFailure source={source} />
                 </div>
                 {/* The address always goes under the status line and on one

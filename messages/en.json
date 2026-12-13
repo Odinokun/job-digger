@@ -101,6 +101,7 @@
     "lastChecked": "Last checked: {time}",
     "lastOk": "Last ok: {time}",
     "neverOk": "Never checked successfully",
+    "sourceVacancies": "· {count, plural, one {# vacancy} other {# vacancies}}",
     "checkFailed": "Last check failed",
     "notRead": "{count, plural, one {# page not read} other {# pages not read}}",
     "checkStatus": {

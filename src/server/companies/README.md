@@ -82,7 +82,10 @@ is. `lastError` - `last_error` as `{ reason, httpStatus }` (`SourceFailure`), `n
 there is none. `isChecking` - the source has a `queued` or `running` task; computed with an `exists`
 subquery, and the table names in it are written explicitly: in a single-table query
 Drizzle writes columns without them, and `"source_id" = "id"` would compare columns of
-`check_tasks` itself (a test for this would fail). The company status itself is put
+`check_tasks` itself (a test for this would fail). `openVacancies` (task
+source-vacancy-count) - a `count(*)` subquery over the source's vacancies with
+`closed_at is null`, written the same way. Duplicates of another source are stored
+read, not dropped, so they count: the card shows what the page itself has. The company status itself is put
 together by [`lib/companies/company-status.ts`](../../lib/companies/company-status.ts).
 
 **Both counters are computed in one query**, because both numbers stand in the tab names

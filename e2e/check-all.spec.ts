@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { resetDatabase } from "./database.ts";
+import { companyCard } from "./locators.ts";
 
 /**
  * The main scenario of stage 4 (task 4.11): Check all from start to summary.
@@ -81,6 +82,20 @@ test("Check all checks every tracked source and reports the failed one", async (
     .getByRole("navigation", { name: "Main" })
     .getByRole("link", { name: /^Jobs/ });
   await expect(jobsLink).toHaveText(`Jobs ${VACANCIES}`, { timeout: 30_000 });
+
+  // Each read page shows its open vacancies (task source-vacancy-count); the
+  // failed one shows its error instead of a misleading zero.
+  await expect(companyCard(page, LEVER.name)).toContainText(
+    `Lever· ${LEVER.jobs} vacancies`,
+    { timeout: 10_000 },
+  );
+  // `first()`: the company shares its name with the platform, so the source's
+  // own list item matches too; the card comes first.
+  await expect(companyCard(page, PEOPLEFORCE.name).first()).toContainText(
+    `· ${PEOPLEFORCE.jobs} vacancies`,
+    { timeout: 10_000 },
+  );
+  await expect(companyCard(page, BROKEN.name)).not.toContainText("vacancies");
 
   // The start. The indicator appears at once from the Check all response, not from
   // the first poll, so it is visible even though the fake server answers instantly.

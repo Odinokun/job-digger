@@ -15,6 +15,7 @@ function source(overrides: Partial<CompanySource> = {}): CompanySource {
     lastSuccessAt: new Date("2026-11-19T10:00:00Z"),
     lastError: null,
     isChecking: false,
+    openVacancies: 0,
     ...overrides,
   };
 }

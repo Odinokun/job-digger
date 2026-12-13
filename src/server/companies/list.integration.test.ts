@@ -198,6 +198,7 @@ describe("listCompanies", () => {
         lastSuccessAt: null,
         lastError: null,
         isChecking: false,
+        openVacancies: 0,
       },
       {
         id: expect.any(String),
@@ -210,6 +211,7 @@ describe("listCompanies", () => {
         lastSuccessAt: null,
         lastError: null,
         isChecking: false,
+        openVacancies: 0,
       },
     ]);
   });
@@ -886,6 +888,7 @@ describe("findCompanyInTab", () => {
           lastSuccessAt: null,
           lastError: null,
           isChecking: false,
+          openVacancies: 0,
         },
       ],
       vacancies: { total: 0, favorites: 0 },
@@ -993,6 +996,68 @@ describe("vacancy counts", () => {
     });
 
     expect(company?.vacancies).toEqual({ total: 2, favorites: 2 });
+  });
+});
+
+describe("open vacancies of each source (task source-vacancy-count)", () => {
+  it("counts each source's open vacancies, read duplicates included, closed ones not", async () => {
+    const user = await seedSystemUser(testDb);
+    const company = await insertTracked(user.id, "Canonical");
+    const [board] = await testDb
+      .select({ id: careerSources.id })
+      .from(careerSources)
+      .where(eq(careerSources.companyId, company.id));
+    const [site] = await testDb
+      .insert(careerSources)
+      .values({
+        companyId: company.id,
+        url: "https://canonical.com/careers",
+        normalizedUrl: normalizedSourceUrl("https://canonical.com/careers"),
+        platform: "own_page",
+      })
+      .returning();
+
+    const insert = (sourceId: string, i: number, extra = {}) =>
+      testDb.insert(vacancies).values({
+        sourceId,
+        key: `id:${i}`,
+        title: `Job ${i}`,
+        url: `https://example.com/jobs/${sourceId}/${i}`,
+        ...extra,
+      });
+    await insert(board.id, 1);
+    await insert(board.id, 2);
+    // A closed one no longer counts.
+    await insert(board.id, 3, { closedAt: new Date() });
+    // The site repeats the board: the duplicates are stored read and still count.
+    await insert(site.id, 1, { isRead: true });
+    await insert(site.id, 2, { isRead: true });
+    await insert(site.id, 4);
+
+    const {
+      items: [listed],
+    } = await listCompanies(testDb, { userId: user.id, tab: "tracked" });
+
+    expect(
+      listed.sources.map(({ platform, openVacancies }) => ({
+        platform,
+        openVacancies,
+      })),
+    ).toEqual([
+      { platform: "greenhouse", openVacancies: 2 },
+      { platform: "own_page", openVacancies: 3 },
+    ]);
+  });
+
+  it("gives zero to a source without vacancies", async () => {
+    const user = await seedSystemUser(testDb);
+    await insertTracked(user.id, "Bosch");
+
+    const {
+      items: [listed],
+    } = await listCompanies(testDb, { userId: user.id, tab: "tracked" });
+
+    expect(listed.sources[0]?.openVacancies).toBe(0);
   });
 });
 
