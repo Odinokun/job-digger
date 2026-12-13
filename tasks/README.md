@@ -249,3 +249,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Read pages with a browser](browser-reading.md)                                            | backlog   |
 | [A vacancy filter on a source](source-filter.md)                                           | cancelled |
 | [Save re-detects the platform of unread pages](redetect-platform-on-save.md)               | done      |
+| [Find pages on every company card](find-pages-on-every-card.md)                            | todo      |
+| [Vacancy count next to each career page](source-vacancy-count.md)                          | todo      |
