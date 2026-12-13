@@ -168,6 +168,14 @@ skipped, the same page in two rows is added once, and a refusal (`source-url`,
 [`lib/companies`](../../lib/companies/README.md) prepares the address, the label and the
 platform, so the same rule works in the Add company modal's offer too.
 
+**Save re-detects the platform of unread pages** (task
+[redetect-platform-on-save](../../../tasks/redetect-platform-on-save.md)). The platform
+is stored when a page is added, so a page saved before its parser existed would stay
+`unsupported` for good. Every Save gives the company's `unsupported` sources the platform
+their address names now (`detectPlatform`), tracks the recognised ones and drops their
+Link only mark, which exists only for `unsupported`. Only by address: recognising by page
+content (`platformsByPage`) would fetch someone else's site on every Save.
+
 **Pages of other companies are looked for before the first write** of the transaction. A
 refusal returns from the transaction callback, and Drizzle commits on return, so the
 rename and the earlier rows of the list must not have been written yet.
