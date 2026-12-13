@@ -251,7 +251,9 @@ The Jobs page lives at the root, so its components are in the private folder
   `/?tab=read` ...) with a row count next to each, as on Companies (task
   jobs-tab-counts); stateless, rendered by `jobs-board.tsx`. The space before the
   number is text, not padding, otherwise the name read by a screen reader runs
-  together.
+  together. The number has `tabular-nums` (equal-width digits, `font-variant-numeric`),
+  as on the Companies tabs: it changes with every mark, and proportional digits made
+  the tabs jump.
 - `_jobs/jobs-board.tsx` - the heading, tabs, list and Load more; a client component
   that holds the shown rows and the cursor. Tab counts come from the server
   (`countVacanciesByTab`) and are adjusted for actions still in flight

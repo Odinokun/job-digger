@@ -73,8 +73,9 @@ export function CompaniesTabs({
           >
             {labels[key]}
             {/* The space is text, not padding: otherwise a screen reader runs
-                the name and the number together ("Unread(12)"). */}{" "}
-            <span className="text-muted">({counts[key]})</span>
+                the name and the number together ("Unread(12)"). Digits of
+                equal width, as on the Jobs tabs. */}{" "}
+            <span className="text-muted tabular-nums">({counts[key]})</span>
           </Link>
         );
       })}

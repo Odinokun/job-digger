@@ -52,8 +52,10 @@ export function JobsTabs({ current, label, labels, counts }: JobsTabsProps) {
         >
           {labels[tab]}
           {/* The space is text, not padding: otherwise a screen reader runs the
-                name and the number together ("Unread(12)"). */}{" "}
-          <span className="text-muted">({counts[tab]})</span>
+                name and the number together ("Unread(12)"). Digits of equal
+                width: the numbers change with every mark, and proportional
+                digits made the tabs jump. */}{" "}
+          <span className="text-muted tabular-nums">({counts[tab]})</span>
         </Link>
       ))}
     </nav>
