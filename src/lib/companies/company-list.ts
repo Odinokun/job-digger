@@ -143,6 +143,12 @@ export type CompanySource = {
   lastError: SourceFailure | null;
   /** The source is in the queue: its task is waiting or running. */
   isChecking: boolean;
+  /**
+   * The source's open (not Closed) vacancies, read duplicates of other sources
+   * included (task source-vacancy-count): a page that always shows 0 is worth
+   * checking by hand.
+   */
+  openVacancies: number;
 };
 
 export type CompanyListItem = {

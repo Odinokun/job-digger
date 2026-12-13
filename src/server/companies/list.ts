@@ -362,6 +362,14 @@ async function attachDetails(
         where queued_task.source_id = ${careerSources}.id
           and queued_task.status in ('queued', 'running')
       )`,
+      // Open vacancies of the source (task source-vacancy-count). Duplicates of
+      // another source are stored read, not dropped, so they count too.
+      // `vacancies_source_key_idx` starts with `source_id`.
+      openVacancies: sql<number>`(
+        select count(*)::int from ${vacancies} as source_vacancy
+        where source_vacancy.source_id = ${careerSources}.id
+          and source_vacancy.closed_at is null
+      )`,
     })
     .from(careerSources)
     .where(

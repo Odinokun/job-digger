@@ -191,6 +191,7 @@ describe("company sources", () => {
     lastSuccessAt: null,
     lastError: null,
     isChecking: false,
+    openVacancies: 0,
     ...overrides,
   });
   const unsupported = source({
