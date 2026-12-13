@@ -246,6 +246,6 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Ashby names with a space, empty softgarden boards](ashby-softgarden-reading.md)           | done      |
 | [Back to top button](back-to-top-button.md)                                                | done      |
 | [No manual pull and migrate after a merge](dev-auto-migrate.md)                            | done      |
-| [Read pages with a browser](browser-reading.md)                                            | todo      |
-| [A vacancy filter on a source](source-filter.md)                                           | todo      |
+| [Read pages with a browser](browser-reading.md)                                            | backlog   |
+| [A vacancy filter on a source](source-filter.md)                                           | cancelled |
 | [Save re-detects the platform of unread pages](redetect-platform-on-save.md)               | done      |
