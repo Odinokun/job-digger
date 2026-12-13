@@ -125,3 +125,58 @@ test("a tracked company searches for pages from its card without offering its ow
   });
   await expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
 });
+
+test("a page found from a card is ticked and saved to the company", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await resetDatabase();
+
+  // The company tracks another board, so the Lever board its site links to is
+  // a new finding.
+  const ghost = "https://job-boards.greenhouse.io/ghost";
+  const db = drizzle(e2eDatabaseUrl);
+  try {
+    const user = await seedSystemUser(db);
+    const [company] = await db
+      .insert(companies)
+      .values({
+        userId: user.id,
+        name: "Acme",
+        url: `https://${SITE}`,
+        normalizedUrl: SITE,
+      })
+      .returning();
+    await db.insert(careerSources).values({
+      companyId: company.id,
+      url: ghost,
+      normalizedUrl: normalizedSourceUrl(ghost),
+      platform: "greenhouse",
+    });
+  } finally {
+    await db.$client.end();
+  }
+
+  await page.goto("/companies");
+  const card = companyCard(page, "Acme");
+  await card.getByRole("button", { name: "Find pages" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Find pages for Acme" });
+  // A real checkbox: HeroUI renders the input only inside `Checkbox.Content`,
+  // and without it the box was drawn but could not be ticked. The click goes to
+  // the drawn box (the `label`): the `<input>` itself is hidden under it.
+  const found = dialog
+    .getByRole("list", { name: "Found pages" })
+    .getByRole("listitem")
+    .filter({ hasText: BOARD.url });
+  const choose = found.getByRole("checkbox", {
+    name: `Choose https://${BOARD.url}`,
+  });
+  await expect(choose).toHaveCount(1, { timeout: 30_000 });
+  await found.locator("label").click();
+  await expect(choose).toBeChecked();
+
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card).toContainText(`https://${BOARD.url}`);
+});
