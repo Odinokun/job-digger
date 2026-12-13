@@ -183,6 +183,8 @@ In `components/`:
   free because HeroUI toasts appear at the bottom centre. After the press the button
   disappears, so focus moves to `<main>` instead of falling back to `<body>`; under
   `prefers-reduced-motion` the jump is instant. Checked in `e2e/back-to-top.spec.ts`.
+- `time-zone-sync.tsx` - writes the browser's time zone into the `time-zone` cookie
+  (task 7.18); renders nothing. See "Time zone of the discovery date".
 - `info-hint.tsx` - `InfoHint`, an ⓘ button next to a field label whose press opens the
   field's explanation in a popover (task career-pages-multi-add). A press, not a tooltip
   alone, because a tooltip never shows on a phone.
@@ -314,10 +316,19 @@ An empty tab explains why: with no vacancies at all, a text and a link to Compan
 otherwise the tab's own text ("Everything is read", "No favorites yet"...).
 `hasAnyVacancy` decides which.
 
-**Time zone of the discovery date.** next-intl takes the server's time zone and
-passes it to the client through `NextIntlClientProvider`, so the text does not differ
-during hydration. Locally that is the user's time zone. On Vercel (stage 7) the server
-runs in UTC, and the time zone will have to come from the user's settings.
+**Time zone of the discovery date** (task 7.18). next-intl formats dates in the zone
+from `src/i18n/request.ts` and passes it to the client through
+`NextIntlClientProvider`, so the text does not differ during hydration. The zone is
+the browser's: `time-zone-sync.tsx` in the layout writes
+`Intl.DateTimeFormat().resolvedOptions().timeZone` into the `time-zone` cookie, and
+`request.ts` reads it through `parseTimeZone` (`i18n/config.ts`), which drops a name
+`Intl` does not know. Without the cookie next-intl takes the server's zone: locally
+that is the user's, on Vercel UTC. So the very first visit from a new browser online
+renders in UTC, and the component writes the cookie and calls `router.refresh()`
+once. It refreshes only right after the cookie changed, so a zone the server refuses
+cannot loop. The cookie is written in the browser, not by a Server Action: it is not
+a secret, and the server checks the value. Covered by `e2e/time-zone.spec.ts` (a
+browser in Tokyo). The same zone applies to History and "Last checked".
 
 The Companies page keeps its own components next to it, in `companies/`:
 

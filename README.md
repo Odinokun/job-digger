@@ -422,6 +422,11 @@ language is a personal setting. The locale is read from the `locale` cookie in
 [`src/i18n/request.ts`](src/i18n/request.ts); an unknown value is dropped, and the fallback
 is English. The list of languages: [`src/i18n/config.ts`](src/i18n/config.ts).
 
+Dates are shown in the browser's time zone, which the browser writes into the
+`time-zone` cookie: online the server runs in UTC. The value is checked in
+[`src/i18n/config.ts`](src/i18n/config.ts) (test [`src/i18n/config.test.ts`](src/i18n/config.test.ts)).
+Details: [`src/app/README.md`](src/app/README.md), "Time zone of the discovery date".
+
 A consequence of reading a cookie: every page renders on each request (`npm run build`
 marks them `ƒ Dynamic`). For an app that shows data from a database this is no loss.
 

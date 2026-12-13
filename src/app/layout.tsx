@@ -16,6 +16,7 @@ import { CheckStatusProvider } from "./components/check-status-provider";
 import { CheckSummary } from "./components/check-summary";
 import { CompaniesBoardLinkProvider } from "./components/companies-board-link";
 import { getUnreadCount } from "./components/header-counts";
+import { TimeZoneSync } from "./components/time-zone-sync";
 import { ThemeScript } from "./theme-script";
 import { getViewer, type Viewer } from "./viewer";
 
@@ -116,6 +117,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
               global queue - the same one `toast` writes to from any component. */}
           <Toast.Provider />
           <BackToTop />
+          <TimeZoneSync />
         </NextIntlClientProvider>
       </body>
     </html>
