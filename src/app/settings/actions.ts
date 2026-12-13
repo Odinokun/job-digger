@@ -10,7 +10,12 @@ import {
   type ImportCsvResult,
 } from "@/lib/csv/import-result";
 import { parseAutoCheckInterval } from "@/lib/settings/auto-check-interval";
-import { parseThemePreference, THEME_COOKIE_NAME } from "@/lib/theme";
+import {
+  paletteCookieName,
+  parsePalette,
+  parseThemePreference,
+  THEME_COOKIE_NAME,
+} from "@/lib/theme";
 import { importCompanies } from "@/server/csv/import";
 import { parseCompaniesCsv } from "@/server/csv/parse";
 import { getDb } from "@/server/db/client";
@@ -41,6 +46,31 @@ export async function setThemeAction(preference: unknown): Promise<void> {
   const store = await cookies();
 
   store.set(THEME_COOKIE_NAME, parseThemePreference(preference), {
+    path: "/",
+    maxAge: THEME_COOKIE_MAX_AGE,
+    sameSite: "lax",
+  });
+}
+
+/**
+ * Remembers the palette of one scheme (task theme-palettes).
+ *
+ * Like the theme, the look changes on the client before the call. Both arguments
+ * come from the client: an unknown scheme is not written at all, and the palette
+ * goes through `parsePalette`, so a cookie never holds a palette of the other
+ * scheme.
+ */
+export async function setPaletteAction(
+  scheme: unknown,
+  palette: unknown,
+): Promise<void> {
+  if (scheme !== "light" && scheme !== "dark") {
+    return;
+  }
+
+  const store = await cookies();
+
+  store.set(paletteCookieName(scheme), parsePalette(scheme, palette), {
     path: "/",
     maxAge: THEME_COOKIE_MAX_AGE,
     sameSite: "lax",

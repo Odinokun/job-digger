@@ -290,7 +290,17 @@
       "light": "Light",
       "dark": "Dark",
       "system": "System",
-      "systemHint": "System follows the setting of your device."
+      "systemHint": "System follows the setting of your device.",
+      "lightPalette": "Light palette",
+      "darkPalette": "Dark palette",
+      "palettes": {
+        "ink": "Ink",
+        "gruvbox": "Gruvbox",
+        "gruvboxHard": "Gruvbox Hard",
+        "gruvboxSoft": "Gruvbox Soft",
+        "catppuccinLatte": "Catppuccin Latte",
+        "solarized": "Solarized Light"
+      }
     },
     "language": {
       "title": "Language",

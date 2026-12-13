@@ -28,4 +28,12 @@
 
 ## Кроки
 
-Розписати, коли задача піде в роботу.
+- [x] Списки палітр, cookie і розбір значення в `src/lib/theme.ts` (TDD)
+- [x] Тест контрасту палітр із `globals.css` (TDD): текст 4.5:1, рамки й фокус 3:1
+- [x] Темні палітри: Gruvbox, Gruvbox Hard, Gruvbox Soft
+- [x] Світлі палітри: Gruvbox, Catppuccin Latte, Solarized Light
+- [x] Скрипт теми ставить `data-palette`, дія зберігає вибір у cookie
+- [x] Вибір палітри в Settings картками з кольорами, System — дві колонки
+- [x] E2E: вибір палітри переживає перезавантаження, System бере палітру свого режиму
+- [x] Документація
+- [x] Знімки Settings: System і Dark на 1280 px, System і Light на 390 px

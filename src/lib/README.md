@@ -19,7 +19,7 @@ imported into client components, and logic they have to share moves here.
 | `checks/failed-sources.test.ts` | unit test for `failureReasonKey` |
 | `checks/status-poller.ts` | `createStatusPoller` - when to poll the server about the check state and when to give up; `isBusy` - whether a general check or Find new pages is running |
 | `checks/status-poller.test.ts` | unit tests for the poller on a fake clock |
-| `theme.ts`             | the appearance choice (Light / Dark / System), the cookie name and parsing its value |
+| `theme.ts`             | the appearance choice (Light / Dark / System), the palettes of each scheme, the cookie names and parsing their values |
 | `csv/export-options.ts` | Export CSV options, `exportCsvHref` and `parseExportOptions` - the options in the `/api/companies-csv` address |
 | `csv/export-options.test.ts` | unit tests for the options |
 | `csv/import-result.ts` | `CSV_IMPORT_MAX_BYTES` (1,000,000 bytes) and `ImportCsvResult` - the import action's response |
@@ -43,6 +43,11 @@ an unusable cursor means "start from the beginning", not an error.
 `theme.ts` describes the user's **choice**, not what is on the screen right now:
 `system` is not a third theme but a refusal to choose. An unknown cookie value becomes
 `system`, that is "the user has not chosen".
+
+Each scheme also has its own **palette**, four per scheme, Ink by default. The lists
+are separate because a light palette has no dark twin. Each choice lives in its own
+cookie (`theme-light`, `theme-dark`): System needs both at once. A palette of the
+other scheme in a cookie is refused like an unknown value.
 
 Who sets the theme attribute on the page, when, and why not React:
 [`app/README.md`](../app/README.md#theme-switching).

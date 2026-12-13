@@ -290,7 +290,17 @@
       "light": "Світле",
       "dark": "Темне",
       "system": "Системне",
-      "systemHint": "Системне бере налаштування вашого пристрою."
+      "systemHint": "Системне бере налаштування вашого пристрою.",
+      "lightPalette": "Світла палітра",
+      "darkPalette": "Темна палітра",
+      "palettes": {
+        "ink": "Ink",
+        "gruvbox": "Gruvbox",
+        "gruvboxHard": "Gruvbox Hard",
+        "gruvboxSoft": "Gruvbox Soft",
+        "catppuccinLatte": "Catppuccin Latte",
+        "solarized": "Solarized Light"
+      }
     },
     "language": {
       "title": "Мова",

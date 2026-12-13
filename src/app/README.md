@@ -513,9 +513,17 @@ The History page is in `history/`:
 
 The Settings page is in `settings/` ([Theme switching](#theme-switching)):
 
-- `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`;
-  a client component, because it sets the theme attribute at once, without waiting for
-  the network.
+- `settings/appearance-settings.tsx` - the Appearance section: owns the mode and the
+  palette of each scheme, sets them on `<html>` at once and saves them through the
+  actions. Light and Dark show that scheme's palettes, System shows both side by side.
+  A client component, because the look changes without waiting for the network.
+- `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`,
+  controlled by the section above.
+- `settings/palette-picker.tsx` - the palettes of one scheme as HeroUI radio cards. The
+  miniature on each card carries `data-theme` and `data-palette`, so it is painted by
+  the palette's own tokens ([Palettes](#palettes)), not by colours repeated in code.
+- `settings/apply-appearance.ts` - `applyAppearance`, the client twin of the theme
+  script: resolves System and sets `data-palette` and `data-theme`.
 - `settings/language-switcher.tsx` - English / Українська. The language lives in a
   cookie, like the theme (`i18n/config.ts`); the server renders translations, so a
   write is followed by `router.refresh()`. Language names are not translated: each is
@@ -532,7 +540,7 @@ The Settings page is in `settings/` ([Theme switching](#theme-switching)):
   region. The size (up to `CSV_IMPORT_MAX_BYTES`, 1 MB) is checked before sending: Next
   would reject a bigger file by itself, without a clear message. 1 MB is Next's default
   body limit for a Server Action; the original plan said 5 MB, but the limit was kept.
-- `settings/actions.ts` - `setThemeAction` and `setLocaleAction` (cookie only),
+- `settings/actions.ts` - `setThemeAction`, `setPaletteAction` and `setLocaleAction` (cookie only),
   `setAutoCheckIntervalAction` (database; an invalid interval is refused) and
   `importCsvAction` (size, UTF-8, header, then `importCompanies`).
 
@@ -730,6 +738,45 @@ chosen family lacks a script, other locales get their own in a separate step.
 `next/font/google` fails at build time when given a subset or a weight the font does not
 have, so `npm run build` is the check of this decision.
 
+## Palettes
+
+Ink is the default palette of both schemes. Three more of each live in
+[`globals.css`](./globals.css), after the Ink blocks (task
+[theme-palettes](../../tasks/theme-palettes.md)):
+
+| Scheme | Palettes                                        |
+| ------ | ----------------------------------------------- |
+| Light  | Ink, Gruvbox, Catppuccin Latte, Solarized Light |
+| Dark   | Ink, Gruvbox, Gruvbox Hard, Gruvbox Soft        |
+
+The lists, the cookie names and parsing the values are in
+[`lib/theme.ts`](../lib/theme.ts); who sets the palette on the page is in
+["Theme switching"](#theme-switching).
+
+**A palette block is `[data-theme="<scheme>"][data-palette="<name>"]`** and sets every
+base token itself. A token it leaves out falls back to Ink, and an Ink grey on a cream
+background is a mismatch no one would notice in a review. Fonts, radius and the
+component overrides stay shared: a palette changes colours only.
+
+**The rules of the [Ink theme](#ink-theme) hold for every palette**, with one
+exception. Gruvbox Hard and Catppuccin Latte have a coloured button (grey-blue and
+mauve); there `--info`, the "new" badge, takes another colour (purple and blue), so the
+button and the badge never match. One orange for fills per palette (`--warning` points
+to `--highlight`) and `--attention` for orange text stay as in Ink.
+
+**Contrast is a test, not a review.** The other palettes are written in hex, and
+[`palettes.test.ts`](./palettes.test.ts) reads their blocks from `globals.css` and
+checks every pair the UI draws: text 4.5:1, field borders, attention icons and the
+focus ring 3:1. A palette that drops below the limit fails `npm test`. Colours that
+differ from the original schemes (Gruvbox's red in the dark palettes, Latte's red, blue
+and orange, Solarized's grey text) were moved for that test. The focus ring is checked
+against the background, not the button: HeroUI draws it 2 px away from the control
+(`--ring-offset-width`), over the background colour.
+
+**`[data-theme="light"]` stands next to `:root`** in the Ink light block. Custom
+properties cascade into any element that carries the attributes, so a palette preview
+in Settings shows Ink light even inside a dark page.
+
 ## App icon
 
 The letters JD in the logo font (Fraunces 700), light (#f5f5f5) on a dark square
@@ -770,6 +817,12 @@ So `<html>` is sent **without** `data-theme`, and [`theme-script.tsx`](./theme-s
 reads the cookie itself, sets the theme before the first paint and listens for changes
 of the system theme. The switch sets the attribute directly, so as not to wait for the
 network.
+
+**`data-palette` follows the same rule.** The script reads the palette of the scheme on
+screen from the `theme-light` or `theme-dark` cookie and sets it next to `data-theme`;
+when System flips the scheme, the palette flips with it. Settings sets both through
+`applyAppearance`. The palette is set first and `data-theme` only when the scheme
+really changes, so choosing a palette never touches `data-theme`.
 
 **The script is always rendered, not conditionally.** A tag that appears in the tree
 during a client render is not executed by React, which logs "Encountered a script tag
