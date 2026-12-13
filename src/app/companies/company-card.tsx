@@ -180,16 +180,16 @@ export function CompanyCard({
               onChecked={onSaved}
               startsOnMount={startsCheck}
             />
-          ) : (
-            // On Not tracked there is nothing to check - instead of Check now,
-            // a page search for this company.
-            <FindPagesDialog
-              company={company}
-              tab={tab}
-              platformLabels={platformLabels}
-              onSaved={onSaved}
-            />
-          )}
+          ) : null}
+          {/* Every company can look for new pages: after a new parser, a
+              tracked one may have a board nobody added yet (task
+              find-pages-on-every-card). */}
+          <FindPagesDialog
+            company={company}
+            tab={tab}
+            platformLabels={platformLabels}
+            onSaved={onSaved}
+          />
           {/* Mark all as read / unread - only when there is something to mark. */}
           {company.vacancies.total > 0 ? (
             <CompanyReadButtons

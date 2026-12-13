@@ -227,6 +227,7 @@
       "open": "Find pages",
       "title": "Find pages for {name}",
       "searching": "Looking for career pages…",
+      "nothingNew": "No new career pages found. A page you know can be added in Edit.",
       "choose": "Choose {url}",
       "save": "Save",
       "cancel": "Cancel"
