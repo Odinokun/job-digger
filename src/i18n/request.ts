@@ -1,7 +1,13 @@
 import { cookies } from "next/headers";
 import { getRequestConfig } from "next-intl/server";
 
-import { defaultLocale, isSupportedLocale, localeCookieName } from "./config";
+import {
+  defaultLocale,
+  isSupportedLocale,
+  localeCookieName,
+  parseTimeZone,
+  timeZoneCookieName,
+} from "./config";
 
 /**
  * next-intl calls this function once per request to learn the UI language and
@@ -25,5 +31,10 @@ export default getRequestConfig(async () => {
     // the same moment as the server, and the text does not diverge on hydration.
     // https://next-intl.dev/docs/usage/configuration#now
     now: new Date(),
+    // The browser's time zone from its cookie (task 7.18). Without the cookie
+    // next-intl takes the server's zone: locally that is the user's, online UTC
+    // until the browser writes the cookie. The provider in the layout inherits it.
+    // https://next-intl.dev/docs/usage/configuration#time-zone
+    timeZone: parseTimeZone(store.get(timeZoneCookieName)?.value),
   };
 });
