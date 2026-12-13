@@ -168,6 +168,9 @@ separate task for each platform, TDD, as in stage 3.
 - [ ] A manual check on the real network: two or three real boards and one that does not
       exist.
 - [ ] Find new pages for Not tracked, so that companies on the new platform move to Tracked.
+- [ ] Pages on the new platform saved before the parser stay `unsupported`: open each such
+      company in Edit and press Save, which re-detects the platform by address
+      ([Editing a company](../companies/README.md#editing-a-company)).
 
 ## Greenhouse
 

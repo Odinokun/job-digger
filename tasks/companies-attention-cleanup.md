@@ -62,5 +62,5 @@ Read as list читає лише те, що є в HTML: JavaScript застос�
 - [ ] SoftServe і Yozmatech: рішення автора — Link only чи видалити сторінки
 - [x] Unsupported-сторінки: переглянути кожну, згрупувати (власний сайт, невідома ATS, захист), запропонувати парсер, рецепт власної сторінки або Link only (13.12.2026)
 - [ ] Автор застосовує розбір онлайн: Read as list для Softswiss (і MacPaw), видалення зайвих адрес, Link only — в самому кінці
-- [ ] Evolution і Playtechpeople: SmartRecruiters-сторінки збережені до парсера — рішення автора: видалити й додати заново чи окрема задача з кодом (перерахунок платформи для старих сторінок)
+- [x] Evolution і Playtechpeople: SmartRecruiters-сторінки збережені до парсера — рішення автора: окрема задача [redetect-platform-on-save](redetect-platform-on-save.md), після неї автор тисне Save у кожній
 - [ ] Needs attention порожня
