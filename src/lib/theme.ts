@@ -37,3 +37,68 @@ export function parseThemePreference(value: unknown): ThemePreference {
     ? (value as ThemePreference)
     : DEFAULT_THEME;
 }
+
+/** The scheme on the screen: what `system` resolves to. */
+export type ColorScheme = "light" | "dark";
+
+/**
+ * The palettes of each scheme, in the order Settings shows them.
+ *
+ * A palette is a set of colours for one scheme only: a light palette has no dark
+ * twin, so the two lists are separate. The tokens of each palette are in
+ * `src/app/globals.css`.
+ */
+export const LIGHT_PALETTES = [
+  "ink",
+  "gruvbox",
+  "catppuccin-latte",
+  "solarized",
+] as const;
+
+export const DARK_PALETTES = [
+  "ink",
+  "gruvbox",
+  "gruvbox-hard",
+  "gruvbox-soft",
+] as const;
+
+export type LightPalette = (typeof LIGHT_PALETTES)[number];
+export type DarkPalette = (typeof DARK_PALETTES)[number];
+export type Palette = LightPalette | DarkPalette;
+
+/** Until the user chooses, both schemes use Ink. */
+export const DEFAULT_PALETTE = "ink" satisfies LightPalette & DarkPalette;
+
+const PALETTES: Record<ColorScheme, readonly Palette[]> = {
+  light: LIGHT_PALETTES,
+  dark: DARK_PALETTES,
+};
+
+/**
+ * The palettes of one scheme.
+ */
+export function palettesOf(scheme: ColorScheme): readonly Palette[] {
+  return PALETTES[scheme];
+}
+
+/**
+ * The cookie with the palette of one scheme: `theme-light` or `theme-dark`.
+ *
+ * Two cookies, because System needs both choices at once: the light palette by
+ * day, the dark one at night.
+ */
+export function paletteCookieName(scheme: ColorScheme): string {
+  return `${THEME_COOKIE_NAME}-${scheme}`;
+}
+
+/**
+ * The palette of a scheme from an untrusted value.
+ *
+ * A palette of the other scheme is refused like an unknown one: a light palette
+ * on the dark scheme would put dark text on a dark background.
+ */
+export function parsePalette(scheme: ColorScheme, value: unknown): Palette {
+  return PALETTES[scheme].includes(value as Palette)
+    ? (value as Palette)
+    : DEFAULT_PALETTE;
+}

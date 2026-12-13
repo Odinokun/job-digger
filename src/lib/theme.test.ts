@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_THEME, parseThemePreference } from "./theme.ts";
+import {
+  DARK_PALETTES,
+  DEFAULT_PALETTE,
+  DEFAULT_THEME,
+  LIGHT_PALETTES,
+  parsePalette,
+  parseThemePreference,
+  paletteCookieName,
+} from "./theme.ts";
 
 describe("parseThemePreference", () => {
   it("keeps every known preference", () => {
@@ -29,5 +37,52 @@ describe("parseThemePreference", () => {
     // The app does not decide for the user: until they choose, the theme comes
     // from the operating system settings.
     expect(DEFAULT_THEME).toBe("system");
+  });
+});
+
+describe("palettes", () => {
+  it("offers four palettes per scheme, Ink first", () => {
+    expect(LIGHT_PALETTES).toEqual([
+      "ink",
+      "gruvbox",
+      "catppuccin-latte",
+      "solarized",
+    ]);
+    expect(DARK_PALETTES).toEqual([
+      "ink",
+      "gruvbox",
+      "gruvbox-hard",
+      "gruvbox-soft",
+    ]);
+    expect(DEFAULT_PALETTE).toBe("ink");
+  });
+
+  it("keeps each scheme's choice in its own cookie", () => {
+    // System shows the light palette by day and the dark one at night, so both
+    // choices live side by side.
+    expect(paletteCookieName("light")).toBe("theme-light");
+    expect(paletteCookieName("dark")).toBe("theme-dark");
+  });
+});
+
+describe("parsePalette", () => {
+  it("keeps a palette of the same scheme", () => {
+    expect(parsePalette("light", "solarized")).toBe("solarized");
+    expect(parsePalette("dark", "gruvbox-hard")).toBe("gruvbox-hard");
+    expect(parsePalette("light", "ink")).toBe("ink");
+  });
+
+  it("refuses a palette of the other scheme", () => {
+    // A light palette on the dark scheme would put dark text on a dark
+    // background: Ink is the safe answer.
+    expect(parsePalette("dark", "solarized")).toBe(DEFAULT_PALETTE);
+    expect(parsePalette("light", "gruvbox-soft")).toBe(DEFAULT_PALETTE);
+  });
+
+  it("falls back to Ink when the value is unknown", () => {
+    for (const value of ["Gruvbox", "", "nord", 1, null, undefined]) {
+      expect(parsePalette("light", value)).toBe(DEFAULT_PALETTE);
+      expect(parsePalette("dark", value)).toBe(DEFAULT_PALETTE);
+    }
   });
 });
