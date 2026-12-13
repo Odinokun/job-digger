@@ -101,6 +101,7 @@
     "lastChecked": "Остання перевірка: {time}",
     "lastOk": "Востаннє успішно: {time}",
     "neverOk": "Жодної успішної перевірки",
+    "sourceVacancies": "· {count, plural, one {# вакансія} few {# вакансії} many {# вакансій} other {# вакансії}}",
     "checkFailed": "Остання перевірка не вдалася",
     "notRead": "{count, plural, one {# сторінка не читається} few {# сторінки не читаються} many {# сторінок не читаються} other {# сторінки не читаються}}",
     "checkStatus": {

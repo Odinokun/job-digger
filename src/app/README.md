@@ -481,6 +481,13 @@ The Companies page keeps its own components next to it, in `companies/`:
   in Edit. The reason texts are the drawer's (`FailedSources.reasons`, through
   `failureReasonKey`); a failure from before `career_sources.last_error` existed reads
   "Last check failed" until the next check.
+- `source-vacancy-count.tsx` - "· 10 vacancies" after the platform name on the card
+  (task source-vacancy-count): the source's open vacancies (`openVacancies`, counted in
+  `server/companies/list.ts`), read duplicates of other sources included, so a board with
+  10 and a site repeating them plus 5 more show 10 and 15. A zero is in the attention
+  colour: a page that always finds nothing is worth opening by hand. Shown only after a
+  successful check (before it a zero would mislead, after a failure `source-failure.tsx`
+  speaks); a page nothing reads shows nothing. Checked in `e2e/check-all.spec.ts`.
 
 The History page is in `history/`:
 
