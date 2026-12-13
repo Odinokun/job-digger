@@ -730,6 +730,45 @@ chosen family lacks a script, other locales get their own in a separate step.
 `next/font/google` fails at build time when given a subset or a weight the font does not
 have, so `npm run build` is the check of this decision.
 
+## Palettes
+
+Ink is the default palette of both schemes. Three more of each live in
+[`globals.css`](./globals.css), after the Ink blocks (task
+[theme-palettes](../../tasks/theme-palettes.md)):
+
+| Scheme | Palettes                                        |
+| ------ | ----------------------------------------------- |
+| Light  | Ink, Gruvbox, Catppuccin Latte, Solarized Light |
+| Dark   | Ink, Gruvbox, Gruvbox Hard, Gruvbox Soft        |
+
+The lists, the cookie names and parsing the values are in
+[`lib/theme.ts`](../lib/theme.ts); who sets the palette on the page is in
+["Theme switching"](#theme-switching).
+
+**A palette block is `[data-theme="<scheme>"][data-palette="<name>"]`** and sets every
+base token itself. A token it leaves out falls back to Ink, and an Ink grey on a cream
+background is a mismatch no one would notice in a review. Fonts, radius and the
+component overrides stay shared: a palette changes colours only.
+
+**The rules of the [Ink theme](#ink-theme) hold for every palette**, with one
+exception. Gruvbox Hard and Catppuccin Latte have a coloured button (grey-blue and
+mauve); there `--info`, the "new" badge, takes another colour (purple and blue), so the
+button and the badge never match. One orange for fills per palette (`--warning` points
+to `--highlight`) and `--attention` for orange text stay as in Ink.
+
+**Contrast is a test, not a review.** The other palettes are written in hex, and
+[`palettes.test.ts`](./palettes.test.ts) reads their blocks from `globals.css` and
+checks every pair the UI draws: text 4.5:1, field borders, attention icons and the
+focus ring 3:1. A palette that drops below the limit fails `npm test`. Colours that
+differ from the original schemes (Gruvbox's red in the dark palettes, Latte's red, blue
+and orange, Solarized's grey text) were moved for that test. The focus ring is checked
+against the background, not the button: HeroUI draws it 2 px away from the control
+(`--ring-offset-width`), over the background colour.
+
+**`[data-theme="light"]` stands next to `:root`** in the Ink light block. Custom
+properties cascade into any element that carries the attributes, so a palette preview
+in Settings shows Ink light even inside a dark page.
+
 ## App icon
 
 The letters JD in the logo font (Fraunces 700), light (#f5f5f5) on a dark square

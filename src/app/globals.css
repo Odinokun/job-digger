@@ -51,8 +51,14 @@
    these values override it regardless of import order.
 
    The dark scheme is the `[data-theme="dark"]` block below; the theme script sets
-   the attribute (src/app/README.md, "Theme switching"). */
-:root {
+   the attribute (src/app/README.md, "Theme switching").
+
+   `[data-theme="light"]` next to `:root` lets a light palette preview in Settings
+   show Ink light inside a dark page: custom properties cascade into any element
+   that carries the attribute, not only into <html>. */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
   --radius: 0.25rem;
 
   /* The base: a cool grey with almost no hue (chroma <= 0.006). A neutral with a
@@ -207,6 +213,244 @@
   /* Under a dialog the page barely darkened: 60% black over an already dark
      background (audit, C2). */
   --backdrop: rgba(0, 0, 0, 0.8);
+}
+
+/* The other palettes (task theme-palettes). Ink above is the default of both
+   schemes; a palette block overrides all of its base tokens, so nothing of Ink's
+   greys leaks into it. The theme script sets `data-palette` on <html> next to
+   `data-theme`, and Settings puts the same pair on each palette preview.
+
+   Written in hex, not oklch: src/app/palettes.test.ts reads these blocks and
+   checks the WCAG contrast of every pair, so a change below that breaks
+   contrast fails `npm test`. Colours that differ from the original schemes were
+   darkened or lightened for that check. Sources: github.com/morhetz/gruvbox,
+   github.com/sainnhe/gruvbox-material, github.com/catppuccin/palette,
+   ethanschoonover.com/solarized. */
+
+/* Gruvbox light: the cream background with a hueless dark button, like Ink. */
+[data-theme="light"][data-palette="gruvbox"] {
+  --background: #f2e5bc;
+  --foreground: #3c3836;
+  --surface: #fbf1c7;
+  --surface-secondary: #ebdbb2;
+  --surface-tertiary: #d5c4a1;
+  --overlay: #fbf1c7;
+  --muted: #665c54;
+  --default: #ebdbb2;
+  --default-foreground: #3c3836;
+  --default-hover: #d5c4a1;
+  --segment: #fbf1c7;
+  --field-background: #fbf1c7;
+  --field-foreground: #3c3836;
+  --field-placeholder: #665c54;
+  --field-border: #7c6f64;
+  --border: #d5c4a1;
+  --separator: #ebdbb2;
+  --accent: #3c3836;
+  --accent-foreground: #fbf1c7;
+  --accent-hover: #504945;
+  --success: #98971a;
+  --success-foreground: #282828;
+  --highlight: #d79921;
+  --highlight-foreground: #282828;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #9d0006;
+  --danger-foreground: #fbf1c7;
+  --info: #076678;
+  --info-foreground: #fbf1c7;
+  --focus: var(--info);
+  --counter: var(--danger);
+  --attention: #af3a03;
+}
+
+/* Catppuccin Latte: a cool grey-lavender background and the mauve button of
+   Catppuccin. Mauve (hue ~290) is far from success, highlight and danger. */
+[data-theme="light"][data-palette="catppuccin-latte"] {
+  --background: #e6e9ef;
+  --foreground: #4c4f69;
+  --surface: #eff1f5;
+  --surface-secondary: #e6e9ef;
+  --surface-tertiary: #dce0e8;
+  --overlay: #eff1f5;
+  --muted: #5c5f77;
+  --default: #dce0e8;
+  --default-foreground: #4c4f69;
+  --default-hover: #ccd0da;
+  --segment: #eff1f5;
+  --field-background: #eff1f5;
+  --field-foreground: #4c4f69;
+  --field-placeholder: #5c5f77;
+  --field-border: #7c7f93;
+  --border: #ccd0da;
+  --separator: #dce0e8;
+  --accent: #8839ef;
+  --accent-foreground: #eff1f5;
+  --accent-hover: #7a2fd9;
+  --success: #40a02b;
+  --success-foreground: #1e1e2e;
+  --highlight: #fe640b;
+  --highlight-foreground: #1e1e2e;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #c00f38;
+  --danger-foreground: #eff1f5;
+  --info: #1a5fe6;
+  --info-foreground: #eff1f5;
+  --focus: var(--info);
+  --counter: var(--danger);
+  --attention: #a84300;
+}
+
+/* Solarized Light: the beige base2 background under base3 cards, and the dark
+   base02 as a hueless button. */
+[data-theme="light"][data-palette="solarized"] {
+  --background: #eee8d5;
+  --foreground: #073642;
+  --surface: #fdf6e3;
+  --surface-secondary: #f5efdc;
+  --surface-tertiary: #e6dfca;
+  --overlay: #fdf6e3;
+  --muted: #4f646b;
+  --default: #e6dfca;
+  --default-foreground: #073642;
+  --default-hover: #ddd6c1;
+  --segment: #fdf6e3;
+  --field-background: #fdf6e3;
+  --field-foreground: #073642;
+  --field-placeholder: #586e75;
+  --field-border: #657b83;
+  --border: #ddd6c1;
+  --separator: #eee8d5;
+  --accent: #073642;
+  --accent-foreground: #fdf6e3;
+  --accent-hover: #0d4a5a;
+  --success: #859900;
+  --success-foreground: #002b36;
+  --highlight: #b58900;
+  --highlight-foreground: #002b36;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #c22a27;
+  --danger-foreground: #fdf6e3;
+  --info: #1b6aa3;
+  --info-foreground: #fdf6e3;
+  --focus: var(--info);
+  --counter: var(--danger);
+  --attention: #b5410f;
+}
+
+/* Gruvbox dark (medium): a cream button without a hue, like Ink. */
+[data-theme="dark"][data-palette="gruvbox"] {
+  --background: #282828;
+  --foreground: #ebdbb2;
+  --surface: #32302f;
+  --surface-secondary: #3c3836;
+  --surface-tertiary: #504945;
+  --overlay: #32302f;
+  --muted: #a89984;
+  --default: #3c3836;
+  --default-foreground: #ebdbb2;
+  --default-hover: #504945;
+  --segment: #665c54;
+  --field-background: #32302f;
+  --field-foreground: #ebdbb2;
+  --field-placeholder: #a89984;
+  --field-border: #928374;
+  --border: #504945;
+  --separator: #3c3836;
+  --accent: #ebdbb2;
+  --accent-foreground: #282828;
+  --accent-hover: #d5c4a1;
+  --success: #b8bb26;
+  --success-foreground: #282828;
+  --highlight: #fabd2f;
+  --highlight-foreground: #282828;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #fc6a5a;
+  --danger-foreground: #1d2021;
+  --info: #83a598;
+  --info-foreground: #282828;
+  --focus: var(--info);
+  --counter: var(--highlight);
+  --attention: var(--highlight);
+}
+
+/* Gruvbox Hard: the darkest background and gruvbox's grey-blue as the button.
+   The button takes the blue, so "new" (info) is purple. */
+[data-theme="dark"][data-palette="gruvbox-hard"] {
+  --background: #1d2021;
+  --foreground: #fbf1c7;
+  --surface: #282828;
+  --surface-secondary: #32302f;
+  --surface-tertiary: #3c3836;
+  --overlay: #282828;
+  --muted: #bdae93;
+  --default: #32302f;
+  --default-foreground: #fbf1c7;
+  --default-hover: #3c3836;
+  --segment: #504945;
+  --field-background: #282828;
+  --field-foreground: #fbf1c7;
+  --field-placeholder: #a89984;
+  --field-border: #928374;
+  --border: #3c3836;
+  --separator: #32302f;
+  --accent: #83a598;
+  --accent-foreground: #1d2021;
+  --accent-hover: #9ab5aa;
+  --success: #b8bb26;
+  --success-foreground: #1d2021;
+  --highlight: #fe8019;
+  --highlight-foreground: #1d2021;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #fc6a5a;
+  --danger-foreground: #1d2021;
+  --info: #d3869b;
+  --info-foreground: #1d2021;
+  --focus: var(--info);
+  --counter: var(--highlight);
+  --attention: var(--highlight);
+}
+
+/* Gruvbox Soft, after gruvbox-material: the lightest dark background and
+   muted colours. */
+[data-theme="dark"][data-palette="gruvbox-soft"] {
+  --background: #32302f;
+  --foreground: #d4be98;
+  --surface: #3c3836;
+  --surface-secondary: #45403d;
+  --surface-tertiary: #504945;
+  --overlay: #3c3836;
+  --muted: #bdae93;
+  --default: #45403d;
+  --default-foreground: #d4be98;
+  --default-hover: #504945;
+  --segment: #504945;
+  --field-background: #3c3836;
+  --field-foreground: #d4be98;
+  --field-placeholder: #bdae93;
+  --field-border: #928374;
+  --border: #504945;
+  --separator: #45403d;
+  --accent: #d4be98;
+  --accent-foreground: #32302f;
+  --accent-hover: #c5ad85;
+  --success: #a9b665;
+  --success-foreground: #32302f;
+  --highlight: #d8a657;
+  --highlight-foreground: #32302f;
+  --warning: var(--highlight);
+  --warning-foreground: var(--highlight-foreground);
+  --danger: #f28a82;
+  --danger-foreground: #32302f;
+  --info: #7daea3;
+  --info-foreground: #32302f;
+  --focus: var(--info);
+  --counter: var(--highlight);
+  --attention: var(--highlight);
 }
 
 /* Room for the scrollbar is always reserved: otherwise a page that scrolls is narrower
