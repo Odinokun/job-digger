@@ -175,7 +175,9 @@ export function FindPagesDialog({
                   findings={findings}
                   // A checkbox named by the address it chooses: the finding
                   // text is beside it, not inside a label (task 6.15 keeps
-                  // the address selectable and openable).
+                  // the address selectable and openable). The input itself
+                  // lives in `Checkbox.Content`: without it HeroUI draws the
+                  // box, but there is nothing to tick.
                   action={(finding) => (
                     <Checkbox
                       aria-label={t("choose", { url: finding.url })}
@@ -183,9 +185,11 @@ export function FindPagesDialog({
                       isDisabled={!canAddFinding(finding)}
                       onChange={(isSelected) => toggle(finding.url, isSelected)}
                     >
-                      <Checkbox.Control>
-                        <Checkbox.Indicator />
-                      </Checkbox.Control>
+                      <Checkbox.Content>
+                        <Checkbox.Control>
+                          <Checkbox.Indicator />
+                        </Checkbox.Control>
+                      </Checkbox.Content>
                     </Checkbox>
                   )}
                   platformLabels={platformLabels}

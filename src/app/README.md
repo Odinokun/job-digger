@@ -431,8 +431,10 @@ The Companies page keeps its own components next to it, in `companies/`:
   (`findPagesAction` with `companyId`), so an empty list says "no new pages" and points
   to Edit. The chosen ones are added with one Save (`addFoundPagesAction` →
   `addCareerSources`), followed by a check of the company without a button, as after
-  Add company from the Not tracked tab; a client component. Checked in
-  `e2e/find-pages.spec.ts`.
+  Add company from the Not tracked tab; a client component. Each finding's checkbox
+  needs `Checkbox.Content`: HeroUI renders the `<input>` only there, and without it the
+  box is drawn but cannot be ticked. Checked in `e2e/find-pages.spec.ts`, ticking and
+  saving included.
 - `delete-company-dialog.tsx` - the trash button and the delete confirmation; a client
   component.
 - `check-now-button.tsx` - Check now on a card in the Tracked tab; a client component.
