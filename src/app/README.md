@@ -513,9 +513,17 @@ The History page is in `history/`:
 
 The Settings page is in `settings/` ([Theme switching](#theme-switching)):
 
-- `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`;
-  a client component, because it sets the theme attribute at once, without waiting for
-  the network.
+- `settings/appearance-settings.tsx` - the Appearance section: owns the mode and the
+  palette of each scheme, sets them on `<html>` at once and saves them through the
+  actions. Light and Dark show that scheme's palettes, System shows both side by side.
+  A client component, because the look changes without waiting for the network.
+- `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`,
+  controlled by the section above.
+- `settings/palette-picker.tsx` - the palettes of one scheme as HeroUI radio cards. The
+  miniature on each card carries `data-theme` and `data-palette`, so it is painted by
+  the palette's own tokens ([Palettes](#palettes)), not by colours repeated in code.
+- `settings/apply-appearance.ts` - `applyAppearance`, the client twin of the theme
+  script: resolves System and sets `data-palette` and `data-theme`.
 - `settings/language-switcher.tsx` - English / Українська. The language lives in a
   cookie, like the theme (`i18n/config.ts`); the server renders translations, so a
   write is followed by `router.refresh()`. Language names are not translated: each is
@@ -532,7 +540,7 @@ The Settings page is in `settings/` ([Theme switching](#theme-switching)):
   region. The size (up to `CSV_IMPORT_MAX_BYTES`, 1 MB) is checked before sending: Next
   would reject a bigger file by itself, without a clear message. 1 MB is Next's default
   body limit for a Server Action; the original plan said 5 MB, but the limit was kept.
-- `settings/actions.ts` - `setThemeAction` and `setLocaleAction` (cookie only),
+- `settings/actions.ts` - `setThemeAction`, `setPaletteAction` and `setLocaleAction` (cookie only),
   `setAutoCheckIntervalAction` (database; an invalid interval is refused) and
   `importCsvAction` (size, UTF-8, header, then `importCompanies`).
 
@@ -809,6 +817,12 @@ So `<html>` is sent **without** `data-theme`, and [`theme-script.tsx`](./theme-s
 reads the cookie itself, sets the theme before the first paint and listens for changes
 of the system theme. The switch sets the attribute directly, so as not to wait for the
 network.
+
+**`data-palette` follows the same rule.** The script reads the palette of the scheme on
+screen from the `theme-light` or `theme-dark` cookie and sets it next to `data-theme`;
+when System flips the scheme, the palette flips with it. Settings sets both through
+`applyAppearance`. The palette is set first and `data-theme` only when the scheme
+really changes, so choosing a palette never touches `data-theme`.
 
 **The script is always rendered, not conditionally.** A tag that appears in the tree
 during a client render is not executed by React, which logs "Encountered a script tag

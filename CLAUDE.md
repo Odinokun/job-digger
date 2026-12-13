@@ -23,7 +23,7 @@ A personal app that finds company career pages, checks them for vacancies and sh
 
 Cache Components and the React Compiler are off on purpose. Playwright is a test tool only and never reaches production code.
 
-The app theme is "Ink": tokens in `src/app/globals.css`, fonts in `src/app/layout.tsx`. Its rules, the limits on the accent tone and the decisions about badges are in [src/app/README.md](src/app/README.md#ink-theme).
+The default app theme is "Ink": tokens in `src/app/globals.css`, fonts in `src/app/layout.tsx`. Its rules, the limits on the accent tone and the decisions about badges are in [src/app/README.md](src/app/README.md#ink-theme). Each scheme has three more palettes to choose from in Settings; what a palette must set and how its contrast is tested is in [src/app/README.md](src/app/README.md#palettes).
 
 **UI rules** (type scale, buttons, placeholders, state colours, phone layout) are in [src/app/README.md](src/app/README.md#ui-rules). Read them before changing the UI, and take screenshots in both themes at 1280 and 390 px afterwards.
 

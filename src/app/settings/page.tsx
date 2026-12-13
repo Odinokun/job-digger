@@ -3,7 +3,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { TitleCheckProgress } from "@/app/components/check-progress";
 import { isSupportedLocale, defaultLocale } from "@/i18n/config";
-import { parseThemePreference, THEME_COOKIE_NAME } from "@/lib/theme";
+import {
+  paletteCookieName,
+  parsePalette,
+  parseThemePreference,
+  THEME_COOKIE_NAME,
+} from "@/lib/theme";
 import { getDb } from "@/server/db/client";
 import { getCurrentUser } from "@/app/viewer";
 import { getSettings } from "@/server/settings/settings";
@@ -11,17 +16,20 @@ import { getSettings } from "@/server/settings/settings";
 import { AutoCheckIntervalPicker } from "./auto-check-interval-picker";
 import { CsvExport } from "./csv-export";
 import { CsvImport } from "./csv-import";
+import { AppearanceSettings } from "./appearance-settings";
 import { LanguageSwitcher } from "./language-switcher";
-import { ThemeSwitcher } from "./theme-switcher";
 
 export default async function SettingsPage() {
   const t = await getTranslations("SettingsPage");
 
-  // `layout.tsx` reads the same cookie to set the theme in SSR. Here it is needed
-  // only so the switch opens on the current value.
-  const theme = parseThemePreference(
-    (await cookies()).get(THEME_COOKIE_NAME)?.value,
-  );
+  // The theme script reads the same cookies to set the look. Here they are needed
+  // only so the switches open on the current values.
+  const store = await cookies();
+  const appearance = {
+    mode: parseThemePreference(store.get(THEME_COOKIE_NAME)?.value),
+    light: parsePalette("light", store.get(paletteCookieName("light"))?.value),
+    dark: parsePalette("dark", store.get(paletteCookieName("dark"))?.value),
+  };
 
   const locale = await getLocale();
   const db = getDb();
@@ -40,7 +48,7 @@ export default async function SettingsPage() {
         <h2 className="font-display text-lg font-semibold tracking-tight">
           {t("appearance.title")}
         </h2>
-        <ThemeSwitcher current={theme} />
+        <AppearanceSettings current={appearance} />
       </section>
 
       <section className="mt-8 flex flex-col gap-3">
