@@ -1,5 +1,6 @@
 "use client";
 
+import { Magnifier } from "@gravity-ui/icons";
 import {
   Button,
   Checkbox,
@@ -10,7 +11,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
-import { WithTooltip } from "@/app/components/icon-button";
+import { IconButton, WithTooltip } from "@/app/components/icon-button";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import type {
   CompaniesTab,
@@ -37,13 +38,14 @@ interface FindPagesDialogProps {
 }
 
 /**
- * Find pages for an existing company - on a Not tracked card (task 5.14). The
- * same search and findings list as in the Add company modal, but by the
- * company's own site and name, so the search starts right when it opens.
+ * Find pages for an existing company - on every card (task 5.14, on every card
+ * since task find-pages-on-every-card). The same search and findings list as in
+ * the Add company modal, but by the company's own site and name, so the search
+ * starts right when it opens. The company's own pages are not offered.
  *
- * After Save a company with a readable source moves to Tracked and leaves this
- * list, so the first check runs without the Check now button - the same as after
- * Add company from the Not tracked tab (5.09).
+ * After Save the company is checked at once: a Not tracked company moves to
+ * Tracked and leaves its list, so the first check runs without the Check now
+ * button - the same as after Add company from the Not tracked tab (5.09).
  */
 export function FindPagesDialog({
   company,
@@ -133,9 +135,16 @@ export function FindPagesDialog({
 
   return (
     <>
-      <Button size="sm" variant="secondary" onPress={openDialog}>
-        {t("open")}
-      </Button>
+      {/* A magnifier, not words: the card's action row already holds Check
+          now and three icons (task find-pages-on-every-card, variant A). */}
+      <IconButton
+        size="sm"
+        variant="secondary"
+        label={t("open")}
+        onPress={openDialog}
+      >
+        <Magnifier />
+      </IconButton>
 
       <Modal.Backdrop isOpen={overlay.isOpen} onOpenChange={overlay.setOpen}>
         <Modal.Container scroll="inside">
@@ -156,7 +165,12 @@ export function FindPagesDialog({
                   <Spinner color="current" size="sm" />
                   {t("searching")}
                 </p>
-              ) : findings === null ? null : (
+              ) : findings === null ? null : findings.length === 0 ? (
+                // The company's own pages are left out of the findings, so an
+                // empty list means nothing new. The Add modal's "paste it
+                // below" does not fit here: a page is added by hand in Edit.
+                <p className="text-sm text-muted">{t("nothingNew")}</p>
+              ) : (
                 <FoundPages
                   findings={findings}
                   // A checkbox named by the address it chooses: the finding

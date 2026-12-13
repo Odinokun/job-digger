@@ -380,8 +380,9 @@ The Companies page keeps its own components next to it, in `companies/`:
   look alive. A page we do not read (Unsupported) is labelled in the attention colour,
   and an "N pages not read" badge stands next to the status (task 6.11); one marked
   "link only" uses the normal colour and gets no badge (task 6.17). The company itself
-  (`isTrackedCompany`) decides between Check now and Find pages, not the tab: Needs
-  attention mixes both kinds.
+  (`isTrackedCompany`) decides whether Check now is there, not the tab: Needs attention
+  mixes both kinds. Find pages, a magnifier, is on every card (task
+  find-pages-on-every-card).
 - `company-status-chip.tsx` - the status on the Tracked tab: OK, Has errors, Checking;
   a client component. `lib/companies/company-status.ts` computes the status, and
   Checking during a general check comes from `useCheckStatus`, because list rows do not
@@ -411,7 +412,7 @@ The Companies page keeps its own components next to it, in `companies/`:
   site a warning naming it, unknown gets "Found by name - check". A client component.
   What stands on the right is the caller's (`action`): in the Add modal "In the list"
   or an Add button that puts the address into the career pages list, in Find pages on
-  a Not tracked card a checkbox named by the address. Neither is offered for an
+  a card a checkbox named by the address. Neither is offered for an
   unreadable finding or one already tracked by another company, marked "Already
   tracked in ..." (`canAddFinding` in [`lib/companies`](../lib/companies/README.md),
   task 5.08, `trackedIn` in `FoundPage`, filled in by `findPagesAction`): Save would
@@ -421,12 +422,15 @@ The Companies page keeps its own components next to it, in `companies/`:
   modal, read as text or open for editing (see "Editing a company").
 - `career-pages-field.tsx` - `CareerPagesField`, the list of new career pages shared by
   the Add and Edit modals (see "The career pages list").
-- `find-pages-dialog.tsx` - Find pages on a Not tracked card (task 5.14): the search by
-  the company's own site and name starts when it opens, the company's existing sources
-  are removed from the findings (`findPagesAction` with `companyId`), the chosen ones
-  are added with one Save (`addFoundPagesAction` → `addCareerSources`), followed by the
-  first check without a button, as after Add company from the Not tracked tab; a client
-  component.
+- `find-pages-dialog.tsx` - Find pages on every card (task 5.14; every card, not only
+  Not tracked, since task find-pages-on-every-card): a magnifier `IconButton` between
+  Check now and Edit. The search by the company's own site and name starts when it
+  opens, the company's existing sources are removed from the findings
+  (`findPagesAction` with `companyId`), so an empty list says "no new pages" and points
+  to Edit. The chosen ones are added with one Save (`addFoundPagesAction` →
+  `addCareerSources`), followed by a check of the company without a button, as after
+  Add company from the Not tracked tab; a client component. Checked in
+  `e2e/find-pages.spec.ts`.
 - `delete-company-dialog.tsx` - the trash button and the delete confirmation; a client
   component.
 - `check-now-button.tsx` - Check now on a card in the Tracked tab; a client component.

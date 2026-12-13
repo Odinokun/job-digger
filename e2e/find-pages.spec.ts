@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { drizzle } from "drizzle-orm/node-postgres";
 
+import { normalizedSourceUrl } from "../src/server/db/testing/career-source-values.ts";
+import { careerSources, companies } from "../src/server/db/schema.ts";
+import { seedSystemUser } from "../src/server/db/system-user.ts";
 import { resetDatabase } from "./database.ts";
+import { e2eDatabaseUrl } from "./env.ts";
+import { companyCard } from "./locators.ts";
 
 /**
  * The main scenario of stage 5 (task 5.12): from a company's main address to
@@ -76,4 +82,46 @@ test("Find pages turns a company site into tracked vacancies", async ({
   await expect(page.getByRole("main").getByRole("listitem")).toHaveCount(
     BOARD.jobs,
   );
+});
+
+test("a tracked company searches for pages from its card without offering its own", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await resetDatabase();
+
+  const db = drizzle(e2eDatabaseUrl);
+  try {
+    const user = await seedSystemUser(db);
+    const [company] = await db
+      .insert(companies)
+      .values({
+        userId: user.id,
+        name: "Acme",
+        url: `https://${SITE}`,
+        normalizedUrl: SITE,
+      })
+      .returning();
+    await db.insert(careerSources).values({
+      companyId: company.id,
+      url: `https://${BOARD.url}`,
+      normalizedUrl: normalizedSourceUrl(`https://${BOARD.url}`),
+      platform: "lever",
+    });
+  } finally {
+    await db.$client.end();
+  }
+
+  await page.goto("/companies");
+  const card = companyCard(page, "Acme");
+  // Task find-pages-on-every-card: a magnifier next to Check now.
+  await expect(card.getByRole("button", { name: "Check now" })).toBeVisible();
+  await card.getByRole("button", { name: "Find pages" }).click();
+
+  const dialog = page.getByRole("dialog", { name: "Find pages for Acme" });
+  // The site leads only to the board the company already has.
+  await expect(dialog).toContainText("No new career pages found.", {
+    timeout: 30_000,
+  });
+  await expect(dialog.getByRole("button", { name: "Save" })).toBeDisabled();
 });
