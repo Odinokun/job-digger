@@ -248,3 +248,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [No manual pull and migrate after a merge](dev-auto-migrate.md)                            | done      |
 | [Read pages with a browser](browser-reading.md)                                            | todo      |
 | [A vacancy filter on a source](source-filter.md)                                           | todo      |
+| [Save re-detects the platform of unread pages](redetect-platform-on-save.md)               | todo      |

@@ -607,6 +607,90 @@ describe("updateCompany labelling existing sources", () => {
   });
 });
 
+describe("updateCompany re-detecting platforms (task redetect-platform-on-save)", () => {
+  /** A page saved before its platform had a parser: unread and marked Link only. */
+  async function insertUnreadSource(companyId: string, url: string) {
+    await testDb.insert(careerSources).values({
+      companyId,
+      url,
+      normalizedUrl: normalizedSourceUrl(url),
+      platform: "unsupported",
+      isTracked: false,
+      isReferenceOnly: true,
+    });
+  }
+
+  it("gives an old page the platform its address names now", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Evolution");
+    await insertUnreadSource(
+      company.id,
+      "https://careers.smartrecruiters.com/Evolution",
+    );
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Evolution",
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(await readSources(company.id)).toContainEqual(
+      expect.objectContaining({
+        url: "https://careers.smartrecruiters.com/Evolution",
+        platform: "smartrecruiters",
+        isTracked: true,
+        isReferenceOnly: false,
+      }),
+    );
+  });
+
+  it("leaves a page no parser reads as it was", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Acme");
+    await insertUnreadSource(company.id, "https://acme.com/careers");
+
+    await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Acme",
+    });
+
+    expect(await readSources(company.id)).toContainEqual(
+      expect.objectContaining({
+        url: "https://acme.com/careers",
+        platform: "unsupported",
+        isTracked: false,
+        isReferenceOnly: true,
+      }),
+    );
+  });
+
+  it("never touches a page of another user's company", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Evolution");
+    await insertUnreadSource(
+      company.id,
+      "https://careers.smartrecruiters.com/Evolution",
+    );
+    const [stranger] = await testDb
+      .insert(users)
+      .values({ email: "other@job-digger.local" })
+      .returning();
+
+    const result = await updateCompany(testDb, {
+      userId: stranger.id,
+      companyId: company.id,
+      name: "Evolution",
+    });
+
+    expect(result).toEqual({ ok: false, problem: "not-found" });
+    expect(await readSources(company.id)).toContainEqual(
+      expect.objectContaining({ platform: "unsupported", isTracked: false }),
+    );
+  });
+});
+
 describe("updateCompany changing the site (task company-site-required)", () => {
   it("stores the new site in both forms", async () => {
     const user = await seedSystemUser(testDb);
