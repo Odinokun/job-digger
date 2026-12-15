@@ -12,7 +12,7 @@ dozen to 300+ companies and runs locally: Next.js, PostgreSQL in Docker, no acco
 ![The Jobs page in the dark theme](.github/readme/jobs-dark.png)
 ![The Companies page in the light theme](.github/readme/companies-light.png)
 ![The Companies page in the dark theme](.github/readme/companies-dark.png)
-![Settings with the light palettes: Ink, Gruvbox, Catppuccin Latte and Solarized Light](.github/readme/settings-light.png)
+![Settings in the dark theme with System chosen: the light and the dark palettes side by side](.github/readme/settings-system.png)
 <img src=".github/readme/jobs-phone.png" alt="The Jobs page on a 390 px phone screen" width="390">
 
 </details>
