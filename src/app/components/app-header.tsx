@@ -56,7 +56,10 @@ export async function AppHeader() {
   }));
 
   return (
-    <header className="border-b">
+    // Sticky with an opaque background on every width (src/app/README.md,
+    // "Components"). The background must stay opaque: on an iPhone Home Screen
+    // app it is what keeps the iOS 26 status bar blur off the header.
+    <header className="sticky top-0 z-30 border-b bg-background">
       {/* The width matches `main` in layout.tsx: the menu has to stand above the
           content, not above another column. */}
       <div className="mx-auto flex max-w-5xl items-center gap-8 px-6">

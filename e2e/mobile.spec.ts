@@ -104,12 +104,14 @@ test("on a phone the date and actions of every vacancy are under the title, on t
   for (const row of await rows.all()) {
     const title = await row.getByRole("link").first().boundingBox();
     const date = await row.locator("time").boundingBox();
-    const favorite = row.getByRole("button").last();
+    // Mark as read is the last button, at the right edge: marking a long list
+    // is a tap on the same spot of every row.
+    const markAsRead = row.getByRole("button", { name: "Mark as read" });
     if (!title || !date) throw new Error("a vacancy row has no title or date");
 
     expect(date.y).toBeGreaterThanOrEqual(title.y + title.height);
     expect(
-      Math.abs((await rightEdge(favorite)) - contentRight),
+      Math.abs((await rightEdge(markAsRead)) - contentRight),
     ).toBeLessThanOrEqual(1);
   }
 });
