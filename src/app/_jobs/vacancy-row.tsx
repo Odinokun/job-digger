@@ -39,10 +39,12 @@ export function VacancyRow({ vacancy, onMark, showsApplied }: VacancyRowProps) {
   // From `sm` (640px) the date and the actions are always on the right: a long
   // title wraps inside the left block (`min-w-0`) instead of pushing them to a
   // new line. Aligned to the top: with a two-line title the actions face its
-  // start. Narrower, the row is a column, and the date and actions are always
-  // under the title, pressed to the right edge. A wrapping row put them next to a
-  // short title and under a long one, in a different place on every row (task
-  // vacancy-row-mobile).
+  // start. Narrower, the row is a column and the date and the actions come
+  // first (`order-first`), above the title: the buttons are at the same height
+  // from the top of every row, whatever the title's length. On Unread a row
+  // marked as read leaves the list, and the next one's Read button lands right
+  // under the finger. Under the title they moved with its line count (task
+  // vacancy-row-mobile put them there; the layout was picked from sketches).
   //
   // The row under the mouse lightens a little - the `bg-surface` card background
   // with a smooth transition (task 6.19). To keep the text in line with the page
@@ -55,11 +57,12 @@ export function VacancyRow({ vacancy, onMark, showsApplied }: VacancyRowProps) {
           the text column, not in the page margin (UI audit, B3): there it almost
           touched the edge of a phone screen. For a read vacancy the column is
           empty, so all titles line up. Its centre is at the middle of the
-          title's first line (line height 24px). */}
+          title's first line (line height 24px). On a phone the dot moves to the
+          line with the date, and this column only keeps the indent. */}
       <div className="flex min-w-0 gap-2">
         <span aria-hidden className="flex h-6 w-2 shrink-0 items-center">
           {vacancy.isRead ? null : (
-            <span className="size-2 rounded-full bg-attention" />
+            <span className="hidden size-2 rounded-full bg-attention sm:block" />
           )}
         </span>
         <div className="flex min-w-0 flex-col gap-1">
@@ -98,10 +101,17 @@ export function VacancyRow({ vacancy, onMark, showsApplied }: VacancyRowProps) {
       {/* An absolute date in the user's locale: the relative format stays for
           "Last checked". The time zone is the one next-intl passes from the
           server, so server and client text match. */}
-      <div className="flex shrink-0 items-center justify-end gap-4">
+      <div className="order-first flex shrink-0 items-center gap-2 sm:order-0 sm:gap-4">
+        {/* The phone's "new" dot, in the same 8px column as the one above, so the
+            date lines up with the title under it. */}
+        <span aria-hidden className="flex w-2 shrink-0 sm:hidden">
+          {vacancy.isRead ? null : (
+            <span className="size-2 rounded-full bg-attention" />
+          )}
+        </span>
         <time
           dateTime={vacancy.firstDetectedAt.toISOString()}
-          className="text-hint text-muted tabular-nums"
+          className="mr-auto text-hint text-muted tabular-nums sm:mr-0"
         >
           {format.dateTime(vacancy.firstDetectedAt, { dateStyle: "medium" })}
         </time>
