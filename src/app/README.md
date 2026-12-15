@@ -581,9 +581,11 @@ Every new UI change follows them.
    Edit company.
 7. **Phone (390 px) - no horizontal scrolling**, the menu opens from a burger. Company
    cards are one column at any width, the page container is `max-w-5xl`. In a vacancy
-   row the date and the actions are always under the title and aligned to the right
-   edge below `sm`, whatever the title's length; from `sm` they are on the right of it
-   (task vacancy-row-mobile, checked in `e2e/mobile.spec.ts`).
+   row below `sm` the date and the actions are one line above the title, the actions
+   at the right edge, so Mark as read is at the same spot of every row whatever the
+   title's length; the company and the location stay under the title. From `sm` the
+   date and the actions are on the right of the title (checked in
+   `e2e/mobile.spec.ts`).
 8. **After any UI change** - screenshots in both themes at 1280 and 390 px before the PR.
 9. **Accessibility - WCAG 2.2 AA**, details in [Accessibility](#accessibility).
 

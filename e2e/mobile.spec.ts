@@ -68,8 +68,11 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
 
 // Task vacancy-row-mobile: the date and the actions used to sit next to a short title
 // and drop under a long one, pressed to the left - in a different place on every row.
-// On a phone they are always under the title, aligned to the right edge.
-test("on a phone the date and actions of every vacancy are under the title, on the right", async ({
+// Then they went under the title, and the buttons still moved with its line count.
+// Now they are above the title: Mark as read is at the same height from the top of
+// every row and at the right edge, so after a row leaves Unread the next one's
+// button is right under the finger.
+test("on a phone Mark as read is at the same spot of every vacancy row", async ({
   page,
 }) => {
   await page.goto("/companies");
@@ -101,19 +104,28 @@ test("on a phone the date and actions of every vacancy are under the title, on t
   const rows = page.getByRole("main").getByRole("listitem");
   await expect(rows.first()).toBeVisible();
 
+  const offsets = new Set<number>();
+  const titleLines = new Set<number>();
   for (const row of await rows.all()) {
+    const box = await row.boundingBox();
     const title = await row.getByRole("link").first().boundingBox();
     const date = await row.locator("time").boundingBox();
-    // Mark as read is the last button, at the right edge: marking a long list
-    // is a tap on the same spot of every row.
     const markAsRead = row.getByRole("button", { name: "Mark as read" });
-    if (!title || !date) throw new Error("a vacancy row has no title or date");
+    const button = await markAsRead.boundingBox();
+    if (!box || !title || !date || !button) {
+      throw new Error("a vacancy row has no title, date or Mark as read");
+    }
 
-    expect(date.y).toBeGreaterThanOrEqual(title.y + title.height);
+    expect(date.y + date.height).toBeLessThanOrEqual(title.y);
     expect(
       Math.abs((await rightEdge(markAsRead)) - contentRight),
     ).toBeLessThanOrEqual(1);
+    offsets.add(Math.round(button.y - box.y));
+    titleLines.add(Math.round(title.height / 24));
   }
+  // The board has titles of one line and of several, and the button did not move.
+  expect(titleLines.size).toBeGreaterThan(1);
+  expect([...offsets]).toHaveLength(1);
 });
 
 async function rightEdge(
