@@ -252,4 +252,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Find pages on every company card](find-pages-on-every-card.md)                            | done      |
 | [Vacancy count next to each career page](source-vacancy-count.md)                          | done      |
 | [Theme palettes](theme-palettes.md)                                                        | done      |
-| [Fresh screenshots in the README](readme-screenshots.md)                                   | todo      |
+| [Fresh screenshots in the README](readme-screenshots.md)                                   | done      |
