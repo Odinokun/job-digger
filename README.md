@@ -7,11 +7,12 @@ dozen to 300+ companies and runs locally: Next.js, PostgreSQL in Docker, no acco
 ![The Jobs page in the light theme](.github/readme/jobs-light.png)
 
 <details>
-<summary>More screenshots: dark theme, Companies, phone</summary>
+<summary>More screenshots: dark theme, Companies, palettes, phone</summary>
 
 ![The Jobs page in the dark theme](.github/readme/jobs-dark.png)
 ![The Companies page in the light theme](.github/readme/companies-light.png)
 ![The Companies page in the dark theme](.github/readme/companies-dark.png)
+![Settings in the dark theme with System chosen: the light and the dark palettes side by side](.github/readme/settings-system.png)
 <img src=".github/readme/jobs-phone.png" alt="The Jobs page on a 390 px phone screen" width="390">
 
 </details>
@@ -39,8 +40,10 @@ served by the local fake web server the E2E tests use.
   Closed.
 - **Spot what needs attention.** Failed sources, pages nothing can read, the history of
   checks.
-- **The rest:** CSV import and export, light and dark themes, English and Ukrainian,
-  a phone layout, WCAG 2.2 AA checked by axe on every PR.
+- **The rest:** CSV import and export, light and dark themes with four palettes each
+  (light: Ink, Gruvbox, Catppuccin Latte, Solarized Light; dark: Ink, Gruvbox, Gruvbox
+  Hard, Gruvbox Soft), English and Ukrainian, a phone layout, WCAG 2.2 AA checked by axe
+  on every PR.
 
 ## Stack
 
