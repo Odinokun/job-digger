@@ -46,10 +46,14 @@ export default async function JobsLoading() {
               <Skeleton className="h-4 w-72 max-w-full rounded" />
               <Skeleton className="h-3 w-48 rounded" />
             </div>
-            {/* On a phone the date and actions are one line above the title,
-                like in a real row (vacancy-row.tsx). */}
+            {/* On a phone the company over the date, with the actions beside
+                them, comes above the title, like in a real row (vacancy-row.tsx). */}
             <div className="order-first flex items-center justify-between sm:order-0 sm:gap-4">
-              <Skeleton className="h-3 w-24 rounded" />
+              <div className="flex flex-col gap-2 sm:hidden">
+                <Skeleton className="h-3 w-28 rounded" />
+                <Skeleton className="h-3 w-20 rounded" />
+              </div>
+              <Skeleton className="hidden h-3 w-24 rounded sm:block" />
               <Skeleton className="h-8 w-16 rounded" />
             </div>
           </li>

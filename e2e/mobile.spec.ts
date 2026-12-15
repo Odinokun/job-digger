@@ -69,9 +69,9 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
 // Task vacancy-row-mobile: the date and the actions used to sit next to a short title
 // and drop under a long one, pressed to the left - in a different place on every row.
 // Then they went under the title, and the buttons still moved with its line count.
-// Now they are above the title: Mark as read is at the same height from the top of
-// every row and at the right edge, so after a row leaves Unread the next one's
-// button is right under the finger.
+// Now the company over the date, with the actions beside them, is above the title:
+// Mark as read is at the same height from the top of every row and at the right
+// edge, so after a row leaves Unread the next one's button is right under the finger.
 test("on a phone Mark as read is at the same spot of every vacancy row", async ({
   page,
 }) => {
@@ -110,12 +110,18 @@ test("on a phone Mark as read is at the same spot of every vacancy row", async (
     const box = await row.boundingBox();
     const title = await row.getByRole("link").first().boundingBox();
     const date = await row.locator("time").boundingBox();
+    const company = await row
+      .getByText("Discord", { exact: true })
+      .boundingBox();
     const markAsRead = row.getByRole("button", { name: "Mark as read" });
     const button = await markAsRead.boundingBox();
-    if (!box || !title || !date || !button) {
-      throw new Error("a vacancy row has no title, date or Mark as read");
+    if (!box || !title || !date || !company || !button) {
+      throw new Error(
+        "a vacancy row has no title, company, date or Mark as read",
+      );
     }
 
+    expect(company.y + company.height).toBeLessThanOrEqual(date.y);
     expect(date.y + date.height).toBeLessThanOrEqual(title.y);
     expect(
       Math.abs((await rightEdge(markAsRead)) - contentRight),
