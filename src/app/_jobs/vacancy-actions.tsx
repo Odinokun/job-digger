@@ -26,7 +26,7 @@ interface VacancyActionsProps {
 }
 
 /**
- * The Jobs row actions: the Read, Applied and Favorite toggles.
+ * The Jobs row actions: the Favorite, Applied and Read toggles, in that order.
  *
  * Icon-only buttons are `IconButton`, with a tooltip on hover. The label says
  * what will happen, not the current state: "Mark as read" on an unread one.
@@ -48,12 +48,23 @@ export function VacancyActions({
       <IconButton
         size="sm"
         variant="tertiary"
-        label={vacancy.isRead ? t("markAsUnread") : t("markAsRead")}
+        // No `aria-pressed`: the label already changes with the state, and a
+        // screen reader would hear the state twice. A sighted user sees it from
+        // the filled star.
+        label={vacancy.isFavorite ? t("unfavorite") : t("favorite")}
         onPress={() =>
-          onMark({ id: vacancy.id, changes: { isRead: !vacancy.isRead } })
+          onMark({
+            id: vacancy.id,
+            changes: { isFavorite: !vacancy.isFavorite },
+          })
         }
       >
-        {vacancy.isRead ? <Envelope /> : <Check />}
+        {/* A favorite is in the attention colour (src/app/README.md#ink-theme). */}
+        {vacancy.isFavorite ? (
+          <StarFill className="text-attention" />
+        ) : (
+          <Star />
+        )}
       </IconButton>
       {showsApplied ? (
         <IconButton
@@ -75,26 +86,17 @@ export function VacancyActions({
           )}
         </IconButton>
       ) : null}
+      {/* Read is the last button, at the right edge: going down a long list,
+          the thumb taps the same spot on every row. */}
       <IconButton
         size="sm"
         variant="tertiary"
-        // No `aria-pressed`: the label already changes with the state, and a
-        // screen reader would hear the state twice. A sighted user sees it from
-        // the filled star.
-        label={vacancy.isFavorite ? t("unfavorite") : t("favorite")}
+        label={vacancy.isRead ? t("markAsUnread") : t("markAsRead")}
         onPress={() =>
-          onMark({
-            id: vacancy.id,
-            changes: { isFavorite: !vacancy.isFavorite },
-          })
+          onMark({ id: vacancy.id, changes: { isRead: !vacancy.isRead } })
         }
       >
-        {/* A favorite is in the attention colour (src/app/README.md#ink-theme). */}
-        {vacancy.isFavorite ? (
-          <StarFill className="text-attention" />
-        ) : (
-          <Star />
-        )}
+        {vacancy.isRead ? <Envelope /> : <Check />}
       </IconButton>
     </div>
   );

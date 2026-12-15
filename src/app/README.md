@@ -161,6 +161,13 @@ goes back to its previous state and a failure notification appears.
 In `components/`:
 
 - `app-header.tsx` - the header with the app name and the menu; a server component.
+  It is sticky on every width, with an opaque `bg-background` and `z-30` (under the
+  Back to top button's `z-40`). On an iPhone, an app added to the Home Screen gets an
+  iOS 26 blur under the status bar, and it lay over the logo and the buttons. WebKit
+  leaves the blur out when an opaque fixed or sticky element almost the full width of
+  the screen is at the top, and paints the status bar in its colour instead
+  ([analysis of the WebKit rules](https://github.com/rexdotsh/ios-pwa-top-blur)). So a
+  translucent header or a `backdrop-filter` on it brings the blur back.
 - `header-add-company.tsx` - the Add company button in the header, next to the menu,
   on every screen width: a text button from md, a plus sign below it. Its size and style
   match Mark all as read. It opens the same modal as the Companies page
@@ -293,9 +300,10 @@ The Jobs page lives at the root, so its components are in the private folder
   at module level, like the `toast` queue itself. Undo in `jobs-board.tsx` restores the
   marks from before the action, together with the date added to favorites (empty for
   old favorites), and the row goes back to its place (`placeVacancy`).
-- `_jobs/vacancy-actions.tsx` - the icon buttons Mark as read / unread, Favorite /
-  Remove from Favorites and, on Favorites only, Mark as applied / Remove applied mark in
-  the row; a client component. The actions are
+- `_jobs/vacancy-actions.tsx` - the icon buttons Favorite / Remove from Favorites, on
+  Favorites only Mark as applied / Remove applied mark, and Mark as read / unread in
+  the row; a client component. Read is the last one, at the right edge, so marking a
+  long list is a tap on the same spot of every row. The actions are
   **optimistic**: `jobs-board.tsx` applies the change through `useOptimistic`
   (`patchVacancy`) at once and updates the real list only on success - on failure the
   row goes back by itself and a notification appears. A row that no longer belongs to
