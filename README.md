@@ -99,9 +99,6 @@ schedule starts there too (`AUTO_CHECK=off` turns it off):
 [`src/server/checks/README.md`](src/server/checks/README.md#auto-check). On Vercel
 neither loop starts ([`src/server/README.md`](src/server/README.md#background-loops)).
 
-The author runs a separate clone for daily use, with its own database, backups and
-macOS autostart: [WORKING-INSTANCE.md](WORKING-INSTANCE.md).
-
 ## Database
 
 PostgreSQL 18 runs locally in a Docker container (the same major version as Neon, where
@@ -171,10 +168,9 @@ Worth knowing:
 | `npm run db:check`         | Check the database connection and show its version         |
 | `npm run db:check:neon`    | The same for Neon, from `.env.neon` ([db README](src/server/db/README.md#neon)) |
 | `npm run db:psql`          | psql in the database container (the database must be up)   |
-
-The scripts of the working instance (`app`, `app:update`, `autostart:*`, `db:backup`) and
-of the Neon backup (`db:backup:neon`, `backup:*`) are in
-[WORKING-INSTANCE.md](WORKING-INSTANCE.md#scripts).
+| `npm run db:backup:neon`   | Back up Neon to `BACKUP_DIR` now ([db README](src/server/db/README.md#backups-of-neon)) |
+| `npm run backup:on`        | Back up Neon once a day through macOS `launchd`            |
+| `npm run backup:off`       | Turn the daily Neon backup off                             |
 
 ## Tests
 

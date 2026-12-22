@@ -13,7 +13,7 @@ The goal is as few prompts as possible while secrets, databases and personal fil
 - **`deny`** - forbidden:
   - secrets: reading `.env` and `.env.*` (except `.env.example`), `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `cp .env*`, `grep ... .env*`;
   - history and `main`: a bare `git push` and `git push -q` (only with an explicit branch), push to `main`/`master`, `--force`/`-f`, `reset --hard`, `git clean`, `commit --amend`, `gh repo delete`, `gh release delete`;
-  - databases: `npm run db:migrate` (Claude never runs it directly; the development database migrates itself on `npm run dev` through `predev`, [README](../README.md#running-locally)), `drizzle-kit migrate/push`, `npm run app*` (the working instance), `dropdb`, `DROP DATABASE`/`DROP TABLE`, `docker compose down -v`/`--volumes`, `docker volume rm/prune`, `docker system prune`;
+  - databases: `npm run db:migrate` (Claude never runs it directly; the development database migrates itself on `npm run dev` through `predev`, [README](../README.md#running-locally)), `drizzle-kit migrate/push`, `dropdb`, `DROP DATABASE`/`DROP TABLE`, `docker compose down -v`/`--volumes`, `docker volume rm/prune`, `docker system prune`;
   - file system: `rm -rf`, `rm -fr`, `sudo`.
 - **`blockReadsOutsideWorkingDirectories: true`** - Read, Grep and Glob refuse paths outside the session folders, and Claude Code always prompts for a shell command with such a path. This keeps personal files closed, and it is why Claude keeps temporary files inside the repository rather than in the system `/tmp`.
 

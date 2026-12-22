@@ -21,7 +21,7 @@ Subfolders:
 - [`csv`](csv/README.md) - the company CSV for Export and Import in Settings.
 - [`settings`](settings/README.md) - user settings in the database: the auto-check interval.
 - [`auth`](auth/README.md) - sign-in through Google with an allow-list of emails, online only.
-- [`autostart`](autostart/README.md) - starting the working instance on macOS login.
+- [`autostart`](autostart/README.md) - the daily Neon backup as a macOS `launchd` job.
 - [`http`](http/README.md) - outgoing requests: the single HTTP client with politeness
   towards sites, SSRF protection and the fake web server for tests.
 

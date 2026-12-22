@@ -296,7 +296,7 @@ schema and migrations are the same; only the connection string differs.
   `require` current `pg` versions print a security warning
   ([Node.js guide](https://neon.com/docs/guides/node)).
 - **Restore** on the Free plan reaches back 6 hours (up to 1 GB of changes), so backups
-  are still our job (task 7.06).
+  are still our job ([below](#backups-of-neon)).
 - Connection strings live only in the author's files and in Vercel. Nobody pastes them into
   chats, issues or code.
 
@@ -307,14 +307,30 @@ that file, so the local `.env` does not get in the way.
 ### Backups of Neon
 
 The Free plan restores only the last 6 hours ([plans](https://neon.com/docs/introduction/plans)),
-so the backups stay on the Mac (the author's decision of 05.12.2026, task 7.06):
-`npm run db:backup:neon` (`backup.ts --neon`) dumps Neon over the direct connection into
-the same `BACKUP_DIR` as the local backups, named `neon-job_digger-<UTC time>.dump`, and
-keeps 30 of them. `npm run backup:on` runs it once a day
-([autostart README](../autostart/README.md#the-daily-neon-backup)). GitHub Actions
-artifacts are not an option: downloading one needs only read access to the repository
+so the backups stay on the Mac (the author's decision of 05.12.2026, task 7.06).
+`npm run db:backup:neon` (`backup.ts`) dumps Neon into the `BACKUP_DIR` folder as
+`neon-job_digger-<UTC time>.dump` and keeps the 30 latest. `npm run backup:on` does it
+once a day through a macOS `launchd` job ([autostart README](../autostart/README.md)),
+`npm run backup:off` stops that. GitHub Actions artifacts are not an option: downloading
+one needs only read access to the repository
 ([docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)),
 and this repository is public.
+
+**Setup.** `BACKUP_DIR` goes into `.env`, the direct Neon string into `.env.neon`
+([`.env.example`](../../../.env.example)), and Docker has to be running. macOS gives
+access to iCloud Drive to each program separately: on its first backup the `launchd` job
+waits until the system window is answered, and a terminal without access fails with
+`EPERM` (on 22.12.2026 the terminal in VS Code did, Terminal did not).
+
+**A check every two weeks.** The author runs
+`tail -n 5 ~/Library/Logs/job-digger/backup.log`: auto mode does not let Claude read that
+file. The log has no timestamps of its own, but a successful backup prints a
+`Database backup: <path>` line whose file name carries the UTC time
+(`neon-job_digger-2026-12-22T17-07-12Z.dump`); runs that were not due print nothing. If
+the last such line is older than two days (Docker was off, the job stopped running), the
+author makes a backup by hand with `npm run db:backup:neon` and exports a CSV in Settings.
+
+How the dump is made:
 
 - **`pg_dump -Fc` from the `postgres:18` image**, in a throwaway container (`neon.ts`):
   the client matches Neon's PostgreSQL 18, and nothing new is installed.
@@ -327,17 +343,29 @@ and this repository is public.
   `sslrootcert` at it. The URL goes into the container as an environment variable, so
   `ps` never shows the password.
 
-Restoring into an empty Neon database (not checked live), with `NEON_URL` the direct
-string plus `&sslrootcert=/ca.pem`:
+**Restoring** into a throwaway local database, to look at old data or to check that a
+backup is good (done on 22.12.2026: the number of companies matched the online one). `-U`
+is `POSTGRES_USER` from `.env`:
+
+```sh
+docker exec job-digger-db createdb -U job_digger restore_check
+docker exec -i job-digger-db pg_restore -U job_digger -d restore_check --no-owner --no-acl < "<file>.dump"
+docker exec job-digger-db psql -U job_digger -d restore_check -c 'select count(*) from companies'
+docker exec job-digger-db dropdb -U job_digger restore_check
+```
+
+Into an empty Neon database (not checked live), with `NEON_URL` the direct string plus
+`&sslrootcert=/ca.pem`:
 
 ```sh
 docker run --rm -i -v /private/etc/ssl/cert.pem:/ca.pem:ro -e NEON_URL postgres:18 \
-  sh -c 'pg_restore --no-owner --no-acl --single-transaction -d "$NEON_URL"' < <file>.dump
+  sh -c 'pg_restore --no-owner --no-acl --single-transaction -d "$NEON_URL"' < "<file>.dump"
 ```
 
-`--no-owner --no-acl`: Neon's roles are not superusers and cannot take over another
-owner, so the role that restores becomes the owner. `--single-transaction`: a failed
-restore leaves nothing behind and can simply be run again.
+`--no-owner --no-acl`: the owner named in the dump does not exist on the other server, and
+Neon's roles are not superusers, so the role that restores becomes the owner.
+`--single-transaction`: a failed restore leaves nothing behind and can simply be run
+again.
 
 ## Migrations on Neon
 
@@ -365,7 +393,7 @@ code never reaches the production database before its migration.
   nullable or defaulted column, a new table); removing or renaming goes in a later PR,
   once no deployed code reads the old name (expand, then contract).
 - **Undoing a bad migration:** Neon's restore on the Free plan reaches back 6 hours
-  ([above](#neon)). Regular backups of the online database are task 7.06.
+  ([above](#neon)). After that, only a [backup](#backups-of-neon) helps.
 - Claude never runs `npm run db:migrate` directly. The development database migrates
   itself on `npm run dev` (whoever starts it, the author's decision of 13.12.2026), online
   the Vercel build does it.

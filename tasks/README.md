@@ -83,8 +83,8 @@ system user.
    ownership check, Find pages, Find new pages, duplicates.
 6. **Automation and Settings** - the schedule, the check on start, limits through ENV,
    Settings, CSV. Plus everything for daily use (the author's decision of 20.11.2026):
-   a working instance with its own database, backups, autostart, pages we do not read,
-   parsers for real sources.
+   a local working instance with its own database, backups and autostart (removed in 7.17,
+   once the app had moved online), pages we do not read, parsers for real sources.
 7. **Preparing for Vercel** - Neon, an hourly schedule through GitHub Actions, queue
    self-restart, function limits, data migration, Google sign-in. The stage's rules are
    in the 7.xx task files.
