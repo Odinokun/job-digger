@@ -372,6 +372,24 @@ Two places where npm behaves unexpectedly: `--dry-run` on these commands still c
 CI runs `npm audit --audit-level=high`: a new high or critical vulnerability turns the PR
 red, while moderate ones are only visible in the log.
 
+**`parse5` is forced to 8.1.1** through `overrides` in `package.json`
+([npm docs](https://docs.npmjs.com/cli/v11/configuring-npm/package-json#overrides)).
+`cheerio` 1.2.0, the newest on 22.12.2026, asks for `parse5 ^7.3.0`, and every 7.x has a
+high advisory: two low surrogates in a row crash the parser
+([GHSA-wp8c-jm64-5g84](https://github.com/advisories/GHSA-wp8c-jm64-5g84)). A page cannot
+cause that crash here, because the HTTP client decodes every response as UTF-8. But 8.1.1
+[also fixes slow parsing](https://github.com/inikulin/parse5/releases/tag/v8.1.1), and any
+page can cause that: 200 KB of nested `<div>` blocked the process for 9.2 s on 7.3.0 and
+takes 0.6 s on 8.1.1. Remove the override once `cheerio` itself depends on `parse5` 8.1.1
+or newer.
+
+**An accepted risk: css-what in the cheerio chain**, moderate
+([GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4),
+[GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942),
+[GHSA-9j36-46c5-8qff](https://github.com/advisories/GHSA-9j36-46c5-8qff)). All three need a
+CSS selector from an untrusted source, and every selector in this app is written in its
+code.
+
 **An accepted risk: esbuild 0.18 in the drizzle-kit chain** -
 [GHSA-67mh-4wv8-2f99](https://github.com/advisories/GHSA-67mh-4wv8-2f99), moderate. The
 chain: `drizzle-kit` → `@esbuild-kit/esm-loader` → `@esbuild-kit/core-utils` →
@@ -383,8 +401,8 @@ code transformation, no server is started, so we never run the vulnerable code (
 
 What we do not do:
 
-- `npm audit fix --force` - it would roll drizzle-kit back to 0.18.1, which is worse than
-  the problem itself;
+- `npm audit fix --force` - it would roll drizzle-kit back to 0.18.1 and cheerio to
+  0.22.0, which is worse than the problem itself;
 - `overrides` to a newer esbuild - there is no gain, and `@esbuild-kit` is written for the
   0.18 API and may break.
 
