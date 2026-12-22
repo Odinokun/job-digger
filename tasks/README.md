@@ -83,8 +83,8 @@ system user.
    ownership check, Find pages, Find new pages, duplicates.
 6. **Automation and Settings** - the schedule, the check on start, limits through ENV,
    Settings, CSV. Plus everything for daily use (the author's decision of 20.11.2026):
-   a working instance with its own database, backups, autostart, pages we do not read,
-   parsers for real sources.
+   a local working instance with its own database, backups and autostart (removed in 7.17,
+   once the app had moved online), pages we do not read, parsers for real sources.
 7. **Preparing for Vercel** - Neon, an hourly schedule through GitHub Actions, queue
    self-restart, function limits, data migration, Google sign-in. The stage's rules are
    in the 7.xx task files.
@@ -201,7 +201,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.14 Migrations on Neon](7.14-neon-migrations.md)                                         | done      |
 | [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | done      |
 | [7.16 Sites that refuse datacenter IPs](7.16-datacenter-ip-sites.md)                       | backlog   |
-| [7.17 Documentation after the move](7.17-docs-after-move.md)                               | backlog   |
+| [7.17 Documentation after the move](7.17-docs-after-move.md)                               | done      |
 | [7.18 Time zone online](7.18-time-zone-online.md)                                          | done      |
 | [Sort out the npm audit vulnerabilities](npm-audit-vulnerabilities.md)                     | done      |
 | [Split the documentation by app part](split-docs-by-app-part.md)                           | done      |

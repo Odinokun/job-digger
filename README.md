@@ -2,7 +2,8 @@
 
 A personal app that finds the career pages of companies you care about, checks them for
 vacancies on a schedule and shows you what is new. It is built for anything from a few
-dozen to 300+ companies and runs locally: Next.js, PostgreSQL in Docker, no accounts.
+dozen to 300+ companies. It runs [on your own computer](#running-locally) without
+sign-in, or [online](#deploying-your-own-copy) on Vercel and Neon behind Google sign-in.
 
 ![The Jobs page in the light theme](.github/readme/jobs-light.png)
 
@@ -99,14 +100,11 @@ schedule starts there too (`AUTO_CHECK=off` turns it off):
 [`src/server/checks/README.md`](src/server/checks/README.md#auto-check). On Vercel
 neither loop starts ([`src/server/README.md`](src/server/README.md#background-loops)).
 
-The author runs a separate clone for daily use, with its own database, backups and
-macOS autostart: [WORKING-INSTANCE.md](WORKING-INSTANCE.md).
-
 ## Database
 
-PostgreSQL 18 runs locally in a Docker container (the same major version as Neon, where
-an online version may go later). The variables, with comments, are in
-[`.env.example`](.env.example); `.env` itself never reaches git.
+PostgreSQL 18 runs locally in a Docker container, the same major version as the online
+database on Neon. The variables, with comments, are in [`.env.example`](.env.example);
+`.env` itself never reaches git.
 
 The integration tests use a separate database in the same container - it is created on
 the first `npm run test:integration`, only `TEST_DATABASE_URL` in `.env` is needed
@@ -170,12 +168,10 @@ Worth knowing:
 | `npm run db:seed:demo`     | Add demo companies for manual testing (local only)         |
 | `npm run db:check`         | Check the database connection and show its version         |
 | `npm run db:check:neon`    | The same for Neon, from `.env.neon` ([db README](src/server/db/README.md#neon)) |
-| `npm run db:rename-system-user:neon -- <email>` | Once on Neon: the system user's data goes to the author ([db README](src/server/db/README.md#the-system-user-online)) |
 | `npm run db:psql`          | psql in the database container (the database must be up)   |
-
-The scripts of the working instance (`app`, `app:update`, `autostart:*`, `db:backup`, and
-for the move online `db:move-to-neon`, `db:backup:neon`, `backup:*`) are
-in [WORKING-INSTANCE.md](WORKING-INSTANCE.md#scripts).
+| `npm run db:backup:neon`   | Back up Neon to `BACKUP_DIR` now ([db README](src/server/db/README.md#backups-of-neon)) |
+| `npm run backup:on`        | Back up Neon once a day through macOS `launchd`            |
+| `npm run backup:off`       | Turn the daily Neon backup off                             |
 
 ## Tests
 
@@ -288,7 +284,7 @@ CI=1 npm run test:e2e
 is not used: on Hobby it runs once a day at most
 ([docs](https://vercel.com/docs/cron-jobs/usage-and-pricing)).
 
-- **Setup** (after the first deploy, task 7.08): in the repository settings, Secrets and
+- **Setup** (after the first deploy): in the repository settings, Secrets and
   variables → Actions, the variable `SCHEDULE_URL` holds the production origin without a
   trailing slash (`https://jobs.example.com`), and the secret `SCHEDULE_SECRET` holds the
   same value as in Vercel. Without `SCHEDULE_URL` the run is skipped, not failed.
@@ -299,9 +295,9 @@ is not used: on Hobby it runs once a day at most
   ([GitHub](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)).
   A missed call is harmless: the next one sees that a check is due.
 - **GitHub turns the schedule off after 60 days** without activity in a public
-  repository
-  ([GitHub](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/disabling-and-enabling-a-workflow)).
-  The checks then stop quietly. To turn it back on: Actions → Schedule → Enable workflow.
+  repository, and the checks stop quietly. In a fork it is off from the start
+  ([GitHub](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)).
+  To turn it on: Actions → Schedule → Enable workflow.
 - **Failure emails** go to whoever last changed the `cron` line.
 
 ## Vercel
@@ -324,10 +320,10 @@ and here.
   ([docs](https://vercel.com/docs/functions/configuring-functions/region)).
 - **The build command** applies the migrations before `next build`
   ([Migrations on Neon](src/server/db/README.md#migrations-on-neon), task 7.14).
-- **Every environment variable is set for Production only**: `DATABASE_URL`,
-  `MIGRATION_DATABASE_URL`, `SCHEDULE_SECRET` and the Google sign-in keys (task 7.07). With no preview deployments
-  nothing else needs them, and a deployment made some other way (the Vercel CLI) gets no
-  access to the production database or the secrets.
+- **Every environment variable is set for Production only** (the list is
+  [below](#deploying-your-own-copy)). With no preview deployments nothing else needs them,
+  and a deployment made some other way (the Vercel CLI) gets no access to the production
+  database or the secrets.
 - **Sign-in through Google** works on Vercel only, for the emails in
   `AUTH_ALLOWED_EMAILS` (task 7.07, [`src/server/auth/README.md`](src/server/auth/README.md)).
   Every page and API route asks for a session first: [`src/proxy.ts`](src/proxy.ts) sends
@@ -338,6 +334,51 @@ and here.
   its ID and secret go into `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. A change to
   the allow-list, like any variable, takes effect only after a redeploy
   ([docs](https://vercel.com/docs/environment-variables)).
+
+### Deploying your own copy
+
+The author's copy fits the free plans of Vercel and Neon. Keep to this order: Google
+needs the production domain, and Vercel gives one only after the import.
+
+1. **GitHub:** fork the repository.
+2. **Neon:** create a project with Postgres 18 in AWS Europe (Frankfurt), next to the
+   functions. The region cannot be changed later
+   ([docs](https://neon.com/docs/introduction/regions)); if you pick another one, change
+   `regions` in [`vercel.json`](vercel.json) as well. Connect shows the pooled connection
+   string, and the direct one once "Connection pooling" is off. In both, replace
+   `sslmode=require` with `sslmode=verify-full`
+   ([why, and what each string is for](src/server/db/README.md#neon)).
+3. **Vercel:** import the fork as a new project. Before Deploy, add these variables for
+   the Production environment only:
+
+   | Variable                 | Value                                               |
+   | ------------------------ | --------------------------------------------------- |
+   | `DATABASE_URL`           | The pooled Neon string                              |
+   | `MIGRATION_DATABASE_URL` | The direct Neon string                              |
+   | `SCHEDULE_SECRET`        | The output of `openssl rand -hex 32`                |
+   | `AUTH_ALLOWED_EMAILS`    | The Google emails that may sign in, comma-separated |
+
+   The first build applies the migrations and then fails, because the Google keys are not
+   there yet ([why](src/server/auth/README.md#settings)). That is expected: the domain
+   does not answer until a build succeeds.
+4. **Google Cloud:** create the OAuth client described above, with the domain from
+   Settings → Domains in Vercel. Copy the client secret at once: Google shows it in full
+   only when the client is created
+   ([docs](https://support.google.com/cloud/answer/15549257)).
+5. **Vercel:** add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, also for Production
+   only, and redeploy
+   ([docs](https://vercel.com/docs/deployments/managing-deployments)). This build goes
+   live.
+6. **The schedule:** set it up in the fork as in [Schedule](#schedule), and turn the
+   workflow on.
+7. **Check:** sign in with an email from the list, add a company and press Check now. The
+   first sign-in creates your user, so there is nothing to seed.
+
+Neon's Free plan restores only the last 6 hours, so set up
+[backups](src/server/db/README.md#backups-of-neon) as well.
+
+Not checked live: the migrations on an empty Neon database, because the author's already
+had its data on the first deploy. CI runs them on an empty PostgreSQL 18.
 
 ## Dependencies
 

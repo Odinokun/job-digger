@@ -1,9 +1,9 @@
 /**
- * Running `pg_dump` and `pg_restore` against Neon from this machine (task
- * 7.06): moving the data in and the daily backups.
+ * Running `pg_dump` against Neon from this machine, for the daily backups (task
+ * 7.06).
  *
- * The tools come from the same `postgres` image as the local database, in a
- * throwaway container (`docker run --rm`), so their version matches the server
+ * The tool comes from the same `postgres` image as the local database, in a
+ * throwaway container (`docker run --rm`), so its version matches the server
  * and nothing new is installed. Two details of that image shape this module:
  *
  * - It has no CA certificates, and libpq with `sslmode=verify-full` needs one
