@@ -201,7 +201,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [7.14 Migrations on Neon](7.14-neon-migrations.md)                                         | done      |
 | [7.15 Preview deployments without the production database](7.15-preview-deployments.md)    | done      |
 | [7.16 Sites that refuse datacenter IPs](7.16-datacenter-ip-sites.md)                       | backlog   |
-| [7.17 Documentation after the move](7.17-docs-after-move.md)                               | backlog   |
+| [7.17 Documentation after the move](7.17-docs-after-move.md)                               | done      |
 | [7.18 Time zone online](7.18-time-zone-online.md)                                          | done      |
 | [Sort out the npm audit vulnerabilities](npm-audit-vulnerabilities.md)                     | done      |
 | [Split the documentation by app part](split-docs-by-app-part.md)                           | done      |

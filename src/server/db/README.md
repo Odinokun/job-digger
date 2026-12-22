@@ -388,10 +388,11 @@ code never reaches the production database before its migration.
   the pooled string (`-pooler` in the host), stops instead of deploying unmigrated.
   Errors never print the string.
 - **Old code must survive a new migration.** If the build fails after the migration, the
-  previous deployment should keep serving, now on the new schema (the Vercel docs do not
-  say it in so many words; to confirm on the first deploy, task 7.08). So a migration only adds (a
-  nullable or defaulted column, a new table); removing or renaming goes in a later PR,
-  once no deployed code reads the old name (expand, then contract).
+  previous deployment should keep serving, now on the new schema. The Vercel docs do not
+  say it in so many words; the failed build of 12.12.2026 did not go live, but there was no
+  earlier deployment to keep serving. So a migration only adds (a nullable or defaulted
+  column, a new table); removing or renaming goes in a later PR, once no deployed code
+  reads the old name (expand, then contract).
 - **Undoing a bad migration:** Neon's restore on the Free plan reaches back 6 hours
   ([above](#neon)). After that, only a [backup](#backups-of-neon) helps.
 - Claude never runs `npm run db:migrate` directly. The development database migrates
