@@ -237,7 +237,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Add Company button in the header](header-add-company.md)                                  | done      |
 | [Sorting company cards](companies-sorting.md)                                              | done      |
 | [Company filters above the tabs](companies-filters.md)                                     | done      |
-| [An empty Needs attention tab](companies-attention-cleanup.md)                             | todo      |
+| [An empty Needs attention tab](companies-attention-cleanup.md)                             | done      |
 | [A failing page shows its error](source-error-visible.md)                                  | done      |
 | [Several career pages at once in Add and Edit](career-pages-multi-add.md)                  | done      |
 | [The Edit dialog reads as text, with pencils](edit-dialog-read-mode.md)                    | done      |
