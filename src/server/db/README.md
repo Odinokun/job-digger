@@ -19,7 +19,7 @@ of Docker commands: [the root README](../../../README.md#database).
 | `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` against Neon ([Backups of Neon](#backups-of-neon)) |
 | `neon.test.ts` | The pooled string is refused and never echoed, the certificate is checked, the URL stays off the command line |
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
-| `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
+| `backup.ts`           | A `pg_dump` backup of Neon into `BACKUP_DIR` (`npm run db:backup:neon`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
 | `vercel-build.ts` | The Vercel build command (`vercel.json`): migrations on a production build, then `npm run build` |
 | `vercel-build-plan.ts` | `planVercelBuild` - whether a Vercel build migrates and over which connection ([Migrations on Neon](#migrations-on-neon)) |

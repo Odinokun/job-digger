@@ -13,8 +13,8 @@ const HOUR = 60 * 60 * 1000;
 
 describe("backupFileName", () => {
   it("puts the database name and the UTC time into a sortable file name", () => {
-    expect(backupFileName("job_digger_app", NOW)).toBe(
-      "job_digger_app-2026-11-20T13-45-07Z.dump",
+    expect(backupFileName("neon-job_digger", NOW)).toBe(
+      "neon-job_digger-2026-11-20T13-45-07Z.dump",
     );
   });
 });
@@ -22,12 +22,12 @@ describe("backupFileName", () => {
 describe("latestBackupAt", () => {
   it("returns the time of the newest backup of this database", () => {
     const files = [
-      "job_digger_app-2026-11-18T09-00-00Z.dump",
-      "job_digger_app-2026-11-19T10-30-00Z.dump",
-      "job_digger_app-2026-11-17T23-59-59Z.dump",
+      "neon-job_digger-2026-11-18T09-00-00Z.dump",
+      "neon-job_digger-2026-11-19T10-30-00Z.dump",
+      "neon-job_digger-2026-11-17T23-59-59Z.dump",
     ];
 
-    expect(latestBackupAt("job_digger_app", files)).toEqual(
+    expect(latestBackupAt("neon-job_digger", files)).toEqual(
       new Date("2026-11-19T10:30:00Z"),
     );
   });
@@ -35,12 +35,12 @@ describe("latestBackupAt", () => {
   it("ignores other databases, unfinished dumps and foreign files", () => {
     const files = [
       "job_digger-2026-11-19T10-30-00Z.dump",
-      "job_digger_app-2026-11-20T10-30-00Z.dump.partial",
+      "neon-job_digger-2026-11-20T10-30-00Z.dump.partial",
       "notes.txt",
       ".DS_Store",
     ];
 
-    expect(latestBackupAt("job_digger_app", files)).toBeNull();
+    expect(latestBackupAt("neon-job_digger", files)).toBeNull();
   });
 });
 
@@ -61,26 +61,26 @@ describe("isBackupDue", () => {
 describe("backupsToDelete", () => {
   it("keeps the newest backups and returns the older ones", () => {
     const files = [
-      "job_digger_app-2026-11-18T00-00-00Z.dump",
-      "job_digger_app-2026-11-20T00-00-00Z.dump",
-      "job_digger_app-2026-11-17T00-00-00Z.dump",
-      "job_digger_app-2026-11-19T00-00-00Z.dump",
+      "neon-job_digger-2026-11-18T00-00-00Z.dump",
+      "neon-job_digger-2026-11-20T00-00-00Z.dump",
+      "neon-job_digger-2026-11-17T00-00-00Z.dump",
+      "neon-job_digger-2026-11-19T00-00-00Z.dump",
     ];
 
-    expect(backupsToDelete("job_digger_app", files, 2)).toEqual([
-      "job_digger_app-2026-11-18T00-00-00Z.dump",
-      "job_digger_app-2026-11-17T00-00-00Z.dump",
+    expect(backupsToDelete("neon-job_digger", files, 2)).toEqual([
+      "neon-job_digger-2026-11-18T00-00-00Z.dump",
+      "neon-job_digger-2026-11-17T00-00-00Z.dump",
     ]);
   });
 
   it("never touches files that are not backups of this database", () => {
     const files = [
-      "job_digger_app-2026-11-20T00-00-00Z.dump",
+      "neon-job_digger-2026-11-20T00-00-00Z.dump",
       "job_digger-2026-11-01T00-00-00Z.dump",
       "other-backup.zip",
     ];
 
-    expect(backupsToDelete("job_digger_app", files, 1)).toEqual([]);
+    expect(backupsToDelete("neon-job_digger", files, 1)).toEqual([]);
   });
 });
 

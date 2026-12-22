@@ -1,5 +1,5 @@
 /**
- * The pure logic of working database backups (task 6.09): file names, whether a
+ * The pure logic of the Neon backups (tasks 6.09, 7.06): file names, whether a
  * new backup is due and which old ones to delete. `pg_dump` itself is in `backup.ts`.
  */
 import path from "node:path";
@@ -7,7 +7,7 @@ import path from "node:path";
 /** How many backups to keep - the author's decision of 20.11.2026. */
 export const BACKUPS_TO_KEEP = 30;
 
-/** At most once a day: `npm run app` may start several times a day. */
+/** At most once a day: the backup job tries every hour. */
 export const BACKUP_EVERY_MS = 24 * 60 * 60 * 1000;
 
 /** `2026-11-20T13-45-07Z`: ISO without milliseconds, with `:` replaced - Finder dislikes it. */
@@ -74,8 +74,8 @@ export function backupsToDelete(
 }
 
 /**
- * `BACKUP_DIR`: empty means no backups (as in the development folder). Only an
- * absolute path: nobody expands `~` in `.env`.
+ * `BACKUP_DIR`: empty means no backups. Only an absolute path: nobody expands
+ * `~` in `.env`.
  */
 export function parseBackupDir(value: string | undefined): string | null {
   const trimmed = value?.trim() ?? "";
