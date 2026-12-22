@@ -56,11 +56,11 @@ Read as list читає лише те, що є в HTML: JavaScript застос�
 
 ## Кроки
 
-- [ ] Автор чистить дані через Edit: Boosta (PeopleForce), Innovecs (Greenhouse), Quartsoft (`careers.quartsoft.com`), Brainrocket (дубль з `gh_src`)
+- [x] Автор чистить дані через Edit: Boosta (PeopleForce), Innovecs (Greenhouse), Quartsoft (`careers.quartsoft.com`), Brainrocket (дубль з `gh_src`) (15.12.2026)
 - [x] Окрема задача з кодом: Greenhouse EU-хост — [greenhouse-eu-host](greenhouse-eu-host.md) (12.12.2026)
-- [ ] BambooHR 500: подивитися через пару днів, чи повторюється; якщо так — у 7.16
-- [ ] SoftServe і Yozmatech: рішення автора — Link only чи видалити сторінки
+- [x] BambooHR 500 (Hacksawgaming, Brainstack): перевірку перенесено в [7.16](7.16-datacenter-ip-sites.md) (22.12.2026)
+- [x] SoftServe і Yozmatech: рішення автора — Link only чи видалити сторінки (15.12.2026)
 - [x] Unsupported-сторінки: переглянути кожну, згрупувати (власний сайт, невідома ATS, захист), запропонувати парсер, рецепт власної сторінки або Link only (13.12.2026)
-- [ ] Автор застосовує розбір онлайн: Read as list для Softswiss (і MacPaw), видалення зайвих адрес, Link only — в самому кінці
+- [x] Автор застосовує розбір онлайн: Read as list для Softswiss (і MacPaw), видалення зайвих адрес, Link only — в самому кінці (15.12.2026)
 - [x] Evolution і Playtechpeople: SmartRecruiters-сторінки збережені до парсера — рішення автора: окрема задача [redetect-platform-on-save](redetect-platform-on-save.md), після неї автор тисне Save у кожній
-- [ ] Needs attention порожня
+- [x] Needs attention порожня (автор підтвердив 15.12.2026)

@@ -9,10 +9,10 @@ Permissions, hooks and skills. The short rules are in [`CLAUDE.md`](../CLAUDE.md
 The goal is as few prompts as possible while secrets, databases and personal files stay closed:
 
 - **`allow`** - no prompt: branches (`git switch`, `checkout -b`, `fetch`, `pull`, `add`, `commit`, `branch -D`, `stash`), push **only** to prefixed branches (`git push -u origin feat/*`, likewise `fix/`, `docs/`, `chore/`, `test/`, `refactor/`, `ci/`) and deleting such a branch on the remote after the merge (`git push origin --delete feat/*`; `main` stays behind the `git push * main*` deny), own PRs (`gh pr create/edit/view/list/checks/diff`, `gh run view/list`), checks (`npm test`, `npm run test*`, `lint`, `format*`, `build`, `db:check`, `db:generate`, `npm ci`, `npx vitest/tsc/prettier/eslint/playwright`, `npx next dev/typegen`), `npm view` (package metadata from the registry, read-only; installing stays in `ask`), `docker compose ps/logs`, `curl -s` to localhost.
-- **`ask`** - with a prompt: new dependencies (`npm install`, `npm i`, `npm uninstall`, `npm install-scripts`), development database data (`npm run db:seed*`, `npm run db:psql`, `docker compose exec`), `docker compose down`, `launchctl`.
+- **`ask`** - with a prompt: `gh pr merge` (Claude never runs it, only the author merges), new dependencies (`npm install`, `npm i`, `npm uninstall`, `npm install-scripts`), development database data (`npm run db:seed*`, `npm run db:psql`, `docker compose exec`), `docker compose down`, `launchctl`.
 - **`deny`** - forbidden:
   - secrets: reading `.env` and `.env.*` (except `.env.example`), `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.config/gh`, `cp .env*`, `grep ... .env*`;
-  - history and `main`: a bare `git push` and `git push -q` (only with an explicit branch), push to `main`/`master`, `--force`/`-f`, `reset --hard`, `git clean`, `commit --amend`, `gh pr merge` (the author merges), `gh repo delete`, `gh release delete`;
+  - history and `main`: a bare `git push` and `git push -q` (only with an explicit branch), push to `main`/`master`, `--force`/`-f`, `reset --hard`, `git clean`, `commit --amend`, `gh repo delete`, `gh release delete`;
   - databases: `npm run db:migrate` (Claude never runs it directly; the development database migrates itself on `npm run dev` through `predev`, [README](../README.md#running-locally)), `drizzle-kit migrate/push`, `npm run app*` (the working instance), `dropdb`, `DROP DATABASE`/`DROP TABLE`, `docker compose down -v`/`--volumes`, `docker volume rm/prune`, `docker system prune`;
   - file system: `rm -rf`, `rm -fr`, `sudo`.
 - **`blockReadsOutsideWorkingDirectories: true`** - Read, Grep and Glob refuse paths outside the session folders, and Claude Code always prompts for a shell command with such a path. This keeps personal files closed, and it is why Claude keeps temporary files inside the repository rather than in the system `/tmp`.
@@ -45,7 +45,6 @@ Configuration in `.claude/settings.json`, scripts in `.claude/hooks/`. All of it
 - `protect-files.sh` blocks only Write/Edit, not `Bash`. It does not protect the lock file and secrets from commands in the terminal.
 - Hook messages go to stderr: whatever a hook writes to stdout never reaches Claude.
 - `format-file.sh` skips files outside the project root: there is no `eslint.config.*` there, ESLint exits with code 2, and the step looks failed although the file was written. The check lives in the script rather than in the hook's `if` field, because `if` holds exactly one permission rule, and one rule cannot cover both `Write` and `Edit`.
-- The desktop notification when Claude waits for input is a personal hook in the author's `~/.claude/settings.json`, not part of the project: it works the same in every repository.
 
 ## Skills
 
