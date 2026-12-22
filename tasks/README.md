@@ -55,7 +55,8 @@ Ukrainian, like the rest of the file). The `PR:` line appears when the PR is ope
 steps are written down when the task is taken into work.
 
 A new task is a new file and a new row in the table. Numbered tasks go by number, tasks
-without a number go at the end.
+without a number go at the end. While another PR is open, see the rule on neighbouring
+rows in [`CLAUDE.md`](../CLAUDE.md#how-we-work-small-steps).
 
 ## Stages
 
