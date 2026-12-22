@@ -98,7 +98,15 @@ export type EditCompanyFormState =
    * The row is returned so the list replaces exactly that row and does not
    * re-read the loaded batches.
    */
-  | { status: "saved"; company: CompanyListItem | null }
+  | {
+      status: "saved";
+      company: CompanyListItem | null;
+      /**
+       * The company to check right away, or `null`: a changed list of an own
+       * page shows its vacancies only after a check (task change-list-placement).
+       */
+      firstCheck: string | null;
+    }
   | { status: "failed"; result: Extract<UpdateCompanyResult, { ok: false }> }
   | { status: "failed-unexpectedly" };
 

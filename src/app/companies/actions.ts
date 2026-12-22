@@ -468,6 +468,7 @@ export async function updateCompanyAction(
     const user = await getCurrentUser();
 
     const addSources = readSourceRows(formData);
+    const sourceLists = fieldsBySource(formData, SOURCE_LIST_PREFIX);
     const result = await updateCompany(db, {
       userId: user.id,
       companyId,
@@ -476,7 +477,8 @@ export async function updateCompanyAction(
       removeSourceIds: formData
         .getAll("removeSourceIds")
         .filter((value): value is string => typeof value === "string"),
-      sourceLabels: typedLabels(formData),
+      sourceLabels: fieldsBySource(formData, SOURCE_LABEL_PREFIX),
+      sourceLists,
       addSources,
       pagePlatforms: await platformsByPage(
         addSources.map((source) => source.url),
@@ -493,6 +495,7 @@ export async function updateCompanyAction(
     return {
       ok: true as const,
       company: await findCompanyInTab(db, { userId: user.id, companyId, tab }),
+      firstCheck: Object.keys(sourceLists).length > 0 ? companyId : null,
     };
   });
 
@@ -511,7 +514,11 @@ export async function updateCompanyAction(
   // source takes its vacancies along - hence the unread counter in the header.
   revalidateHeaderCounts();
 
-  return { status: "saved", company: result.company };
+  return {
+    status: "saved",
+    company: result.company,
+    firstCheck: result.firstCheck,
+  };
 }
 
 /**
@@ -680,27 +687,34 @@ function asString(value: unknown): string {
   return typeof value === "string" ? value : "";
 }
 
-/** Prefix of the source label fields: the source id follows in the name. */
+/**
+ * Prefixes of the fields of existing sources in Edit, the source id follows in
+ * the name: the label typed and the changed list of an own page.
+ */
 const SOURCE_LABEL_PREFIX = "sourceLabel.";
+const SOURCE_LIST_PREFIX = "sourceList.";
 
 /**
- * Labels of existing sources from the form fields: source id - the label typed.
+ * One kind of field of existing sources from the form: source id - its value.
  *
  * The field name carries the id (`sourceLabel.<id>`) instead of a separate
  * parallel array of ids: `FormData` does not guarantee that two arrays arrive
  * with the same length, and a label could end up on someone else's source. The
  * ids themselves are untrusted input, so the query in `updateCompany` checks them.
  */
-function typedLabels(formData: FormData): Record<string, string> {
-  const labels: Record<string, string> = {};
+function fieldsBySource(
+  formData: FormData,
+  prefix: string,
+): Record<string, string> {
+  const values: Record<string, string> = {};
 
   for (const [field, value] of formData.entries()) {
-    if (field.startsWith(SOURCE_LABEL_PREFIX) && typeof value === "string") {
-      labels[field.slice(SOURCE_LABEL_PREFIX.length)] = value;
+    if (field.startsWith(prefix) && typeof value === "string") {
+      values[field.slice(prefix.length)] = value;
     }
   }
 
-  return labels;
+  return values;
 }
 
 /**
@@ -837,6 +851,7 @@ export async function applyOwnPageRecipeAction(
     const user = await getCurrentUser();
     const applied = await applyOwnPageRecipe(db, {
       userId: user.id,
+      companyId,
       sourceId,
       prefix,
     });

@@ -17,6 +17,7 @@ import {
   findCompanyUrlConflict,
   type ConflictingCompany,
 } from "./duplicates.ts";
+import { applyOwnPageRecipe } from "./own-page.ts";
 import { withPagePlatform, type PagePlatforms } from "./page-platform.ts";
 import {
   findCompanyWithSource,
@@ -41,6 +42,11 @@ export type UpdateCompanyInput = {
    * label means "remove the label", not "leave it": the form sends every field.
    */
   sourceLabels?: Record<string, string>;
+  /**
+   * New lists of own pages: source id → the prefix of the vacancy links (task
+   * change-list-placement). Only the pages whose list was changed are here.
+   */
+  sourceLists?: Record<string, string>;
   /**
    * New career pages entered by hand, the rows of the modal's list (task
    * career-pages-multi-add) - for example, three filters of one mozilla.org
@@ -105,6 +111,7 @@ export async function updateCompany(
     url,
     removeSourceIds = [],
     sourceLabels = {},
+    sourceLists = {},
     addSources = [],
     pagePlatforms,
   }: UpdateCompanyInput,
@@ -254,6 +261,13 @@ export async function updateCompany(
             eq(careerSources.id, sourceId),
           ),
         );
+    }
+
+    // A refusal is skipped, like a label of a foreign source: the form offers
+    // only lists of this company's own pages, so nothing here is for the user
+    // to fix.
+    for (const [sourceId, prefix] of Object.entries(sourceLists)) {
+      await applyOwnPageRecipe(tx, { userId, companyId, sourceId, prefix });
     }
 
     await redetectPlatforms(tx, companyId);

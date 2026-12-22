@@ -607,6 +607,88 @@ describe("updateCompany labelling existing sources", () => {
   });
 });
 
+describe("updateCompany changing the list of an own page (task change-list-placement)", () => {
+  const LIST = "acme.com/whitepapers/";
+  const NEW_LIST = "acme.com/career/";
+
+  /** A company page already read as a list, by the wrong links. */
+  async function insertOwnPage(companyId: string) {
+    const url = "https://acme.com/career";
+    const [source] = await testDb
+      .insert(careerSources)
+      .values({
+        companyId,
+        url,
+        normalizedUrl: normalizedSourceUrl(url),
+        platform: "own_page",
+        vacancyLinkPrefix: LIST,
+      })
+      .returning();
+
+    return source;
+  }
+
+  async function listOf(sourceId: string) {
+    const [row] = await testDb
+      .select()
+      .from(careerSources)
+      .where(eq(careerSources.id, sourceId));
+
+    return row.vacancyLinkPrefix;
+  }
+
+  it("saves the list chosen for a page", async () => {
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Acme");
+    const page = await insertOwnPage(company.id);
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Acme",
+      sourceLists: { [page.id]: NEW_LIST },
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(await listOf(page.id)).toBe(NEW_LIST);
+  });
+
+  it("never changes the list of another company", async () => {
+    const user = await seedSystemUser(testDb);
+    const mine = await insertCompany(user.id, "Acme", "acme");
+    const other = await insertCompany(user.id, "Bosch", "bosch");
+    const page = await insertOwnPage(other.company.id);
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: mine.company.id,
+      name: "Acme",
+      sourceLists: { [page.id]: NEW_LIST },
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(await listOf(page.id)).toBe(LIST);
+  });
+
+  it("skips a list that is not a host and a path, and saves the rest", async () => {
+    // The prefix comes from the client, as in Read as list.
+    const user = await seedSystemUser(testDb);
+    const { company } = await insertCompany(user.id, "Acme");
+    const page = await insertOwnPage(company.id);
+
+    const result = await updateCompany(testDb, {
+      userId: user.id,
+      companyId: company.id,
+      name: "Acme Corp",
+      sourceLists: { [page.id]: "https://acme.com/career/" },
+    });
+
+    expect(result).toEqual({ ok: true });
+    expect(await listOf(page.id)).toBe(LIST);
+    expect((await readCompany(company.id)).name).toBe("Acme Corp");
+  });
+});
+
 describe("updateCompany re-detecting platforms (task redetect-platform-on-save)", () => {
   /** A page saved before its platform had a parser: unread and marked Link only. */
   async function insertUnreadSource(companyId: string, url: string) {
