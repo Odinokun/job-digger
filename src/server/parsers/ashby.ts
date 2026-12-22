@@ -6,6 +6,7 @@ import type { HttpClient } from "../http/client.ts";
 import {
   collectVacancies,
   fetchJson,
+  fetchText,
   isRecord,
   isWebUrl,
   UNREADABLE,
@@ -52,6 +53,11 @@ function decoded(segment: string): string {
   } catch {
     return segment;
   }
+}
+
+/** The address of the board page people see. */
+export function ashbyBoardUrl(board: string): string {
+  return `https://${BOARD_HOST}/${encodeURIComponent(board)}`;
 }
 
 /**
@@ -117,6 +123,64 @@ const toVacancy: ReadVacancy = (job) => {
 };
 
 /**
+ * Vacancies from the board page people see (`ashbyBoardUrl`): its JavaScript
+ * draws the list from `jobBoard.jobPostings` in the page's data. The structure is
+ * not documented; it was compared with the API on real boards (22.12.2026).
+ *
+ * The fields are renamed to the API's and read by the same rules. The page gives
+ * no link, so it is built from the board and the id - the API gives the same one.
+ * There is no `isListed` either: the page holds only what the board shows.
+ *
+ * A board without vacancies has an empty `jobPostings`. A page without the list
+ * is `unreadable`, never an empty board.
+ */
+export function parseAshbyPage(html: string, board: string): ParseResult {
+  const data = pageData(html);
+  const jobBoard = isRecord(data) ? data.jobBoard : null;
+
+  if (!isRecord(jobBoard) || !Array.isArray(jobBoard.jobPostings)) {
+    return UNREADABLE;
+  }
+
+  return collectVacancies(jobBoard.jobPostings, (posting) =>
+    toVacancy({
+      id: posting.id,
+      title: posting.title,
+      jobUrl: `${ashbyBoardUrl(board)}/${posting.id}`,
+      location: posting.locationName,
+      secondaryLocations: Array.isArray(posting.secondaryLocations)
+        ? posting.secondaryLocations.map((place) => ({
+            location: isRecord(place) ? place.locationName : null,
+          }))
+        : [],
+    }),
+  );
+}
+
+/** What the page's script puts its data into. */
+const PAGE_DATA = "window.__appData = ";
+
+/**
+ * The page's data, or `null` if it is not there. It is JSON on one line, and JSON
+ * has no line breaks inside, so the first `;` at the end of a line closes it.
+ */
+function pageData(html: string): unknown {
+  const marker = html.indexOf(PAGE_DATA);
+  const start = marker + PAGE_DATA.length;
+  const end = html.indexOf(";\n", start);
+
+  if (marker === -1 || end === -1) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(html.slice(start, end));
+  } catch {
+    return null;
+  }
+}
+
+/**
  * The Ashby API response size limit. Ashby returns all of a board's vacancies
  * with descriptions in one request, without pages and without a way to drop the
  * descriptions: OpenAI (839 vacancies) is 14 MB, Ashby itself (77) 4.4 MB
@@ -130,6 +194,10 @@ export const ASHBY_MAX_BYTES = 30 * 1024 * 1024;
  * Vacancies of a career source on Ashby: the board name from the address, one
  * Job Postings API request and parsing. An address without an Ashby board is
  * `unreadable` without a request.
+ *
+ * The API answers 404 for some live boards (SKELAR, 22.12.2026; the reason is not
+ * documented), so after a 404 the board page is read. Any other API failure is
+ * returned as it is, so the page does not hide it.
  */
 export async function readAshby(
   sourceUrl: string,
@@ -147,5 +215,15 @@ export async function readAshby(
     { maxBytes: ASHBY_MAX_BYTES },
   );
 
-  return fetched.ok ? parseAshbyJobs(fetched.answer) : fetched;
+  if (fetched.ok) {
+    return parseAshbyJobs(fetched.answer);
+  }
+
+  if (fetched.error.reason !== "not-found") {
+    return fetched;
+  }
+
+  const page = await fetchText(client, ashbyBoardUrl(board));
+
+  return page.ok ? parseAshbyPage(page.body, board) : page;
 }

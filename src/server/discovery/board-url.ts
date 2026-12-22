@@ -8,7 +8,7 @@
  */
 import { knownAtsName } from "../../lib/companies/known-ats.ts";
 import type { CareerPlatform } from "../../lib/companies/platform.ts";
-import { ashbyBoard } from "../parsers/ashby.ts";
+import { ashbyBoard, ashbyBoardUrl } from "../parsers/ashby.ts";
 import { bamboohrCompany } from "../parsers/bamboohr.ts";
 import { breezyCompany } from "../parsers/breezy.ts";
 import {
@@ -62,9 +62,7 @@ const BOARDS: Array<[CareerPlatform, BoardOf]> = [
     "ashby",
     (link) => {
       const board = ashbyBoard(link);
-      return board === null
-        ? null
-        : `https://jobs.ashbyhq.com/${encodeURIComponent(board)}`;
+      return board === null ? null : ashbyBoardUrl(board);
     },
   ],
   ["workday", (link) => workdaySite(link)?.jobBase ?? null],
@@ -183,8 +181,16 @@ export function boardUrlOf(link: string): BoardUrl | null {
  * What findings are merged by: one per board, and for a known ATS without a
  * parser one per platform, because we cannot reduce different links to it to a
  * single board (vacancies of one board would otherwise give several findings).
+ *
+ * Ashby ignores the letter case of a board name: `SKELAR` from the company site
+ * and `skelar` by name are one board. Other platforms keep the case, because it
+ * can matter there (CleverStaff).
  */
 export function boardKey(board: BoardUrl): string {
+  if (board.platform === "ashby") {
+    return board.url.toLowerCase();
+  }
+
   const known =
     board.platform === "unsupported" ? knownAtsName(board.url) : null;
   return known === null ? board.url : `known-ats:${known}`;

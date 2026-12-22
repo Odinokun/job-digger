@@ -254,3 +254,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Vacancy count next to each career page](source-vacancy-count.md)                          | done      |
 | [Theme palettes](theme-palettes.md)                                                        | done      |
 | [Fresh screenshots in the README](readme-screenshots.md)                                   | done      |
+| [Ashby boards the API does not return](ashby-board-page.md)                                | done      |

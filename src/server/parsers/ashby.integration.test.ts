@@ -35,12 +35,13 @@ function clientFor(origin: string) {
   });
 }
 
+/** `host` is the site the request was for: `api.ashbyhq.com` or `jobs.ashbyhq.com`. */
 async function withServer(
-  respond: (response: ServerResponse) => void,
+  respond: (response: ServerResponse, host: string) => void,
   run: (origin: string) => Promise<void>,
 ) {
-  const server: Server = createServer((_request, response) =>
-    respond(response),
+  const server: Server = createServer((request, response) =>
+    respond(response, request.url?.split("/")[1] ?? ""),
   );
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
 
@@ -62,9 +63,61 @@ describe("readAshby", () => {
     expect(result.ok && result.vacancies).toHaveLength(33);
   });
 
+  it("reads the board page when the API does not know the board", async () => {
+    // As in reality: the API answers 404 for SKELAR, its page is live (22.12.2026).
+    const result = await readAshby(
+      "https://jobs.ashbyhq.com/SKELAR",
+      clientFor(fakeWeb.origin),
+    );
+
+    expect(result.ok && result.vacancies).toHaveLength(98);
+  });
+
+  it("does not hide an API failure other than 404 behind the page", async () => {
+    const page = `<script>\nwindow.__appData = {"jobBoard":{"jobPostings":[]}};\n</script>`;
+
+    await withServer(
+      (response, host) => {
+        response.writeHead(host === "api.ashbyhq.com" ? 403 : 200);
+        response.end(page);
+      },
+      async (origin) => {
+        const result = await readAshby(
+          "https://jobs.ashbyhq.com/acme",
+          clientFor(origin),
+        );
+
+        expect(result).toEqual({
+          ok: false,
+          error: { reason: "bad-status", status: 403 },
+        });
+      },
+    );
+  });
+
+  it("reports the page's own failure after a 404 from the API", async () => {
+    await withServer(
+      (response, host) => {
+        response.writeHead(host === "api.ashbyhq.com" ? 404 : 403);
+        response.end();
+      },
+      async (origin) => {
+        const result = await readAshby(
+          "https://jobs.ashbyhq.com/acme",
+          clientFor(origin),
+        );
+
+        expect(result).toEqual({
+          ok: false,
+          error: { reason: "bad-status", status: 403 },
+        });
+      },
+    );
+  });
+
   it("reports a board that does not exist", async () => {
-    // The real Ashby answers 404 `Not Found` for an unknown board (checked
-    // 18.11.2026), and so does the fake web server without a response.
+    // For an unknown board both the real API and the page answer 404 (checked
+    // 22.12.2026), and so does the fake web server without a response.
     const result = await readAshby(
       "https://jobs.ashbyhq.com/no-such-board",
       clientFor(fakeWeb.origin),

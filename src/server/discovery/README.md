@@ -19,11 +19,11 @@ Every request goes through the single HTTP client ([`src/server/http`](../http/R
 | `discover.ts` | `discoverSources` - the search for Find pages (`discoverCompany` - the same, together with whether the company site answered): three methods, a trial read of every finding (only the first page, `more` means "there is more", task 6.16), one finding per board, ownership of findings by name. Whether a finding can be relied on without a person (`isReliableFinding`) lives in [`lib/companies/findings.ts`](../../lib/companies/findings.ts): the Add company modal needs it too |
 | `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person and which status to set (task 5.10) |
 | `new-pages.test.ts` | Unit tests of `decideNewPages` |
-| `discover.integration.test.ts` | `discoverSources` and `discoverCompany` through the fake web server, including a confirmed and a foreign board by name and a site that did not answer |
+| `discover.integration.test.ts` | `discoverSources` and `discoverCompany` through the fake web server, including a confirmed and a foreign board by name, a site that did not answer and an Ashby board linked in upper case |
 | `ownership.ts` | `boardOwnership` - whether a board page leads to the company site (confirmed), to another site, or unknown |
 | `ownership.test.ts` | Unit tests of `boardOwnership` on the markup of real boards |
 | `board-url.ts`      | `boardUrlOf` - a link to an ATS (a board, a vacancy, an application form, an embedded board) → the board address and the platform, including a known ATS without a parser; `boardKey` - what findings are merged by |
-| `board-url.test.ts` | Unit tests of `boardUrlOf` for every platform                 |
+| `board-url.test.ts` | Unit tests of `boardUrlOf` for every platform and of `boardKey` |
 | `ats-links.ts` | `atsLinksOnPage` - the ATS boards a page leads to: links, iframes and embed scripts, one per board in order of appearance; `findSiteAtsLinks` - the same for a site's home page through the HTTP client |
 | `ats-links.test.ts` | Unit tests of `atsLinksOnPage` |
 | `ats-links.integration.test.ts` | `findSiteAtsLinks` through the fake web server: the synthetic `acme.example` site and a site that does not exist |
@@ -59,6 +59,10 @@ read by the same code as one added by hand. There is one address form per platfo
 | SmartRecruiters | `https://careers.smartrecruiters.com/{company}`; a vacancy `jobs.smartrecruiters.com/{company}/{id}` gives the same board |
 | Workable    | `https://apply.workable.com/{account}/`; the short vacancy link `/j/{shortcode}` does not contain the account - no finding |
 | CleverStaff | `https://cleverstaff.net/i/{alias}-vacancies`; a vacancy link `/i/vacancy-{id}` stays as it is - the parser learns the company alias with a separate request |
+
+Findings are merged by `boardKey`. For Ashby it ignores the letter case: Skelar's site links
+to `SKELAR`, the name gives `skelar`, and both are one board (22.12.2026). On other platforms
+the case stays, because it can matter there: on CleverStaff `MEV` exists and `mev` does not.
 
 ## Known ATSs without a parser
 
@@ -148,7 +152,9 @@ softgarden (only the old `softgarden.io` board: career site addresses rarely equ
 name - `engineering-crown`, `jobs-gfo-online`). The check "is there a board" is reading
 the board with the same parser as in a check: platforms answer 404 for a board that does
 not exist (checked 19.11.2026, Workable 20.11.2026), and BambooHR answers with a redirect
-to its own site, which the parser also takes as "no board". A Hurma page does not show
+to its own site, which the parser also takes as "no board". For Ashby a name without a
+board costs two requests: after the API's 404 the parser tries the board page
+([parsers README](../parsers/README.md#ashby)). A Hurma page does not show
 the company site (only the name and the logo), so a Hurma board found by name always
 stays "found by name - check". CleverStaff is not tried by name: the alias is
 case-sensitive (`MEV` exists, `mev` does not), and name variants are always lowercase.

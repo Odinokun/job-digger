@@ -53,7 +53,9 @@ project's MIT licence.
 | `responses/api.lever.co/v0/postings/leverdemo` | Lever Postings API, Lever's own demo site, `mode=json` (10 vacancies, 83 KB) | 18.11.2026 |
 | `responses/api.ashbyhq.com/posting-api/job-board/linear` | Ashby Job Postings API, the Linear board (33 vacancies, 468 KB - the API always returns descriptions) | 18.11.2026 |
 | `responses/nvidia.wd5.myworkdayjobs.com/wday/cxs/nvidia/NVIDIAExternalCareerSite/jobs` | Workday, the NVIDIA site, a POST with `searchText: "Warsaw"` - 11 vacancies, one page. The fake server does not read the request body, so it returns this file for any POST here | 18.11.2026 |
-| `responses/jobs.ashbyhq.com/linear` | The Ashby Linear board page for people, 26 KB of HTML: JavaScript draws the board, and the organization's site (`publicWebsite: linear.app`) is in the page's JSON | 19.11.2026 |
+| `responses/jobs.ashbyhq.com/linear` | The Ashby Linear board page for people, 26 KB of HTML: JavaScript draws the board, and the organization's site (`publicWebsite: linear.app`) and its 32 vacancies are in the page's JSON | 19.11.2026 |
+| `responses/jobs.ashbyhq.com/SKELAR` | The Ashby SKELAR board page, 64 KB: 98 vacancies in the page's JSON. The real API answers 404 for this board, so its API response is missing here on purpose | 22.12.2026 |
+| `responses/jobs.ashbyhq.com/stytch` | The Ashby Stytch board page without vacancies: `jobPostings` is an empty list | 22.12.2026 |
 | `responses/team.peopleforce.io/careers` | PeopleForce's own careers page, HTML (6 vacancies, one page) | 18.11.2026 |
 | `responses/webellian.peopleforce.io/careers` | Webellian's careers page on PeopleForce, `?page=1` - 10 of 23 vacancies, with a link to the next page | 18.11.2026 |
 | `responses/peopleforce.softconstruct.com/careers` | PeopleForce on the company's domain, SoftConstruct, `?page=1` - 10 of 215 vacancies (515 KB - a filter with hundreds of departments). Older markup: the "next" link has no `rel="next"` (task 5.13) | 21.11.2026 |

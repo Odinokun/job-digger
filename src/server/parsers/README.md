@@ -21,9 +21,9 @@ and with it Load more and dynamic loading.
 | `lever.ts`           | Lever: `readLever(sourceUrl, client)`, `leverSite`, `parseLeverPostings` |
 | `lever.test.ts`      | Unit tests of the Lever parser                   |
 | `lever.integration.test.ts` | `readLever` through the fake web server and a server with pages |
-| `ashby.ts`           | Ashby: `readAshby(sourceUrl, client)`, `ashbyBoard`, `parseAshbyJobs` |
+| `ashby.ts`           | Ashby: `readAshby(sourceUrl, client)`, `ashbyBoard`, `ashbyBoardUrl`, `parseAshbyJobs` (the API, JSON), `parseAshbyPage` (the board page, HTML) |
 | `ashby.test.ts`      | Unit tests of the Ashby parser                   |
-| `ashby.integration.test.ts` | `readAshby` through the fake web server, including a response over 5 MB |
+| `ashby.integration.test.ts` | `readAshby` through the fake web server, including a response over 5 MB and the board page after a 404 |
 | `workday.ts`         | Workday: `readWorkday(sourceUrl, client)`, `workdaySite`, `parseWorkdayJobs` |
 | `workday.test.ts`    | Unit tests of the Workday parser                 |
 | `workday.integration.test.ts` | `readWorkday` through the fake web server and a server with pages |
@@ -247,8 +247,24 @@ location is `location` followed by `secondaryLocations`, joined with commas. A v
 skip it, and it is not counted in `skipped`. An unknown board is a 404 `Not Found` (the
 documentation does not describe this, checked 18.11.2026).
 
+**After a 404, the board page.** The API also answers 404 for some live boards: SKELAR has
+about 100 vacancies on `jobs.ashbyhq.com/SKELAR` and is unknown to the API (22.12.2026, the
+documentation does not explain it). So after a 404 `readAshby` reads the board page. Any
+other API failure (403, 5xx, a timeout, not JSON) is returned as it is, so the page does not
+hide it. For a board that does not exist the page is a 404 too, that is `not-found`.
+
+`parseAshbyPage` takes `jobBoard.jobPostings` from the JSON in the page's script
+(`window.__appData = {...};`): the page draws its list from there. This structure is **not
+documented**. On four boards (Linear, OpenAI, Ashby, Sine Engineering, 1039 vacancies) the
+ids, titles and locations were the same as in the API. The page has no vacancy links, so they
+are built from the board name and the id, and the API has the same ones. This way a board can
+move between the API and the page without its vacancies becoming new. An empty `jobPostings`
+is a board without vacancies (Stytch), and a page without the list is `unreadable`.
+
 Checked on the real network (by hand, 18.11.2026): Linear - 33 vacancies, Ashby - 77, OpenAI
-- 838 and one skipped (an empty title), a board that does not exist - `not-found`.
+- 838 and one skipped (an empty title), a board that does not exist - `not-found`. With the
+board page (22.12.2026): SKELAR - 100, Linear - 33, Sine Engineering - 52, a board that does
+not exist - `not-found`.
 
 ## Workday
 
