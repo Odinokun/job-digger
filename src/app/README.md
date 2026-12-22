@@ -427,9 +427,12 @@ The Companies page keeps its own components next to it, in `companies/`:
   tracked in ..." (`canAddFinding` in [`lib/companies`](../lib/companies/README.md),
   task 5.08, `trackedIn` in `FoundPage`, filled in by `findPagesAction`): Save would
   refuse it with `source-taken` anyway.
-- `edit-company-dialog.tsx` - the Edit button and the edit modal; a client component.
+- `edit-company-dialog.tsx` - the Edit button and the edit modal; a client component. The
+  result of Save is handled exactly once, as in Add company: with a changed list of an
+  own page it starts a check, and a repeat would start another.
 - `edit-source-block.tsx` - `EditSourceBlock`, one existing career page in the Edit
-  modal, read as text or open for editing (see "Editing a company").
+  modal, read as text or open for editing, with Change list for an own page (see "Editing
+  a company").
 - `career-pages-field.tsx` - `CareerPagesField`, the list of new career pages shared by
   the Add and Edit modals (see "The career pages list").
 - `find-pages-dialog.tsx` - Find pages on every card (task 5.14; every card, not only
@@ -451,13 +454,15 @@ The Companies page keeps its own components next to it, in `companies/`:
   nor focus, so the `Tooltip.Trigger` wrapper holds the tooltip - and since the wrapper
   is focusable, the tooltip shows from the keyboard too. If a check started after the
   click, the server answers `check-running` and the same text appears as a toast.
-  `startsOnMount` is the first check of a freshly added company (task 5.09): the Add
-  modal closes at once, and the button in the new card starts by itself, once (a ref
-  guards against Strict Mode's double effect). If the card is not visible on the current
-  tab (the company was added from Not tracked), `companies-board.tsx` calls the same
-  action without a button. Whether there is anything to check comes from the Save
-  response (`firstCheck`): a company without tracked sources goes to Not tracked
-  unchecked.
+  `startsCheck` is a check without a click: the first one of a freshly added company
+  (task 5.09) or the one by a new list of an own page. The modal closes at once, and the
+  button in the card starts by itself, once (a ref guards against Strict Mode's double
+  effect). As it starts, `onCheckStarted` takes the request back: otherwise a card hidden
+  by the search and shown again would repeat the check, and a second change of the list
+  would start none. If the card is not visible on the current tab (the company was added
+  from Not tracked), `companies-board.tsx` calls the same action without a button. Whether
+  there is anything to check comes from the Save response (`firstCheck`): a company
+  without tracked sources goes to Not tracked unchecked.
 - `check-all-button.tsx` - Check all next to Add, only on the Tracked tab, and disabled
   when the tab is empty; a client component. It queues the sources and passes the state
   from its response to `useCheckStatus().track`, so the header indicator shows at once.
@@ -468,12 +473,15 @@ The Companies page keeps its own components next to it, in `companies/`:
   `findingNewPages` is set in the polled state the spinner turns inside the button
   itself. When the search ends, `companies-board.tsx` re-reads the shown rows, as after
   Check all (`isBusy` from `lib/checks/status-poller.ts`).
-- `own-page-dialog.tsx` - Read as list on an Unsupported page row and Change list on an
-  own page row (task 6.21); a client component. The dialog loads the page, shows up to
-  three groups of links in a `RadioGroup` (the most likely one selected) and saves the
-  chosen one as a recipe; then the board's `recipeApplied`: the row is replaced with a
-  fresh one, and a company that left the tab (Needs attention, Not tracked → Tracked)
-  disappears, as after Edit. The first check runs as after Add company.
+- `own-page-dialog.tsx` - Read as list on an Unsupported page row (task 6.21); a client
+  component. The dialog loads the page, shows its groups of links (the most likely one
+  selected) and saves the chosen one as a recipe; then the board's `recipeApplied`: the
+  row is replaced with a fresh one, and a company that left the tab (Needs attention, Not
+  tracked → Tracked) disappears, as after Edit. The first check runs as after Add company.
+- `own-page-groups.tsx` - `OwnPageGroups`, the choice shared by Read as list and Change
+  list in Edit: up to three groups of links in a `RadioGroup`, each with its first titles;
+  while the page loads or when there is nothing to choose, a text about it. A client
+  component.
 - `reference-only-checkbox.tsx` - the Link only checkbox on an Unsupported page row
   (task 6.17); a client component. The action returns the company row for the current
   tab; on Needs attention it can be `null`, and the company leaves the list, as after
@@ -1047,24 +1055,24 @@ added earlier, and without this it could not be labelled at all.
 after submission, so on a refusal (a bad address, a duplicate) the user would lose what
 they typed. The state resets when the modal opens, as in Add company.
 
-**The source id is part of the field name** (`sourceLabel.<id>`), not a separate
-parallel array: `FormData` does not guarantee that two arrays arrive with the same
-length, and a label could end up on someone else's source. The ids themselves are
+**The source id is part of the field name** (`sourceLabel.<id>`, `sourceList.<id>`), not
+a separate parallel array: `FormData` does not guarantee that two arrays arrive with the
+same length, and a label could end up on someone else's source. The ids themselves are
 untrusted input, and the query checks them.
 
-**The label of a source marked for removal is not sent.** The field becomes
-`isDisabled`, and a disabled field does not get into `FormData`, so there is no need to
-remove it from the form separately.
+**A source marked for removal sends only its id.** Its block has neither the label field
+nor the hidden ones, so there is nothing to remove from the form separately.
 
 **The source row on a company card** (UI audit, B1): at the top the platform or state,
 the label and the failure (its reason in red and the last success, `source-failure.tsx`;
 Edit shows the same next to each source); below it the address - always one line with "…", since with
-filters it can run to four or five lines; below that the source actions (Read as list,
-Change list, Link only) as one group. The full address is in the browser tooltip
-(`title`) and in full in the Edit modal. The gap between sources is bigger than inside a
-source. On the left of the footer there is one coloured badge (`cardStatusBadge`,
-`lib/companies/company-status.ts`); unread pages next to Checking or Has errors are
-plain text.
+filters it can run to four or five lines; below that, only under a page nothing can read,
+the source actions (Read as list, Link only) as one group. A page that works asks for
+nothing: its list is changed in Edit (task change-list-placement). The full address is in
+the browser tooltip (`title`) and in full in the Edit modal. The gap between sources is
+bigger than inside a source. On the left of the footer there is one coloured badge
+(`cardStatusBadge`, `lib/companies/company-status.ts`); unread pages next to Checking or
+Has errors are plain text.
 
 **Address refusal texts are shared by both modals** (`CompaniesPage.urlErrors`, mapped
 in `companies/url-errors.ts`): "Enter an address" does not depend on whether a company
@@ -1244,6 +1252,15 @@ label field with a visible "Label" label, a red Remove page button and Done. A r
 source stays in the list as a dashed block, struck through, with Undo. The red comes
 through `--button-fg`: `text-danger` alone loses to `color: var(--button-fg)` from the
 button's base class.
+
+**The list of an own page is changed in its open block** (task change-list-placement).
+Change list loads the page and shows its groups of links in place of the button, without a
+second window over the first. On the card the button stood on every page that works, as if
+the company needed something. The page is loaded on a press, not when the block opens:
+every loading is a request to the company's site. The list read now is selected, not the
+most likely one, or Save would change it for a person who only looked; choosing it again
+takes the change back. The new list is applied by Save like every other edit, so a closed
+block says "The list changes when you save", and then a check by it starts at once.
 
 **A placeholder only shows a format** (rule 4): `e.g. bosch.com` in address fields. The
 company name and the source label have no placeholder - "Bosch" and "Remote Canada"

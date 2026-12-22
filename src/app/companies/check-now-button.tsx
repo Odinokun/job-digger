@@ -21,9 +21,14 @@ interface CheckNowButtonProps {
   onChecked: (companyId: string, checked: CompanyListItem | null) => void;
   /**
    * Start the check at once, without a click: the first check of a freshly
-   * added company (task 5.09). Once in the button's lifetime.
+   * added company (task 5.09) or of a new list of an own page.
    */
-  startsOnMount?: boolean;
+  startsCheck?: boolean;
+  /**
+   * The check above has started, so the request is over. Otherwise a card shown
+   * again would repeat it, and a second change of the list would start nothing.
+   */
+  onCheckStarted?: () => void;
 }
 
 /**
@@ -36,7 +41,8 @@ export function CheckNowButton({
   companyId,
   tab,
   onChecked,
-  startsOnMount = false,
+  startsCheck = false,
+  onCheckStarted,
 }: CheckNowButtonProps) {
   const t = useTranslations("CompaniesPage");
   const showActionFailed = useActionFailedToast();
@@ -64,18 +70,25 @@ export function CheckNowButton({
   }
 
   // A ref, not effect dependencies: Strict Mode in development runs the effect
-  // twice, and without it the first check would go out as two requests.
+  // twice, and without it the check would go out as two requests. It is reset once
+  // the request is over, ready for the next one.
   const started = useRef(false);
   const latestCheck = useRef(check);
   useEffect(() => {
     latestCheck.current = check;
   });
   useEffect(() => {
-    if (startsOnMount && !started.current) {
+    if (!startsCheck) {
+      started.current = false;
+      return;
+    }
+
+    if (!started.current) {
       started.current = true;
       latestCheck.current();
+      onCheckStarted?.();
     }
-  }, [startsOnMount]);
+  }, [startsCheck, onCheckStarted]);
 
   const button = (
     <Button

@@ -3,11 +3,16 @@
 import { PencilToSquare, TrashBin } from "@gravity-ui/icons";
 import { Button, Input, Label, TextField } from "@heroui/react";
 import { useTranslations } from "next-intl";
+import { useRef, useState, useTransition } from "react";
 
 import { IconButton } from "@/app/components/icon-button";
+import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
 import type { CompanySource } from "@/lib/companies/company-list";
 import { knownAtsName } from "@/lib/companies/known-ats";
+import type { OwnPagePreview } from "@/server/companies/own-page";
 
+import { previewOwnPageAction } from "./actions";
+import { OwnPageGroups } from "./own-page-groups";
 import { SourceFailure } from "./source-failure";
 
 interface EditSourceBlockProps {
@@ -16,6 +21,12 @@ interface EditSourceBlockProps {
   /** The label as edited so far, sent with Save. */
   label: string;
   onLabelChange: (value: string) => void;
+  /**
+   * The list an own page should be read by after Save (the address prefix), or
+   * `null` while it stays as it is.
+   */
+  list: string | null;
+  onListChange: (prefix: string | null) => void;
   isOpen: boolean;
   onOpen: () => void;
   onDone: () => void;
@@ -32,14 +43,20 @@ interface EditSourceBlockProps {
  * Remove page and Done. A removed page stays in the list, struck through, with
  * Undo: nothing is deleted until Save.
  *
- * The label goes to Save whether the block is open or not: a closed block sends
- * it as a hidden field. A removed page sends no label, only its id.
+ * An own page also has Change list here, in case the site was redone or the
+ * wrong links were confirmed (task change-list-placement). On the card the
+ * button stood on every page that works, as if something had to be done.
+ *
+ * The label and a changed list go to Save whether the block is open or not: a
+ * closed block sends them as hidden fields. A removed page sends only its id.
  */
 export function EditSourceBlock({
   source,
   platformLabel,
   label,
   onLabelChange,
+  list,
+  onListChange,
   isOpen,
   onOpen,
   onDone,
@@ -48,8 +65,33 @@ export function EditSourceBlock({
   onRestore,
 }: EditSourceBlockProps) {
   const t = useTranslations("CompaniesPage.editCompany");
+  const tOwnPage = useTranslations("CompaniesPage.ownPage");
   const tShared = useTranslations("CompaniesPage");
+  const showActionFailed = useActionFailedToast();
+  // The block stays mounted when it closes, so a page is read once per window.
+  const [preview, setPreview] = useState<OwnPagePreview | null>(null);
+  const [isLoading, startLoading] = useTransition();
+  const listChoice = useRef<HTMLDivElement>(null);
   const platform = knownAtsName(source.url) ?? platformLabel;
+  const currentList = preview?.ok ? preview.current : null;
+
+  function loadLists() {
+    // The button gives way to the lists. Without a new place for its focus,
+    // React Aria would send it to the top of the window.
+    listChoice.current?.focus();
+
+    startLoading(async () => {
+      const result = await previewOwnPageAction(source.id);
+
+      if (!result.ok && result.problem !== "page-unavailable") {
+        // The source is gone or a parser reads it now - the list is out of date.
+        showActionFailed();
+        return;
+      }
+
+      setPreview(result);
+    });
+  }
 
   if (isRemoved) {
     return (
@@ -81,6 +123,11 @@ export function EditSourceBlock({
     </p>
   );
   const address = <p className="break-all text-muted">{source.url}</p>;
+  // Only a changed list: Save checks the company by it at once.
+  const listField =
+    list === null ? null : (
+      <input type="hidden" name={`sourceList.${source.id}`} value={list} />
+    );
 
   if (!isOpen) {
     return (
@@ -88,6 +135,9 @@ export function EditSourceBlock({
         <div className="min-w-0 flex-1 text-sm">
           {heading}
           {address}
+          {list === null ? null : (
+            <p className="mt-1 text-hint text-muted">{t("listNote")}</p>
+          )}
         </div>
         <IconButton
           size="sm"
@@ -99,9 +149,12 @@ export function EditSourceBlock({
           <PencilToSquare />
         </IconButton>
         <input type="hidden" name={`sourceLabel.${source.id}`} value={label} />
+        {listField}
       </li>
     );
   }
+
+  const canChoose = preview?.ok === true && preview.groups.length > 0;
 
   return (
     <li className="flex flex-col gap-3 rounded-lg border bg-surface-secondary p-3">
@@ -122,6 +175,38 @@ export function EditSourceBlock({
         <Label>{tShared("sourceLabel")}</Label>
         <Input />
       </TextField>
+      {source.platform === "own_page" ? (
+        <div
+          ref={listChoice}
+          role="group"
+          aria-label={tOwnPage("change")}
+          tabIndex={-1}
+          className="flex flex-col items-start gap-2"
+        >
+          {/* The button stays next to "could not be loaded": it tries again. */}
+          {isLoading || canChoose ? null : (
+            <Button
+              size="sm"
+              variant="secondary"
+              type="button"
+              onPress={loadLists}
+            >
+              {tOwnPage("change")}
+            </Button>
+          )}
+          {/* The list read now is selected, not the likely one: otherwise Save
+              would change it for a person who only looked. */}
+          <OwnPageGroups
+            isLoading={isLoading}
+            preview={preview}
+            value={list ?? currentList}
+            onChange={(prefix) =>
+              onListChange(prefix === currentList ? null : prefix)
+            }
+          />
+          {listField}
+        </div>
+      ) : null}
       <div className="flex items-center justify-between gap-2">
         {/* Removing is a dangerous action, so the button is red. It only marks
             the page: Save applies it, and Undo is there until then.

@@ -655,7 +655,8 @@ a "remote" note for `remote: true`. `hybrid` is not shown.
 Task 6.21. A company page that no platform recognised (`unsupported`) is read once a person
 confirms which links on it are vacancies: the Read as list button on the company card. The
 recipe is the prefix of the vacancy addresses, `career_sources.vacancy_link_prefix`; the
-source's platform becomes `own_page`.
+source's platform becomes `own_page`. Later, Change list in the Edit modal replaces the
+recipe.
 
 **Why the address shape and not CSS classes.** Site builders change classes after every
 publish (Framer - `framer-1wbyw24`), while vacancy addresses stay. The recipe

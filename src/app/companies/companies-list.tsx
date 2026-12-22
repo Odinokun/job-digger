@@ -21,10 +21,11 @@ interface CompaniesListProps {
   onLoadMore: () => void;
   onSaved: (companyId: string, saved: CompanyListItem | null) => void;
   onDeleted: (companyId: string) => void;
-  /** An own page got a recipe (task 6.21) - like a new company. */
+  /** An own page got a recipe (task 6.21) or another list - like a new company. */
   onRecipeApplied: (company: CompanyListItem | null, companyId: string) => void;
-  /** A new company whose card starts the first check by itself. */
+  /** The company whose card starts the first check by itself. */
   firstCheckId: string | null;
+  onFirstCheckStarted: () => void;
   emptyLabel: string;
   /** A heading above the list hidden from sight - the tab name. */
   heading: string;
@@ -51,6 +52,7 @@ export function CompaniesList({
   onDeleted,
   onRecipeApplied,
   firstCheckId,
+  onFirstCheckStarted,
   emptyLabel,
   heading,
   loadMoreLabel,
@@ -81,6 +83,7 @@ export function CompaniesList({
               company={company}
               tab={tab}
               startsCheck={company.id === firstCheckId}
+              onCheckStarted={onFirstCheckStarted}
               // The status describes the state of the page search, so it only
               // makes sense where the company is not tracked yet. The company,
               // not the tab: Needs attention mixes both.

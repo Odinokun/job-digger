@@ -186,8 +186,10 @@ export function CompaniesBoard({
     [narrow],
   );
 
-  // A new company whose card should start the first check by itself (task 5.09).
+  // The company whose card should start the first check by itself: a new one (task
+  // 5.09) or one whose own page got a list. The card clears it as the check starts.
   const [firstCheckId, setFirstCheckId] = useState<string | null>(null);
+  const clearFirstCheck = useCallback(() => setFirstCheckId(null), []);
   const showActionFailed = useActionFailedToast();
   const { status } = useCheckStatus();
   const isCheckRunning = status !== null && isBusy(status);
@@ -304,15 +306,11 @@ export function CompaniesBoard({
         return;
       }
 
-      // A card that stayed in the list starts the first check by itself (on All a
-      // tracked company is in the list too), if it matches the search and the filters;
-      // otherwise the check starts from here.
-      const isShown =
-        added !== null &&
-        (tab === "tracked" || tab === "all") &&
-        matches(added);
-
-      if (isShown) {
+      // A card that is in the list starts the check by itself and shows the result, on
+      // Needs attention too: a list of an own page that stopped working is changed
+      // there, and the card would keep the old failure. Otherwise the check starts
+      // from here.
+      if (added !== null && matches(added)) {
         setFirstCheckId(firstCheck);
         return;
       }
@@ -338,11 +336,12 @@ export function CompaniesBoard({
   );
 
   /**
-   * Read as list saved a recipe: the company row is replaced with a fresh one,
-   * and if the company left the tab (Needs attention, Not tracked → Tracked),
-   * the card disappears. `addRow` does not fit here: it is for a new company not
-   * yet in the list, and removes nothing on `null` - the card stayed with the
-   * unread-page note until a reload. The first check runs as after Add company.
+   * Read as list or Change list in Edit saved a recipe: the company row is
+   * replaced with a fresh one, and if the company left the tab (Needs attention,
+   * Not tracked → Tracked), the card disappears. `addRow` does not fit here: it is
+   * for a new company not yet in the list, and removes nothing on `null` - the card
+   * stayed with the unread-page note until a reload. The first check runs as after
+   * Add company.
    */
   const recipeApplied = useCallback(
     (company: CompanyListItem | null, companyId: string) => {
@@ -454,6 +453,7 @@ export function CompaniesBoard({
         onDeleted={removeRow}
         onRecipeApplied={recipeApplied}
         firstCheckId={firstCheckId}
+        onFirstCheckStarted={clearFirstCheck}
         emptyLabel={emptyLabel}
         heading={listHeading}
         loadMoreLabel={loadMoreLabel}

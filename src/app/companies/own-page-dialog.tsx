@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Button,
-  Description,
-  Modal,
-  Radio,
-  RadioGroup,
-  Spinner,
-  useOverlayState,
-} from "@heroui/react";
+import { Button, Modal, useOverlayState } from "@heroui/react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
@@ -19,9 +11,10 @@ import type {
   CompanyListItem,
   CompanySource,
 } from "@/lib/companies/company-list";
-import type { LinkGroup } from "@/server/parsers/own-page";
+import type { OwnPagePreview } from "@/server/companies/own-page";
 
 import { applyOwnPageRecipeAction, previewOwnPageAction } from "./actions";
+import { OwnPageGroups } from "./own-page-groups";
 
 interface OwnPageDialogProps {
   companyId: string;
@@ -34,18 +27,12 @@ interface OwnPageDialogProps {
   onApplied: (company: CompanyListItem | null, companyId: string) => void;
 }
 
-/** How many names of a group the dialog shows: the rest is "and N more". */
-const TITLES_SHOWN = 4;
-
 /**
- * Read as list on a company's own page row (task 6.21): the dialog loads the
- * page and offers up to three groups of repeating links, the most likely one
- * selected. The user confirms which links are vacancies, and the prefix of their
- * addresses becomes the page's recipe. For a page we already read (`own_page`)
- * the same button changes the recipe - in case the site was redone.
- *
- * It shows exactly what the site's server returned: a filter after `#` or in
- * JavaScript is ignored by the server, and the names make that obvious at once.
+ * Read as list on the row of a page nothing can read (task 6.21): the dialog
+ * loads the page and offers its groups of links, the most likely one selected.
+ * The user confirms which links are vacancies, and the prefix of their addresses
+ * becomes the page's recipe. A page that has a recipe changes it in Edit
+ * (`edit-source-block.tsx`).
  */
 export function OwnPageDialog({
   companyId,
@@ -57,31 +44,28 @@ export function OwnPageDialog({
   const tCommon = useTranslations("Common");
   const showActionFailed = useActionFailedToast();
   const overlay = useOverlayState();
-  const [groups, setGroups] = useState<LinkGroup[] | null>(null);
+  const [preview, setPreview] = useState<OwnPagePreview | null>(null);
   const [prefix, setPrefix] = useState<string | null>(null);
-  const [problem, setProblem] = useState<"page-unavailable" | null>(null);
   const [isLoading, startLoading] = useTransition();
   const [isSaving, startSaving] = useTransition();
 
   function openDialog() {
-    setGroups(null);
+    setPreview(null);
     setPrefix(null);
-    setProblem(null);
     overlay.open();
 
     startLoading(async () => {
       const result = await previewOwnPageAction(source.id);
 
-      if (result.ok) {
-        setGroups(result.groups);
-        setPrefix(result.groups[0]?.prefix ?? null);
-      } else if (result.problem === "page-unavailable") {
-        setProblem("page-unavailable");
-      } else {
+      if (!result.ok && result.problem !== "page-unavailable") {
         // The source is gone or a parser reads it now - the list is out of date.
         overlay.close();
         showActionFailed();
+        return;
       }
+
+      setPreview(result);
+      setPrefix(result.ok ? (result.groups[0]?.prefix ?? null) : null);
     });
   }
 
@@ -109,7 +93,7 @@ export function OwnPageDialog({
   return (
     <>
       <Button size="sm" variant="tertiary" onPress={openDialog}>
-        {source.platform === "own_page" ? t("change") : t("open")}
+        {t("open")}
       </Button>
 
       <Modal.Backdrop isOpen={overlay.isOpen} onOpenChange={overlay.setOpen}>
@@ -126,46 +110,12 @@ export function OwnPageDialog({
               <p className="font-mono text-sm break-all text-muted">
                 {source.url}
               </p>
-              {isLoading ? (
-                <p className="flex items-center gap-2 text-sm text-muted">
-                  <Spinner color="current" size="sm" />
-                  {t("loading")}
-                </p>
-              ) : problem === "page-unavailable" ? (
-                <p role="alert" className="text-sm text-danger">
-                  {t("unavailable")}
-                </p>
-              ) : groups === null ? null : groups.length === 0 ? (
-                <p className="text-sm text-muted">{t("nothing")}</p>
-              ) : (
-                <RadioGroup
-                  aria-label={t("choose")}
-                  value={prefix}
-                  onChange={setPrefix}
-                >
-                  <p className="text-sm text-muted">{t("choose")}</p>
-                  {groups.map((group) => (
-                    <Radio key={group.prefix} value={group.prefix}>
-                      <Radio.Content>
-                        <Radio.Control>
-                          <Radio.Indicator />
-                        </Radio.Control>
-                        {t("links", { count: group.vacancies.length })}
-                      </Radio.Content>
-                      <Description>
-                        {/* Names are text from another site, shown only as text. */}
-                        {group.vacancies
-                          .slice(0, TITLES_SHOWN)
-                          .map((vacancy) => vacancy.title)
-                          .join(" · ")}
-                        {group.vacancies.length > TITLES_SHOWN
-                          ? ` ${t("more", { count: group.vacancies.length - TITLES_SHOWN })}`
-                          : null}
-                      </Description>
-                    </Radio>
-                  ))}
-                </RadioGroup>
-              )}
+              <OwnPageGroups
+                isLoading={isLoading}
+                preview={preview}
+                value={prefix}
+                onChange={setPrefix}
+              />
             </Modal.Body>
 
             <Modal.Footer>
