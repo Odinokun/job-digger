@@ -80,6 +80,10 @@ itself even on the first page.
   in task 6.13, and it was kept as it is
   ([decision](../../../tasks/6.13-check-now-via-queue.md)). Check now is not recorded in
   History.
+- On Vercel a Server Action gets 300 s, which is both the default and the maximum on Hobby
+  ([docs](https://vercel.com/docs/functions/configuring-functions/duration)), so the page
+  sets no `maxDuration`. The longest list the default vacancy limit allows, 500 PeopleForce
+  vacancies, is 50 pages 2 s apart, about 100 s.
 
 ## Check all
 
