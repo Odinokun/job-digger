@@ -148,7 +148,9 @@ softgarden (only the old `softgarden.io` board: career site addresses rarely equ
 name - `engineering-crown`, `jobs-gfo-online`). The check "is there a board" is reading
 the board with the same parser as in a check: platforms answer 404 for a board that does
 not exist (checked 19.11.2026, Workable 20.11.2026), and BambooHR answers with a redirect
-to its own site, which the parser also takes as "no board". A Hurma page does not show
+to its own site, which the parser also takes as "no board". For Ashby a name without a
+board costs two requests: after the API's 404 the parser tries the board page
+([parsers README](../parsers/README.md#ashby)). A Hurma page does not show
 the company site (only the name and the logo), so a Hurma board found by name always
 stays "found by name - check". CleverStaff is not tried by name: the alias is
 case-sensitive (`MEV` exists, `mev` does not), and name variants are always lowercase.

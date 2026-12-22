@@ -6,6 +6,7 @@ import type { HttpClient } from "../http/client.ts";
 import {
   collectVacancies,
   fetchJson,
+  fetchText,
   isRecord,
   isWebUrl,
   UNREADABLE,
@@ -193,6 +194,10 @@ export const ASHBY_MAX_BYTES = 30 * 1024 * 1024;
  * Vacancies of a career source on Ashby: the board name from the address, one
  * Job Postings API request and parsing. An address without an Ashby board is
  * `unreadable` without a request.
+ *
+ * The API answers 404 for some live boards (SKELAR, 22.12.2026; the reason is not
+ * documented), so after a 404 the board page is read. Any other API failure is
+ * returned as it is, so the page does not hide it.
  */
 export async function readAshby(
   sourceUrl: string,
@@ -210,5 +215,15 @@ export async function readAshby(
     { maxBytes: ASHBY_MAX_BYTES },
   );
 
-  return fetched.ok ? parseAshbyJobs(fetched.answer) : fetched;
+  if (fetched.ok) {
+    return parseAshbyJobs(fetched.answer);
+  }
+
+  if (fetched.error.reason !== "not-found") {
+    return fetched;
+  }
+
+  const page = await fetchText(client, ashbyBoardUrl(board));
+
+  return page.ok ? parseAshbyPage(page.body, board) : page;
 }
