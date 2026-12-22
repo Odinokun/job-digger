@@ -76,7 +76,7 @@ Screens: **Jobs** (Unread / Read / Favorites / All), **Companies** (Tracked / No
 - **Documentation changes together with the code, not later.** Any change or new feature also means editing the docs: `CLAUDE.md`, the root `README.md`, the README next to the code. Before every commit, check that none of them has become untrue.
 - **No duplication.** Every fact lives in one place. Elsewhere, link to it instead of copying it.
 - **Every code file is mentioned in the README next to it.** `src/readme-coverage.test.ts` checks this: for every `.ts`/`.tsx` in `src/` it finds the nearest README up the tree, and the file must be mentioned there by its path relative to that README's folder, or by name if the name is unique there. A new file without a mention makes `npm test` red. Only the mention is checked, not whether the description is true.
-- **There is no separate plan.** The technical plan in `docs/` existed during development and moved into the code, the tests, `CLAUDE.md` and the READMEs (task [remove-docs-plan](tasks/remove-docs-plan.md)); its last version is the `plan-v1.4.0` tag. Rules that are not in the code yet (stage 7) live in their task files and move into a README together with the code.
+- **There is no separate plan.** The technical plan in `docs/` existed during development and moved into the code, the tests, `CLAUDE.md` and the READMEs (task [remove-docs-plan](tasks/remove-docs-plan.md)); its last version is the `plan-v1.4.0` tag.
 - **Where documentation grows:** `CLAUDE.md` for rules and orientation, the README in each folder for the details of that part of the code. New documentation files go next to what they describe, not into a shared folder.
 
 ## Language
