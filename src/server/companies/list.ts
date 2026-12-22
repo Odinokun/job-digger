@@ -126,7 +126,7 @@ function tabCondition(db: NodePgDatabase, tab: CompaniesTab): SQL {
  * The same rules on the client are in `matchesCompanyFilters`.
  */
 const FILTER_SOURCES: Record<CompaniesFilter, SQL | undefined> = {
-  // The mark stays on a page that got a recipe later, hence the platform too.
+  // The mark is cleared once a page is read; the platform is here as a safeguard.
   "link-only": and(
     eq(careerSources.platform, "unsupported"),
     eq(careerSources.isReferenceOnly, true),
