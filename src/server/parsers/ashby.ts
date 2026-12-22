@@ -54,6 +54,11 @@ function decoded(segment: string): string {
   }
 }
 
+/** The address of the board page people see. */
+export function ashbyBoardUrl(board: string): string {
+  return `https://${BOARD_HOST}/${encodeURIComponent(board)}`;
+}
+
 /**
  * Vacancies from the `GET /posting-api/job-board/{name}` response - an object
  * with `jobs`.
@@ -115,6 +120,64 @@ const toVacancy: ReadVacancy = (job) => {
     location: places.length === 0 ? null : places.join(", "),
   };
 };
+
+/**
+ * Vacancies from the board page people see (`ashbyBoardUrl`): its JavaScript
+ * draws the list from `jobBoard.jobPostings` in the page's data. The structure is
+ * not documented; it was compared with the API on real boards (22.12.2026).
+ *
+ * The fields are renamed to the API's and read by the same rules. The page gives
+ * no link, so it is built from the board and the id - the API gives the same one.
+ * There is no `isListed` either: the page holds only what the board shows.
+ *
+ * A board without vacancies has an empty `jobPostings`. A page without the list
+ * is `unreadable`, never an empty board.
+ */
+export function parseAshbyPage(html: string, board: string): ParseResult {
+  const data = pageData(html);
+  const jobBoard = isRecord(data) ? data.jobBoard : null;
+
+  if (!isRecord(jobBoard) || !Array.isArray(jobBoard.jobPostings)) {
+    return UNREADABLE;
+  }
+
+  return collectVacancies(jobBoard.jobPostings, (posting) =>
+    toVacancy({
+      id: posting.id,
+      title: posting.title,
+      jobUrl: `${ashbyBoardUrl(board)}/${posting.id}`,
+      location: posting.locationName,
+      secondaryLocations: Array.isArray(posting.secondaryLocations)
+        ? posting.secondaryLocations.map((place) => ({
+            location: isRecord(place) ? place.locationName : null,
+          }))
+        : [],
+    }),
+  );
+}
+
+/** What the page's script puts its data into. */
+const PAGE_DATA = "window.__appData = ";
+
+/**
+ * The page's data, or `null` if it is not there. It is JSON on one line, and JSON
+ * has no line breaks inside, so the first `;` at the end of a line closes it.
+ */
+function pageData(html: string): unknown {
+  const marker = html.indexOf(PAGE_DATA);
+  const start = marker + PAGE_DATA.length;
+  const end = html.indexOf(";\n", start);
+
+  if (marker === -1 || end === -1) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(html.slice(start, end));
+  } catch {
+    return null;
+  }
+}
 
 /**
  * The Ashby API response size limit. Ashby returns all of a board's vacancies

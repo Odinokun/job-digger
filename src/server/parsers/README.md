@@ -21,7 +21,7 @@ and with it Load more and dynamic loading.
 | `lever.ts`           | Lever: `readLever(sourceUrl, client)`, `leverSite`, `parseLeverPostings` |
 | `lever.test.ts`      | Unit tests of the Lever parser                   |
 | `lever.integration.test.ts` | `readLever` through the fake web server and a server with pages |
-| `ashby.ts`           | Ashby: `readAshby(sourceUrl, client)`, `ashbyBoard`, `parseAshbyJobs` |
+| `ashby.ts`           | Ashby: `readAshby(sourceUrl, client)`, `ashbyBoard`, `ashbyBoardUrl`, `parseAshbyJobs` (the API, JSON), `parseAshbyPage` (the board page, HTML) |
 | `ashby.test.ts`      | Unit tests of the Ashby parser                   |
 | `ashby.integration.test.ts` | `readAshby` through the fake web server, including a response over 5 MB |
 | `workday.ts`         | Workday: `readWorkday(sourceUrl, client)`, `workdaySite`, `parseWorkdayJobs` |
