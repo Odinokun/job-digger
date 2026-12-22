@@ -318,6 +318,14 @@ and here.
   every query would cross the Atlantic. Hobby allows a single region, and `vercel.json`
   overrides the region in the project settings
   ([docs](https://vercel.com/docs/functions/configuring-functions/region)).
+- **Monthly limits.** Hobby includes 4 hours of active CPU and 360 GB-hours of memory a
+  month. Over that Vercel pauses the deployments, in most cases until 30 days have passed
+  ([docs](https://vercel.com/docs/functions/usage-and-pricing)). The 36 checks of
+  13-22.12.2026, almost all of them with 190-198 sources, ran for 55 minutes in total. At
+  that pace a month of checks takes under 3 hours of CPU even if it were busy all the time,
+  and about 6 GB-hours of memory (task 7.05). The real numbers are on the Usage page of the
+  Vercel dashboard. How a single check fits in one function:
+  [queue README](src/server/queue/README.md#draining-on-vercel).
 - **The build command** applies the migrations before `next build`
   ([Migrations on Neon](src/server/db/README.md#migrations-on-neon), task 7.14).
 - **Every environment variable is set for Production only** (the list is

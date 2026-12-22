@@ -212,6 +212,16 @@ and a function lives only while it serves a request (task 7.03). The queue is ru
   sets `maxDuration = 300`. `drainQueue` claims new tasks for `CLAIM_FOR_MS` (4 min) and
   waits for running ones until `WAIT_FOR_MS` (4.5 min). A task still running then is left
   behind: if Vercel stops it, `recoverStaleTasks` brings it back.
+- **A check fits in one handler** (task 7.05). Its length is set by the busiest host, not by
+  the number of sources: requests to one host start at least 2 s apart
+  ([`http/README.md`](../http/README.md)), so 45 Workable sources take about 90 s whatever
+  the rest do. Online, the 34 checks of 190-198 sources on 13-22.12.2026 took 87-118 s, and
+  none was cut short. One handler has time for about 120 requests to one host; past that the
+  queue restarts itself.
+- **Memory.** A Hobby function gets 2 GB
+  ([docs](https://vercel.com/docs/functions/limitations)). Five Ashby responses of 29 MB,
+  close to the limit for one response, read and parsed at the same time peak at 0.8 GB
+  (measured locally, 22.12.2026).
 - **A step** is the same as in the worker loop - `recoverStaleTasks`, `finalizeRuns`, claims
   for the free slots - plus renewing the [lease](#lease). A lost lease ends the pass. Queued
   tasks that cannot be claimed because the shared limit is taken by stuck `running` tasks
