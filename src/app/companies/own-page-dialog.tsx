@@ -32,7 +32,8 @@ interface OwnPageDialogProps {
  * loads the page and offers its groups of links, the most likely one selected.
  * The user confirms which links are vacancies, and the prefix of their addresses
  * becomes the page's recipe. A page that has a recipe changes it in Edit
- * (`edit-source-block.tsx`).
+ * (`edit-source-block.tsx`), and one marked "Link only" has no button until the
+ * mark is taken off.
  */
 export function OwnPageDialog({
   companyId,

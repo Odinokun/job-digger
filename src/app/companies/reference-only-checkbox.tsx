@@ -26,7 +26,8 @@ interface ReferenceOnlyCheckboxProps {
  * When ticked, the page stays on the card as a link but does not count as
  * unread: it leaves Needs attention and the "N pages not read" badge. A checkbox,
  * not a button, because this is a state that is visible and can be undone, not a
- * one-off action.
+ * one-off action. Read as list next to it is there only while the box is empty
+ * (task read-as-list-link-only).
  *
  * The action returns the company row for the current tab; on Needs attention it
  * can be `null`, and the list removes the company, as after Edit.
@@ -64,7 +65,9 @@ export function ReferenceOnlyCheckbox({
       isDisabled={isPending}
       onChange={save}
     >
-      <Checkbox.Content>
+      {/* As tall as the Read as list button (`h-9 md:h-8`): the row keeps its
+          height when the button goes, and the label is easier to tap. */}
+      <Checkbox.Content className="min-h-9 md:min-h-8">
         <Checkbox.Control>
           <Checkbox.Indicator />
         </Checkbox.Control>
