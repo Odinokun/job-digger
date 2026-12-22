@@ -130,21 +130,26 @@ export function CompanyCard({
                     (task 6.21) or kept as a link (6.17). Only such a page has
                     actions here: a page that works asks for nothing, so the
                     list of an own page is changed in Edit (task
-                    change-list-placement). */}
+                    change-list-placement). A page kept as a link does not
+                    offer to be read (task read-as-list-link-only). The checkbox
+                    comes first, so it stays under the pointer when the button
+                    goes. */}
                 {source.platform === "unsupported" ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
-                    <OwnPageDialog
-                      companyId={company.id}
-                      source={source}
-                      tab={tab}
-                      onApplied={onRecipeApplied}
-                    />
                     <ReferenceOnlyCheckbox
                       companyId={company.id}
                       source={source}
                       tab={tab}
                       onSaved={onSaved}
                     />
+                    {source.isReferenceOnly ? null : (
+                      <OwnPageDialog
+                        companyId={company.id}
+                        source={source}
+                        tab={tab}
+                        onApplied={onRecipeApplied}
+                      />
+                    )}
                   </div>
                 ) : null}
               </li>

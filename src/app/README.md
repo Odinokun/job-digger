@@ -473,11 +473,12 @@ The Companies page keeps its own components next to it, in `companies/`:
   `findingNewPages` is set in the polled state the spinner turns inside the button
   itself. When the search ends, `companies-board.tsx` re-reads the shown rows, as after
   Check all (`isBusy` from `lib/checks/status-poller.ts`).
-- `own-page-dialog.tsx` - Read as list on an Unsupported page row (task 6.21); a client
-  component. The dialog loads the page, shows its groups of links (the most likely one
-  selected) and saves the chosen one as a recipe; then the board's `recipeApplied`: the
-  row is replaced with a fresh one, and a company that left the tab (Needs attention, Not
-  tracked → Tracked) disappears, as after Edit. The first check runs as after Add company.
+- `own-page-dialog.tsx` - Read as list on an Unsupported page row (task 6.21), unless the
+  page is marked Link only; a client component. The dialog loads the page, shows its
+  groups of links (the most likely one selected) and saves the chosen one as a recipe;
+  then the board's `recipeApplied`: the row is replaced with a fresh one, and a company
+  that left the tab (Needs attention, Not tracked → Tracked) disappears, as after Edit.
+  The first check runs as after Add company.
 - `own-page-groups.tsx` - `OwnPageGroups`, the choice shared by Read as list and Change
   list in Edit: up to three groups of links in a `RadioGroup`, each with its first titles;
   while the page loads or when there is nothing to choose, a text about it. A client
@@ -1067,12 +1068,15 @@ nor the hidden ones, so there is nothing to remove from the form separately.
 the label and the failure (its reason in red and the last success, `source-failure.tsx`;
 Edit shows the same next to each source); below it the address - always one line with "…", since with
 filters it can run to four or five lines; below that, only under a page nothing can read,
-the source actions (Read as list, Link only) as one group. A page that works asks for
-nothing: its list is changed in Edit (task change-list-placement). The full address is in
-the browser tooltip (`title`) and in full in the Edit modal. The gap between sources is
-bigger than inside a source. On the left of the footer there is one coloured badge
-(`cardStatusBadge`, `lib/companies/company-status.ts`); unread pages next to Checking or
-Has errors are plain text.
+the source actions (Link only, Read as list) as one group. A page kept as a link does not
+offer to be read: ticking Link only removes the button (task read-as-list-link-only). The
+checkbox comes first and is as tall as the button, so it does not move when the button
+goes. A page that works asks for nothing: its list is changed in Edit (task
+change-list-placement). The full address is in the browser tooltip (`title`) and in full
+in the Edit modal. The gap between sources is bigger than inside a source. On the left of
+the footer there is one coloured badge (`cardStatusBadge`,
+`lib/companies/company-status.ts`); unread pages next to Checking or Has errors are plain
+text.
 
 **Address refusal texts are shared by both modals** (`CompaniesPage.urlErrors`, mapped
 in `companies/url-errors.ts`): "Enter an address" does not depend on whether a company

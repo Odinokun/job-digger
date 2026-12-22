@@ -74,17 +74,35 @@ test("adds a company from one address, edits it and deletes it", async ({
   // and it stops counting as unread. The click goes to the label: HeroUI hides the
   // `<input>` itself under the drawn checkmark.
   const card = companyCard(page, "Bosch Group");
+  const linkOnly = card.getByRole("checkbox", { name: "Link only" });
+  const linkOnlyLabel = card.getByText("Link only", { exact: true });
+  const readAsList = card.getByRole("button", { name: "Read as list" });
   await expect(card).toContainText("1 page not read");
-  await card.getByText("Link only", { exact: true }).click();
-  await expect(card.getByRole("checkbox", { name: "Link only" })).toBeChecked();
-  await expect(card).not.toContainText("page not read");
+  await expect(readAsList).toBeVisible();
+  const labelPlace = await linkOnlyLabel.boundingBox();
 
+  await linkOnlyLabel.click();
+  await expect(linkOnly).toBeChecked();
+  await expect(card).not.toContainText("page not read");
+  // A page kept as a link does not offer to be read (task read-as-list-link-only),
+  // and the checkbox stays under the pointer when the button next to it goes.
+  await expect(readAsList).toHaveCount(0);
+  expect(await linkOnlyLabel.boundingBox()).toEqual(labelPlace);
+
+  // Without the mark the page can be read again. The checkbox is disabled until the
+  // previous change is saved, and a click on its label would be lost.
+  await expect(linkOnly).toBeEnabled();
+  await linkOnlyLabel.click();
+  await expect(linkOnly).not.toBeChecked();
+  await expect(readAsList).toBeVisible();
+
+  await expect(linkOnly).toBeEnabled();
+  await linkOnlyLabel.click();
+  await expect(linkOnly).toBeChecked();
+  await expect(linkOnly).toBeEnabled();
   await page.reload();
-  await expect(
-    companyCard(page, "Bosch Group").getByRole("checkbox", {
-      name: "Link only",
-    }),
-  ).toBeChecked();
+  await expect(linkOnly).toBeChecked();
+  await expect(readAsList).toHaveCount(0);
 
   // Deleting - only after confirmation.
   await companyCard(page, "Bosch Group")

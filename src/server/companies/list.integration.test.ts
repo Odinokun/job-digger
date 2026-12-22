@@ -591,7 +591,7 @@ describe("company filters", () => {
       { ...FAILED, isTracked: false },
     ]);
     await insertWithSources(user.id, "Unread", [UNSUPPORTED]);
-    // The mark stayed after the page got a recipe: the page is read now.
+    // A page we read never has the mark; the filter would skip it even if it had.
     await insertWithSources(user.id, "Recipe", [
       { platform: "own_page", isReferenceOnly: true },
     ]);

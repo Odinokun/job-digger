@@ -137,11 +137,12 @@ search. The All tab is `tabCondition` without a condition; its number in
 joined with `and`: every filter needs a source of its own, not one source for all. So Link
 only with Unsupported page finds a company that has both kinds of page. `errors` is the
 rule of the Has errors badge, where one failure is enough; Needs attention needs two.
-`link-only` and `unsupported` split the unread pages by the Link only mark. The mark stays
-on a page that got a recipe later, so `link-only` also asks for the platform. As with the
-search, the cursor does not depend on them, and the client repeats the rules in
-`matchesCompanyFilters`. With `query` or `filters`, `countCompaniesByTab` counts only the
-companies found; the page asks for the full numbers separately.
+`link-only` and `unsupported` split the unread pages by the Link only mark. A page that
+gets a parser or a recipe loses the mark; `link-only` asks for the platform too, so a mark
+left on such a page by mistake would not count. As with the search, the cursor does not
+depend on them, and the client repeats the rules in `matchesCompanyFilters`. With `query`
+or `filters`, `countCompaniesByTab` counts only the companies found; the page asks for the
+full numbers separately.
 
 **`findCompanyInTab` reads one row separately.** After saving in the Edit modal or adding a
 company, the list replaces exactly that row without re-reading the loaded batches. `null`
