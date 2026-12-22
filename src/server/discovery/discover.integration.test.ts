@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { fileURLToPath } from "node:url";
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -23,9 +25,9 @@ afterAll(async () => {
   await fakeWeb.close();
 });
 
-function client(): HttpClient {
+function client(origin = fakeWeb.origin): HttpClient {
   return createHttpClient({
-    fakeOrigin: fakeWeb.origin,
+    fakeOrigin: origin,
     limiter: noLimits,
     sleep: async () => {},
     timeoutMs: 1000,
@@ -140,6 +142,44 @@ describe("discoverSources", () => {
         ownership: null,
       },
     ]);
+  });
+
+  it("keeps one finding of an Ashby board linked in upper case", async () => {
+    // The site of Skelar links to the board `SKELAR`, its name gives `skelar`,
+    // and Ashby answers both with the same board (22.12.2026). An own server,
+    // because the case of a saved response's file name matters on Linux only.
+    const board = `<script>\nwindow.__appData = {"jobBoard":{"jobPostings":[{"id":"1","title":"Engineer"}]}};\n</script>`;
+    const pages: Record<string, string> = {
+      "/acme.example/": `<a href="https://jobs.ashbyhq.com/ACME">Careers</a>`,
+      "/jobs.ashbyhq.com/ACME": board,
+      "/jobs.ashbyhq.com/acme": board,
+    };
+    const server = createServer((request, response) => {
+      const body = pages[request.url ?? ""];
+      response.writeHead(body === undefined ? 404 : 200);
+      response.end(body ?? "");
+    });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    const { port } = server.address() as AddressInfo;
+
+    try {
+      expect(
+        await discoverSources(
+          { siteUrl: "https://acme.example", name: "Acme" },
+          client(`http://127.0.0.1:${port}`),
+        ),
+      ).toEqual([
+        {
+          url: "https://jobs.ashbyhq.com/ACME",
+          platform: "ashby",
+          via: "site",
+          trial: { kind: "read", vacancies: 1, more: false },
+          ownership: null,
+        },
+      ]);
+    } finally {
+      await new Promise((done) => server.close(done));
+    }
   });
 
   it("searches by name alone when there is no site", async () => {

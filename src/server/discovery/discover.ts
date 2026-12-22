@@ -98,10 +98,10 @@ export async function discoverCompany(
   ]);
   const fromSite = onSite ?? [];
 
-  const seen = new Set(fromSite.map((finding) => finding.url));
+  const seen = new Set(fromSite.map((finding) => boardKey(finding)));
   const fromName: Finding[] = await Promise.all(
     byName
-      .filter((board) => !seen.has(board.url))
+      .filter((board) => !seen.has(boardKey(board)))
       .map(async (board) => ({
         url: board.url,
         platform: board.platform,

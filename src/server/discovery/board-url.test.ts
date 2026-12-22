@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { boardUrlOf } from "./board-url.ts";
+import { boardKey, boardUrlOf } from "./board-url.ts";
 
 describe("boardUrlOf", () => {
   // The company site leads not only to the board itself but also to a single
@@ -108,5 +108,30 @@ describe("boardUrlOf", () => {
   it("ignores what is not a web address", () => {
     expect(boardUrlOf("mailto:jobs@acme.example")).toBeNull();
     expect(boardUrlOf("not a url")).toBeNull();
+  });
+});
+
+describe("boardKey", () => {
+  it("ignores letter case on Ashby", () => {
+    expect(
+      boardKey({ url: "https://jobs.ashbyhq.com/SKELAR", platform: "ashby" }),
+    ).toBe(
+      boardKey({ url: "https://jobs.ashbyhq.com/skelar", platform: "ashby" }),
+    );
+  });
+
+  it("keeps letter case on other platforms", () => {
+    // On CleverStaff `MEV` exists and `mev` does not.
+    expect(
+      boardKey({
+        url: "https://cleverstaff.net/i/MEV-vacancies",
+        platform: "cleverstaff",
+      }),
+    ).not.toBe(
+      boardKey({
+        url: "https://cleverstaff.net/i/mev-vacancies",
+        platform: "cleverstaff",
+      }),
+    );
   });
 });

@@ -181,8 +181,16 @@ export function boardUrlOf(link: string): BoardUrl | null {
  * What findings are merged by: one per board, and for a known ATS without a
  * parser one per platform, because we cannot reduce different links to it to a
  * single board (vacancies of one board would otherwise give several findings).
+ *
+ * Ashby ignores the letter case of a board name: `SKELAR` from the company site
+ * and `skelar` by name are one board. Other platforms keep the case, because it
+ * can matter there (CleverStaff).
  */
 export function boardKey(board: BoardUrl): string {
+  if (board.platform === "ashby") {
+    return board.url.toLowerCase();
+  }
+
   const known =
     board.platform === "unsupported" ? knownAtsName(board.url) : null;
   return known === null ? board.url : `known-ats:${known}`;
