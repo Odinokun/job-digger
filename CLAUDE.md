@@ -45,6 +45,7 @@ One repository, one Next.js app. The frontend (pages, components, HeroUI) and th
 - `src/server` - Server Actions, database access, the queue, parsers, the HTTP module, sign-in. Details in [src/server/README.md](src/server/README.md).
 - `src/lib` - pure logic and types shared by server and client: company addresses, name matching, platforms, company list types, the pagination cursor (`src/lib/pagination`). Nothing from `drizzle-orm`, `src/server` or Node APIs, which is why client components may import it. Details in [src/lib/README.md](src/lib/README.md).
 - `src/i18n` - next-intl setup: the list of locales and reading the locale from a cookie. The translations themselves are in `messages/` at the root.
+- `vendor` - temporary local stand-ins for npm packages. Why each one is there and when to remove it: [README](README.md#npm-audit).
 
 Client components never import modules from `src/server`: shared pure logic moves to `src/lib` for that. Import alias: `@/*` → `./src/*`.
 

@@ -432,6 +432,24 @@ page can cause that: 200 KB of nested `<div>` blocked the process for 9.2 s on 7
 takes 0.6 s on 8.1.1. Remove the override once `cheerio` itself depends on `parse5` 8.1.1
 or newer.
 
+**`domutils` is replaced by the local package `vendor/domutils`**: a `file:` dependency plus
+`$domutils` in `overrides`. Every 3.x has two high advisories: `removeSubsets()`, which
+`cheerio` calls for `.find()`
+([GHSA-42h4-gpjh-8xhf](https://github.com/advisories/GHSA-42h4-gpjh-8xhf)), and `getFeed()`,
+which nothing here uses
+([GHSA-67qx-9g9r-35qr](https://github.com/advisories/GHSA-67qx-9g9r-35qr)). The fixes are
+only in 4.1.0 and newer, and `cheerio-select` 2.1.0 does not run on 4.x: it calls `isTag`,
+which 4.x no longer exports. The local package re-exports `domutils` 4.1.2 and adds the
+removed functions back from `domhandler`. It also fixes slow searches that any page can
+cause ([GHSA-qx47-vpjg-465w](https://github.com/advisories/GHSA-qx47-vpjg-465w)): 780 KB of
+nested `<div>` blocked the process for 8.4 s on 3.2.2 and takes 0.1 s now.
+
+A `file:` path straight in `overrides` does not work: npm 11.20 looks for it next to each
+package that needs `domutils`, not in the root. Remove the folder, the dependency and the
+override once `cheerio` and `cheerio-select` depend on `domutils` 4.1 or newer. On 22.12.2026
+both already had it in `main`, without a release yet
+([cheerio-select 1305](https://github.com/cheeriojs/cheerio-select/issues/1305)).
+
 **An accepted risk: css-what in the cheerio chain**, moderate
 ([GHSA-4x64-245j-54h4](https://github.com/advisories/GHSA-4x64-245j-54h4),
 [GHSA-2xp8-p559-r942](https://github.com/advisories/GHSA-2xp8-p559-r942),

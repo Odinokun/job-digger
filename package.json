@@ -40,6 +40,7 @@
     "@heroui/styles": "^3.2.7",
     "@vercel/functions": "^3.12.1",
     "cheerio": "^1.2.0",
+    "domutils": "file:./vendor/domutils",
     "drizzle-orm": "^0.45.4",
     "next": "16.4.6",
     "next-intl": "^4.15.1",
@@ -69,6 +70,7 @@
     "vitest": "^5.1.0"
   },
   "overrides": {
+    "domutils": "$domutils",
     "parse5": "8.1.1"
   },
   "allowScripts": {
