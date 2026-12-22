@@ -11,17 +11,13 @@ of Docker commands: [the root README](../../../README.md#database).
 | `schema.ts`           | Tables as code - the source of truth about the database structure |
 | `client.ts`           | `getDb()` - the connection pool and the single point of access to the database |
 | `client.test.ts`      | One pool per process, in production too; on Vercel it goes to `attachDatabasePool` |
-| `system-user.ts`      | `seedSystemUser(db)` creates, `getSystemUser(db)` only reads, `renameSystemUser(db, email)` hands the data to the author online |
-| `rename-system-user.ts` | The rename runner on Neon (`npm run db:rename-system-user:neon`, [The system user online](#the-system-user-online)) |
+| `system-user.ts`      | `seedSystemUser(db)` creates, `getSystemUser(db)` only reads      |
 | `seed.ts`             | The initial data runner (`npm run db:seed`)                       |
 | `demo-companies.ts`   | `seedDemoCompanies(db, userId)` - a set of companies for manual testing |
 | `seed-demo.ts`        | The demo company runner (`npm run db:seed:demo`)                  |
 | `time.ts`             | `dbTimeText` - the database time with microseconds for cursors and boundaries, `DB_TIME_PATTERN` |
-| `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` / `pg_restore` against Neon ([Moving the data to Neon](#moving-the-data-to-neon)) |
+| `neon.ts` | The direct Neon string for libpq and the `docker run` arguments for `pg_dump` against Neon ([Backups of Neon](#backups-of-neon)) |
 | `neon.test.ts` | The pooled string is refused and never echoed, the certificate is checked, the URL stays off the command line |
-| `move-to-neon.ts` | The one-off move of the working database to Neon (`npm run db:move-to-neon`) |
-| `neon-move-plan.ts` | What the move counts and compares, and its refusal of a Neon database that is not empty |
-| `neon-move-plan.test.ts`, `neon-move-plan.integration.test.ts` | Every schema table is counted, mismatches are named; the queries run on a real database |
 | `check-connection.ts` | Checking the connection (`npm run db:check`, `db:check:neon`)     |
 | `backup.ts`           | A `pg_dump` backup into `BACKUP_DIR` (`npm run db:backup`, `npm run app`) |
 | `backup-plan.ts`      | Backup file names, "has a day passed", which old backups to delete (we keep 30) |
@@ -308,33 +304,6 @@ Checking the connection: the author puts the pooled string into `.env.neon` as
 `DATABASE_URL` (`.env*` never reaches git) and runs `npm run db:check:neon`. Node reads only
 that file, so the local `.env` does not get in the way.
 
-### Moving the data to Neon
-
-`npm run db:move-to-neon` (`move-to-neon.ts`, task 7.06) moves the working database to
-Neon once; the steps around it are in
-[WORKING-INSTANCE.md](../../../WORKING-INSTANCE.md#moving-online). Decisions, checked
-against [Neon's guide](https://neon.com/docs/import/migrate-from-postgres):
-
-- **`pg_dump -Fc` piped into `pg_restore`**, both from the `postgres:18` image: the
-  client matches Neon's PostgreSQL 18, and nothing new is installed. The local side runs
-  in `job-digger-db`, the Neon side in a throwaway container (`neon.ts`).
-- **The direct connection**, `MIGRATION_DATABASE_URL` in `.env.neon`: Neon advises
-  against `pg_dump` over the pooled one. `.env.neon` is parsed by the script, not loaded
-  with `--env-file`, because both files define `DATABASE_URL`.
-- **`--no-owner --no-acl`**: Neon's roles are not superusers and cannot take over the
-  local owner, and the local role does not exist there. The Neon role becomes the owner.
-- **`--single-transaction`**: a failed restore leaves nothing behind, so it can simply
-  be run again.
-- **Only into an empty database.** The script refuses otherwise. The dump carries the
-  migration history (`drizzle.__drizzle_migrations`), so the first production build
-  finds nothing to migrate. After that build has run, Neon is no longer empty.
-- **The check**: afterwards the row count of every schema table is compared on both
-  sides, and a mismatch is an error.
-- **Certificates**: the `postgres` image has no CA bundle, which libpq needs for
-  `sslmode=verify-full`. The macOS bundle is mounted read-only, and the URL points
-  `sslrootcert` at it. The URL goes into the container as an environment variable, so
-  `ps` never shows the password.
-
 ### Backups of Neon
 
 The Free plan restores only the last 6 hours ([plans](https://neon.com/docs/introduction/plans)),
@@ -347,6 +316,17 @@ artifacts are not an option: downloading one needs only read access to the repos
 ([docs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts)),
 and this repository is public.
 
+- **`pg_dump -Fc` from the `postgres:18` image**, in a throwaway container (`neon.ts`):
+  the client matches Neon's PostgreSQL 18, and nothing new is installed.
+- **The direct connection**, `MIGRATION_DATABASE_URL` in `.env.neon`: Neon advises
+  against `pg_dump` over the pooled one
+  ([guide](https://neon.com/docs/import/migrate-from-postgres)). `.env.neon` is parsed by
+  the script, not loaded with `--env-file`, because both files define `DATABASE_URL`.
+- **Certificates**: the `postgres` image has no CA bundle, which libpq needs for
+  `sslmode=verify-full`. The macOS bundle is mounted read-only, and the URL points
+  `sslrootcert` at it. The URL goes into the container as an environment variable, so
+  `ps` never shows the password.
+
 Restoring into an empty Neon database (not checked live), with `NEON_URL` the direct
 string plus `&sslrootcert=/ca.pem`:
 
@@ -355,22 +335,9 @@ docker run --rm -i -v /private/etc/ssl/cert.pem:/ca.pem:ro -e NEON_URL postgres:
   sh -c 'pg_restore --no-owner --no-acl --single-transaction -d "$NEON_URL"' < <file>.dump
 ```
 
-### The system user online
-
-The data moved from the local database (task 7.06) belongs to the system user. Online
-the user is whoever signs in, found by email in lower case, and a first sign-in creates
-a new, empty user (task 7.13). So once the data is on Neon, and before the author's
-first sign-in, the system user's row gets the author's email:
-
-```sh
-npm run db:rename-system-user:neon -- <author's Google email>
-```
-
-Only the email changes, so companies, vacancy marks, settings and History keep their
-`user_id`. The script refuses an email that already has a user (someone signed in
-first: delete that empty user, then run it again) and a database without the system
-user. It reads only `.env.neon`; locally the app runs as the system user and would not
-find it after a rename.
+`--no-owner --no-acl`: Neon's roles are not superusers and cannot take over another
+owner, so the role that restores becomes the owner. `--single-transaction`: a failed
+restore leaves nothing behind and can simply be run again.
 
 ## Migrations on Neon
 
