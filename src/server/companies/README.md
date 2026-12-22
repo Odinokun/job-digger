@@ -17,7 +17,7 @@ in [`db`](../db/README.md), the add-company flow in
 | `update.ts`     | `updateCompany` - renaming, removing and adding career sources   |
 | `sources.ts`    | `addCareerSource` - a source for an existing company; `addCareerSources` - several in one Save, all or nothing (Find pages on Not tracked); `companySources` |
 | `reference-only.ts` | `setSourceReferenceOnly` - the "link only" mark on an Unsupported page (task 6.17) |
-| `own-page.ts` | `previewOwnPage` - the link groups of an own page for the Read as list dialog; `applyOwnPageRecipe` - saves the chosen prefix as a recipe (task 6.21) |
+| `own-page.ts` | `previewOwnPage` - the link groups of an own page to choose from and the one it is read by now; `applyOwnPageRecipe` - saves the chosen prefix as a recipe (task 6.21) |
 | `page-platform.ts` | `platformsByPage` - a page's platform by its content, for addresses that are `unsupported` by host (task 5.13); `withPagePlatform` - applies it to a source before the insert |
 | `page-platform.integration.test.ts` | `platformsByPage` through the fake web server |
 | `delete.ts`     | `deleteCompany` - a company together with all its sources        |
@@ -188,6 +188,13 @@ sources, so an empty label means "remove the label", not "leave it alone". There
 many updates as fields in the modal: a company has a handful of sources, and one `UPDATE
 ... CASE` is not worth it. `company_id` in the condition is required - the source ids come
 from the client, and without it a source of another company could be labelled.
+
+**The list of an own page is changed by the same Save** (task
+[change-list-placement](../../../tasks/change-list-placement.md)). `sourceLists` holds only
+the pages whose list was changed, and each goes through `applyOwnPageRecipe`, so the
+prefix, the platform and the company are checked as in Read as list. A refused one is
+skipped, like the label of a foreign source: the form offers only lists of this company's
+own pages.
 
 **The source address is checked before the transaction**, as in `addCompany`: otherwise a
 refusal over a bad address would leave the company already renamed and the sources already

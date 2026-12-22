@@ -117,7 +117,33 @@ describe("previewOwnPage", () => {
         userId: user.id,
         sourceId: source.id,
       }),
-    ).toEqual({ ok: true, groups: [] });
+    ).toEqual({ ok: true, groups: [], current: null });
+  });
+
+  it("names the list the page is read by now", async () => {
+    // Edit preselects it: with the likely list chosen instead, Save would
+    // replace a list the person had picked by hand.
+    const user = await seedSystemUser(testDb);
+    const source = await ownPageSource(user.id);
+    const preview = () =>
+      previewOwnPage(testDb, client(), {
+        userId: user.id,
+        sourceId: source.id,
+      });
+
+    expect(await preview()).toMatchObject({ ok: true, current: null });
+
+    await applyOwnPageRecipe(testDb, {
+      userId: user.id,
+      companyId: source.companyId,
+      sourceId: source.id,
+      prefix: "kinggroup.io/vacancies/tech/",
+    });
+
+    expect(await preview()).toMatchObject({
+      ok: true,
+      current: "kinggroup.io/vacancies/tech/",
+    });
   });
 
   it("reports a page that cannot be loaded", async () => {
@@ -161,6 +187,7 @@ describe("applyOwnPageRecipe", () => {
     expect(
       await applyOwnPageRecipe(testDb, {
         userId: user.id,
+        companyId: source.companyId,
         sourceId: source.id,
         prefix: RECIPE,
       }),
@@ -180,6 +207,7 @@ describe("applyOwnPageRecipe", () => {
 
     await applyOwnPageRecipe(testDb, {
       userId: user.id,
+      companyId: source.companyId,
       sourceId: source.id,
       prefix: "kinggroup.io/vacancies/tech/",
     });
@@ -204,6 +232,7 @@ describe("applyOwnPageRecipe", () => {
       expect(
         await applyOwnPageRecipe(testDb, {
           userId: user.id,
+          companyId: source.companyId,
           sourceId: source.id,
           prefix,
         }),
@@ -220,6 +249,7 @@ describe("applyOwnPageRecipe", () => {
     expect(
       await applyOwnPageRecipe(testDb, {
         userId: await stranger(),
+        companyId: theirs.companyId,
         sourceId: theirs.id,
         prefix: RECIPE,
       }),
@@ -227,6 +257,7 @@ describe("applyOwnPageRecipe", () => {
     expect(
       await applyOwnPageRecipe(testDb, {
         userId: user.id,
+        companyId: parsed.companyId,
         sourceId: parsed.id,
         prefix: RECIPE,
       }),

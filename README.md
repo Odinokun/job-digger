@@ -224,8 +224,8 @@ or to stop a running `npm run dev`: E2E work next to it.
 
 The scenarios cover adding, editing and deleting a company, a Greenhouse board turning
 into unread vacancies, Check all and its summary, Find pages, CSV there and back, a check
-started in another tab, an own page read by a recipe, search, theme switching, the phone
-layout and accessibility.
+started in another tab, an own page read by a recipe and the recipe changed in Edit,
+search, theme switching, the phone layout and accessibility.
 
 **The red scenario of a stage.** The scenario that defines a stage as done is written at
 its start and stays red until the end, so it carries the `@pending` tag.

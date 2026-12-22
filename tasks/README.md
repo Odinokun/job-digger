@@ -215,7 +215,7 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Company dialogs](ui-company-dialogs.md)                                                   | done      |
 | [The company site is required](company-site-required.md)                                   | done      |
 | [Jobs, Settings, History](ui-small-screens.md)                                             | done      |
-| [Change list off the card while the recipe works](change-list-placement.md)                | analyze   |
+| [Change list off the card while the recipe works](change-list-placement.md)                | done      |
 | [Counts in the Jobs tabs](jobs-tab-counts.md)                                              | done      |
 | [Recent favorites on top in Favorites](favorites-added-today.md)                           | done      |
 | [Undo after a vacancy action](vacancy-undo-toast.md)                                       | done      |

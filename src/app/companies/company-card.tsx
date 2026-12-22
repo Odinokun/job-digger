@@ -32,12 +32,13 @@ interface CompanyCardProps {
   onSaved: (companyId: string, saved: CompanyListItem | null) => void;
   onDeleted: (companyId: string) => void;
   /**
-   * An own page got a recipe (task 6.21): the row for the tab and the first
-   * check - as after Add company.
+   * An own page got a recipe (task 6.21) or another list in Edit: the row for
+   * the tab and the first check by it - as after Add company.
    */
   onRecipeApplied: (company: CompanyListItem | null, companyId: string) => void;
-  /** Just added: Check now starts by itself (task 5.09). */
+  /** Just added, or its own page got a list: Check now starts by itself (task 5.09). */
   startsCheck?: boolean;
+  onCheckStarted?: () => void;
 }
 
 /**
@@ -56,6 +57,7 @@ export function CompanyCard({
   onDeleted,
   onRecipeApplied,
   startsCheck = false,
+  onCheckStarted,
 }: CompanyCardProps) {
   return (
     <Card>
@@ -125,11 +127,11 @@ export function CompanyCard({
                   {source.url}
                 </a>
                 {/* A page nothing can read can be read as a list with a recipe
-                    (task 6.21) or kept as a link (6.17); an own page can change
-                    its recipe. The source actions form one group under the
-                    address, the same for every source. */}
-                {source.platform === "unsupported" ||
-                source.platform === "own_page" ? (
+                    (task 6.21) or kept as a link (6.17). Only such a page has
+                    actions here: a page that works asks for nothing, so the
+                    list of an own page is changed in Edit (task
+                    change-list-placement). */}
+                {source.platform === "unsupported" ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <OwnPageDialog
                       companyId={company.id}
@@ -137,14 +139,12 @@ export function CompanyCard({
                       tab={tab}
                       onApplied={onRecipeApplied}
                     />
-                    {source.platform === "unsupported" ? (
-                      <ReferenceOnlyCheckbox
-                        companyId={company.id}
-                        source={source}
-                        tab={tab}
-                        onSaved={onSaved}
-                      />
-                    ) : null}
+                    <ReferenceOnlyCheckbox
+                      companyId={company.id}
+                      source={source}
+                      tab={tab}
+                      onSaved={onSaved}
+                    />
                   </div>
                 ) : null}
               </li>
@@ -180,7 +180,8 @@ export function CompanyCard({
               companyId={company.id}
               tab={tab}
               onChecked={onSaved}
-              startsOnMount={startsCheck}
+              startsCheck={startsCheck}
+              onCheckStarted={onCheckStarted}
             />
           ) : null}
           {/* Every company can look for new pages: after a new parser, a
@@ -204,6 +205,7 @@ export function CompanyCard({
             tab={tab}
             platformLabels={platformLabels}
             onSaved={onSaved}
+            onRecipeApplied={onRecipeApplied}
           />
           <DeleteCompanyDialog company={company} onDeleted={onDeleted} />
         </div>

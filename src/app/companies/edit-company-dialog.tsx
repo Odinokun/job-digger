@@ -11,7 +11,13 @@ import {
   useOverlayState,
 } from "@heroui/react";
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import {
+  useActionState,
+  useEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 
 import { IconButton, WithTooltip } from "@/app/components/icon-button";
 import { useActionFailedToast } from "@/app/components/use-action-failed-toast";
@@ -28,7 +34,10 @@ import {
   hasCareerPage,
   type CareerPageRow,
 } from "./career-pages-field";
-import { EDIT_COMPANY_INITIAL_STATE } from "./form-state";
+import {
+  EDIT_COMPANY_INITIAL_STATE,
+  type EditCompanyFormState,
+} from "./form-state";
 import { EditSourceBlock } from "./edit-source-block";
 import { URL_ERROR_KEYS } from "./url-errors";
 
@@ -42,11 +51,16 @@ interface EditCompanyDialogProps {
    * The list replaces exactly that row, so loaded batches stay.
    */
   onSaved: (companyId: string, saved: CompanyListItem | null) => void;
+  /**
+   * Saved with a new list for an own page: the same row, and a check by that
+   * list, as after Read as list.
+   */
+  onRecipeApplied: (company: CompanyListItem | null, companyId: string) => void;
 }
 
 /**
- * The Edit modal: the company name and site, career source labels, removing
- * sources and adding a new one.
+ * The Edit modal: the company name and site, career source labels, the list of
+ * an own page, removing sources and adding a new one.
  *
  * The site is editable since task company-site-required: it is required, and a
  * mistake in it could not be fixed otherwise. The addresses of existing sources
@@ -67,6 +81,7 @@ export function EditCompanyDialog({
   tab,
   platformLabels,
   onSaved,
+  onRecipeApplied,
 }: EditCompanyDialogProps) {
   const t = useTranslations("CompaniesPage.editCompany");
   const tUrlError = useTranslations("CompaniesPage.urlErrors");
@@ -93,6 +108,9 @@ export function EditCompanyDialog({
   // The label fields and the add block are controlled: React resets an
   // uncontrolled form after submission, and on a refusal the user would lose the input.
   const [labels, setLabels] = useState<Record<string, string>>({});
+  // The lists chosen for own pages, by source id; `null` or no entry means the
+  // list stays as it is.
+  const [lists, setLists] = useState<Record<string, string | null>>({});
   const [newRows, setNewRows] = useState(() => [careerPageRow()]);
   // The rows as they were sent: the server's refusal names a row by its index,
   // and once the list changes that index may point at another row.
@@ -112,12 +130,26 @@ export function EditCompanyDialog({
   // at once and the button would look dead.
   const closeDialog = overlay.close;
 
+  // Every result exactly once, as in Add company: `onRecipeApplied` changes
+  // identity after every Server Action, the check it starts included, so without
+  // the guard one Save would check the company over and over.
+  const handledState = useRef<EditCompanyFormState | null>(null);
+
   useEffect(() => {
-    if (state.status === "saved") {
-      onSaved(company.id, state.company);
-      closeDialog();
+    if (state.status !== "saved" || handledState.current === state) {
+      return;
     }
-  }, [state, closeDialog, onSaved, company.id]);
+
+    handledState.current = state;
+
+    if (state.firstCheck === null) {
+      onSaved(company.id, state.company);
+    } else {
+      onRecipeApplied(state.company, state.firstCheck);
+    }
+
+    closeDialog();
+  }, [state, closeDialog, onSaved, onRecipeApplied, company.id]);
 
   useEffect(() => {
     if (state.status === "failed-unexpectedly") {
@@ -141,6 +173,7 @@ export function EditCompanyDialog({
         company.sources.map((source) => [source.id, source.label ?? ""]),
       ),
     );
+    setLists({});
     setNewRows([careerPageRow()]);
     setSentRows(null);
     setSubmitted(false);
@@ -197,6 +230,10 @@ export function EditCompanyDialog({
 
   function changeLabel(sourceId: string, value: string) {
     setLabels((current) => ({ ...current, [sourceId]: value }));
+  }
+
+  function changeList(sourceId: string, prefix: string | null) {
+    setLists((current) => ({ ...current, [sourceId]: prefix }));
   }
 
   const failure =
@@ -360,6 +397,10 @@ export function EditCompanyDialog({
                           label={labels[source.id] ?? ""}
                           onLabelChange={(value) =>
                             changeLabel(source.id, value)
+                          }
+                          list={lists[source.id] ?? null}
+                          onListChange={(prefix) =>
+                            changeList(source.id, prefix)
                           }
                           isOpen={openBlock === source.id}
                           onOpen={() => setOpenBlock(source.id)}

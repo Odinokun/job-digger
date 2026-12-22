@@ -9,9 +9,10 @@ import { findLinkGroups, type LinkGroup } from "../parsers/own-page.ts";
 import { fetchText } from "../parsers/shared.ts";
 
 /**
- * The recipe for an own career page from the company card (task 6.21): the
- * Read as list button in an Unsupported page row. `previewOwnPage` fetches the
- * page and offers groups of links, `applyOwnPageRecipe` saves the chosen one.
+ * The recipe for an own career page (task 6.21): Read as list in an Unsupported
+ * page row on the company card, and Change list in Edit once the page is read.
+ * `previewOwnPage` fetches the page and offers groups of links,
+ * `applyOwnPageRecipe` saves the chosen one.
  * Finding groups and reading by recipe: `src/server/parsers/own-page.ts`.
  */
 
@@ -31,7 +32,8 @@ const PREFIX_PATTERN = /^[a-z0-9.-]+(:\d+)?\/(?:[^\s/]+\/)*$/;
 const MAX_PREFIX_LENGTH = 2048;
 
 export type OwnPagePreview =
-  | { ok: true; groups: LinkGroup[] }
+  /** `current` is the recipe the page is read by now, `null` for a page nothing reads. */
+  | { ok: true; groups: LinkGroup[]; current: string | null }
   /** The source does not exist, belongs to someone else or is already read by a platform parser. */
   | { ok: false; problem: "not-found" }
   /** The page could not be fetched: 404, another status or a failed request. */
@@ -50,29 +52,36 @@ export async function previewOwnPage(
 
   // Relative links resolve against the address after redirects - the same as
   // during a check (`readOwnPage`), so the prefixes match.
-  return { ok: true, groups: findLinkGroups(page.body, page.url) };
+  return {
+    ok: true,
+    groups: findLinkGroups(page.body, page.url),
+    current: source.vacancyLinkPrefix,
+  };
 }
 
 /**
  * Saves the recipe: the page becomes an own page (`own_page`), is tracked, and
  * the "Link only" mark (6.17) is cleared - the page is read now.
- * `{ ok: false }` means the source does not exist, belongs to someone else, is
- * read by a platform parser, or the prefix has the wrong form.
+ * `{ ok: false }` means the source does not exist, belongs to someone else or to
+ * another company, is read by a platform parser, or the prefix has the wrong form.
  */
 export async function applyOwnPageRecipe(
   db: NodePgDatabase,
   {
     userId,
+    companyId,
     sourceId,
     prefix,
-  }: { userId: string; sourceId: string; prefix: string },
+  }: { userId: string; companyId: string; sourceId: string; prefix: string },
 ): Promise<{ ok: boolean }> {
   if (prefix.length > MAX_PREFIX_LENGTH || !PREFIX_PATTERN.test(prefix)) {
     return { ok: false };
   }
 
   const source = await findRecipeSource(db, { userId, sourceId });
-  if (source === null) return { ok: false };
+  // The company comes from the client too: Edit of one company must not change
+  // a page of another.
+  if (source === null || source.companyId !== companyId) return { ok: false };
 
   await db
     .update(careerSources)
@@ -91,11 +100,21 @@ export async function applyOwnPageRecipe(
 async function findRecipeSource(
   db: NodePgDatabase,
   { userId, sourceId }: { userId: string; sourceId: string },
-): Promise<{ id: string; url: string } | null> {
+): Promise<{
+  id: string;
+  companyId: string;
+  url: string;
+  vacancyLinkPrefix: string | null;
+} | null> {
   if (!isUuid(sourceId)) return null;
 
   const [source] = await db
-    .select({ id: careerSources.id, url: careerSources.url })
+    .select({
+      id: careerSources.id,
+      companyId: careerSources.companyId,
+      url: careerSources.url,
+      vacancyLinkPrefix: careerSources.vacancyLinkPrefix,
+    })
     .from(careerSources)
     .innerJoin(companies, eq(careerSources.companyId, companies.id))
     .where(
