@@ -32,7 +32,7 @@ time, and the worker sets one moment per step.
 | `run-task.ts`                  | `runTask(db, client, claimed)` - check a source and record the result |
 | `run-task.integration.test.ts` | Success, a site failure, a platform without a parser, an exception, a deleted source, handing off a search |
 | `discover-task.ts` | `runDiscoverTask` - the Find new pages task for one company |
-| `discover-task.integration.test.ts` | An added board and its first check, every status, another company's and the company's own page, a deleted company |
+| `discover-task.integration.test.ts` | An added board and its first check, every status, another company's and the company's own page, one page per known ATS, a deleted company |
 | `worker.ts`                    | `createQueueWorker(options)` - the worker loop with `start` and `stop` |
 | `worker.integration.test.ts`   | A run from tasks to closing; nothing is claimed after `stop` |
 | `start.ts`                     | `startQueueWorker()` - one loop per server process, the limit from ENV |
