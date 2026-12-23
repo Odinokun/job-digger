@@ -72,9 +72,11 @@ in the sections below and in the READMEs of the server code.
   (`needsAttentionSubquery` in `server/companies/list.ts`), and All lists every
   company. One search by name and one set of filters work on every tab; an empty tab says
   when they are the reason. Cards go by name or recently added first; there are only these
-  two orders. Removing the last source in Edit moves the
-  company to Not tracked with the status Not checked. There is no separate page for
-  a source.
+  two orders. Every card has Check now: a company with tracked sources is checked, and
+  for one without them its pages are looked for, as Find new pages does for the whole
+  Not tracked tab. A found page is read at once, and a notification says how the search
+  ended. Removing the last source in Edit moves the company to Not tracked with the
+  status Not checked. There is no separate page for a source.
 - **Removing a source** in Edit also removes its vacancies, favorites included, the
   same as deleting the company. The source shows what will be lost, and the change
   applies only on Save: Save is the confirmation, there is no separate dialog. A
@@ -394,9 +396,8 @@ The Companies page keeps its own components next to it, in `companies/`:
   a failure the vacancies are not deleted, and without this date dead sources would
   look alive. A page we do not read (Unsupported) is labelled in the attention colour,
   and an "N pages not read" badge stands next to the status (task 6.11); one marked
-  "link only" uses the normal colour and gets no badge (task 6.17). The company itself
-  (`isTrackedCompany`) decides whether Check now is there, not the tab: Needs attention
-  mixes both kinds. Find pages, a magnifier, is on every card (task
+  "link only" uses the normal colour and gets no badge (task 6.17). Check now and Find
+  pages, a magnifier, are on every card (tasks check-now-every-card and
   find-pages-on-every-card).
 - `company-status-chip.tsx` - the status on the Tracked tab: OK, Has errors, Checking;
   a client component. `lib/companies/company-status.ts` computes the status, and
@@ -453,12 +454,16 @@ The Companies page keeps its own components next to it, in `companies/`:
   saving included.
 - `delete-company-dialog.tsx` - the trash button and the delete confirmation; a client
   component.
-- `check-now-button.tsx` - Check now on a card in the Tracked tab; a client component.
-  While a general check runs, the button is disabled with the tooltip "A general check
-  is running": the company is being checked anyway. A disabled button gets neither hover
-  nor focus, so the `Tooltip.Trigger` wrapper holds the tooltip - and since the wrapper
-  is focusable, the tooltip shows from the keyboard too. If a check started after the
-  click, the server answers `check-running` and the same text appears as a toast.
+- `check-now-button.tsx` - Check now on every card; a client component. A company without
+  tracked sources gets a page search first
+  ([`server/checks`](../server/checks/README.md#check-now)). While a general check runs,
+  the button is disabled with the tooltip "A general check is running": the company is
+  being checked anyway. While Find new pages runs, it is disabled for a company without
+  tracked sources, because that search covers it. A disabled button gets neither hover nor
+  focus, so the `Tooltip.Trigger` wrapper holds the tooltip - and since the wrapper is
+  focusable, the tooltip shows from the keyboard too. If the check or the search started
+  after the click, the server answers `check-running` or `search-running` and the same
+  text appears as a toast.
   `startsCheck` is a check without a click: the first one of a freshly added company
   (task 5.09) or the one by a new list of an own page. The modal closes at once, and the
   button in the card starts by itself, once (a ref guards against Strict Mode's double
@@ -468,10 +473,16 @@ The Companies page keeps its own components next to it, in `companies/`:
   from Not tracked), `companies-board.tsx` calls the same action without a button. Whether
   there is anything to check comes from the Save response (`firstCheck`): a company
   without tracked sources goes to Not tracked unchecked.
-- `check-all-button.tsx` - Check all next to Add, only on the Tracked tab, and disabled
-  when the tab is empty; a client component. It queues the sources and passes the state
-  from its response to `useCheckStatus().track`, so the header indicator shows at once.
-  While a general check runs the button is disabled: one check per user.
+- `page-search-notice.ts` - `usePageSearchNotice`, the notification about the page search
+  that Check now runs (task check-now-every-card): titled with the company name, 20 s. The
+  list alone does not tell how the search ended: a found page takes the card away from Not
+  tracked, and when nothing is found, the status on the card may be the same as before.
+  When only an own page of the company site was found, it is not saved, so the text points
+  to Find pages for its address.
+- `check-all-button.tsx` - Check all next to Add, on every tab except Not tracked, and
+  disabled when no company is tracked; a client component. It queues the sources and passes
+  the state from its response to `useCheckStatus().track`, so the header indicator shows at
+  once. While a general check runs the button is disabled: one check per user.
 - `find-new-pages-button.tsx` - Find new pages in place of Check all, only on the Not
   tracked tab (task 5.10); a client component. It queues the search and passes the
   state to `useCheckStatus().track`. The search has no run with progress, so while

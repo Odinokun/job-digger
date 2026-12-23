@@ -5,15 +5,11 @@
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
-import { knownAtsName } from "../../lib/companies/known-ats.ts";
-import type { CareerPlatform } from "../../lib/companies/platform.ts";
-import { normalizeCompanyUrl } from "../../lib/companies/url.ts";
-import type { PagePlatforms } from "../companies/page-platform.ts";
-import { findCompaniesWithSources } from "../companies/source-duplicates.ts";
-import { addCareerSources, companySources } from "../companies/sources.ts";
+import {
+  savePageSearch,
+  searchCompanyPages,
+} from "../checks/search-company.ts";
 import { careerSources, checkTasks, companies } from "../db/schema.ts";
-import { discoverCompany, type Finding } from "../discovery/discover.ts";
-import { decideNewPages } from "../discovery/new-pages.ts";
 import type { HttpClient } from "../http/client.ts";
 import type { ClaimedTask } from "./claim.ts";
 import { finishTask, type TaskOutcome } from "./finish.ts";
@@ -59,79 +55,34 @@ export async function runDiscoverTask(
 
   let outcome: TaskOutcome = DONE;
   try {
-    const { findings, siteFailed } = await discoverCompany(
-      { siteUrl: company.url, name: company.name },
-      client,
-    );
-    const owners = await findCompaniesWithSources(db, {
-      userId: company.userId,
-      urls: findings.map((finding) => finding.url),
-    });
-    const taken = new Set<string>();
-    const owned = new Set<string>();
-    for (const [url, owner] of owners) {
-      (owner.id === company.id ? owned : taken).add(url);
-    }
-    // On a known ATS without a parser the finding is the link the site has now,
-    // often to a vacancy. The link changes when the vacancy closes, so any saved
-    // page on the same ATS stands for it.
-    const savedAts = new Set(
-      (await companySources(db, company.id)).map((source) =>
-        knownAtsName(source.url),
-      ),
-    );
-    for (const { url } of findings) {
-      const ats = knownAtsName(url);
-      if (ats !== null && savedAts.has(ats)) owned.add(url);
-    }
-    const decision = decideNewPages({ findings, siteFailed, taken, owned });
+    const search = await searchCompanyPages(db, client, company);
 
     await db.transaction(async (tx) => {
-      if (decision.add.length > 0) {
-        const added = await addCareerSources(tx, {
-          userId: company.userId,
-          companyId: company.id,
-          sources: decision.add.map((url) => ({ url })),
-          // The search already knows the finding's platform, including one
-          // recognised by the page content (PeopleForce on the company's domain,
-          // task 5.13): the address will not name it, and there is no point in
-          // loading the page a second time.
-          pagePlatforms: platformsOf(findings),
-        });
-        // Between the search and the insert another company may have taken the
-        // page: an error in the transaction rolls everything back, and the task fails.
-        if (!added.ok) {
-          throw new Error(`Found pages were refused: ${added.problem}`);
-        }
+      const saved = await savePageSearch(tx, company, search);
 
-        // The first check of the added boards, as after Save (5.09), but in the
-        // background and outside History: it is neither a manual action nor a
-        // general check.
-        const tracked = await tx
-          .select({ id: careerSources.id })
-          .from(careerSources)
-          .where(
-            and(
-              eq(careerSources.companyId, company.id),
-              eq(careerSources.isTracked, true),
-            ),
-          );
-        if (tracked.length > 0) {
-          await tx.insert(checkTasks).values(
-            tracked.map((source) => ({
-              kind: "check" as const,
-              sourceId: source.id,
-              priority: "background" as const,
-            })),
-          );
-        }
-      }
+      // There is nothing to check: the company was deleted, or the status says why
+      // there is still no page to read.
+      if (!saved || search.decision.status !== null) return;
 
-      if (decision.status !== null) {
-        await tx
-          .update(companies)
-          .set({ discoveryStatus: decision.status })
-          .where(eq(companies.id, company.id));
+      // The first check of the pages, as after Save (5.09), but in the background
+      // and outside History: it is neither a manual action nor a general check.
+      const tracked = await tx
+        .select({ id: careerSources.id })
+        .from(careerSources)
+        .where(
+          and(
+            eq(careerSources.companyId, company.id),
+            eq(careerSources.isTracked, true),
+          ),
+        );
+      if (tracked.length > 0) {
+        await tx.insert(checkTasks).values(
+          tracked.map((source) => ({
+            kind: "check" as const,
+            sourceId: source.id,
+            priority: "background" as const,
+          })),
+        );
       }
     });
   } catch (error) {
@@ -147,19 +98,4 @@ export async function runDiscoverTask(
   }
 
   return finishTask(db, claimed, { now: clock(), outcome });
-}
-
-/** Finding platforms by cleaned address - the way `addCareerSources` expects them. */
-function platformsOf(findings: Finding[]): PagePlatforms {
-  const platforms = new Map<string, CareerPlatform>();
-
-  for (const finding of findings) {
-    const normalized = normalizeCompanyUrl(finding.url);
-
-    if (normalized.ok) {
-      platforms.set(normalized.url, finding.platform);
-    }
-  }
-
-  return platforms;
 }

@@ -17,6 +17,7 @@ import { createHttpClient, type HttpClient } from "../http/client.ts";
 import type { HostLimiter } from "../http/host-limiter.ts";
 import type { ParserError } from "../parsers/types.ts";
 import { startFakeWeb, type FakeWeb } from "../http/testing/fake-web.ts";
+import { companyToDiscover, task } from "../queue/test-fixtures.ts";
 import { checkCompany } from "./check-company.ts";
 import { companySiteValues } from "../db/testing/company-values.ts";
 
@@ -115,6 +116,19 @@ async function vacancyCount(sourceId: string) {
   return rows.length;
 }
 
+/** The user deletes the company while a site's response is still on its way. */
+function clientDeleting(companyId: string): HttpClient {
+  const real = client();
+
+  return {
+    async get(url, request) {
+      await testDb.delete(companies).where(eq(companies.id, companyId));
+      return real.get(url, request);
+    },
+    post: (url, json, request) => real.post(url, json, request),
+  };
+}
+
 describe("checkCompany", () => {
   it("reads a Greenhouse source into unread vacancies and marks it checked", async () => {
     const { userId, companyId, sourceIds } = await companyWith({
@@ -125,7 +139,7 @@ describe("checkCompany", () => {
 
     const result = await check(userId, companyId);
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, search: null });
     expect(await vacancyCount(sourceIds[0])).toBe(DISCORD_BOARD_SIZE);
     expect(await sourceRow(sourceIds[0])).toMatchObject({
       lastCheckedAt: CHECKED_AT,
@@ -152,7 +166,7 @@ describe("checkCompany", () => {
 
     const result = await check(userId, companyId);
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, search: null });
     expect(await vacancyCount(sourceIds[0])).toBe(1);
     expect(await sourceRow(sourceIds[0])).toMatchObject({
       lastCheckedAt: CHECKED_AT,
@@ -229,23 +243,110 @@ describe("checkCompany", () => {
     const { userId, companyId } = await companyWith({
       url: "job-boards.greenhouse.io/discord",
     });
-    const real = client();
-    // The user deletes the company while the site's response is still on its way.
-    const deletingClient: HttpClient = {
-      async get(url) {
-        await testDb.delete(companies).where(eq(companies.id, companyId));
-        return real.get(url);
-      },
-      post: (url, json) => real.post(url, json),
-    };
 
-    const result = await checkCompany(testDb, deletingClient, {
+    const result = await checkCompany(testDb, clientDeleting(companyId), {
       userId,
       companyId,
       checkedAt: CHECKED_AT,
     });
 
-    expect(result).toEqual({ ok: true });
+    expect(result).toEqual({ ok: true, search: null });
     expect(await testDb.select().from(vacancies)).toEqual([]);
+  });
+});
+
+/** What is added and which status is set: `queue/discover-task.integration.test.ts`. */
+describe("checkCompany for a company with nothing to read", () => {
+  /** The Lever board in the fake server's saved responses. */
+  const LEVER_BOARD_SIZE = 10;
+
+  /** The sites are described in src/server/http/testing/README.md. */
+  async function withoutPages(name: string) {
+    const companyId = await companyToDiscover(testDb, name);
+    const user = await seedSystemUser(testDb);
+
+    return { userId: user.id, companyId };
+  }
+
+  it("finds the company's page and reads it at once", async () => {
+    // The Acme site leads to a Lever board.
+    const { userId, companyId } = await withoutPages("Acme");
+
+    expect(await check(userId, companyId)).toEqual({
+      ok: true,
+      search: { status: null, pages: 1 },
+    });
+
+    const [source, ...others] = await testDb.select().from(careerSources);
+    expect(others).toEqual([]);
+    expect(source).toMatchObject({
+      companyId,
+      url: "https://jobs.lever.co/leverdemo",
+      lastCheckedAt: CHECKED_AT,
+      lastSuccessAt: CHECKED_AT,
+    });
+    expect(await vacancyCount(source.id)).toBe(LEVER_BOARD_SIZE);
+  });
+
+  it("says why there is still nothing to read", async () => {
+    // Initech has only a page of its own, which no parser reads.
+    const { userId, companyId } = await withoutPages("Initech");
+
+    expect(await check(userId, companyId)).toEqual({
+      ok: true,
+      search: { status: "unsupported" },
+    });
+
+    expect(await testDb.select().from(careerSources)).toEqual([]);
+    const [company] = await testDb.select().from(companies);
+    expect(company.discoveryStatus).toBe("unsupported");
+  });
+
+  it("refuses while Find new pages is running", async () => {
+    // The company is among the ones being searched - a second search would only
+    // send the same requests again.
+    const { userId, companyId } = await withoutPages("Acme");
+    await task(testDb, { kind: "discover", companyId });
+
+    expect(await check(userId, companyId)).toEqual({
+      ok: false,
+      reason: "search-running",
+    });
+    expect(await testDb.select().from(careerSources)).toEqual([]);
+  });
+
+  it("reads tracked pages also while Find new pages is running", async () => {
+    const { companyId: searched } = await withoutPages("Acme");
+    await task(testDb, { kind: "discover", companyId: searched });
+    const { userId, companyId, sourceIds } = await companyWith({
+      url: "job-boards.greenhouse.io/discord",
+    });
+
+    expect(await check(userId, companyId)).toEqual({ ok: true, search: null });
+    expect(await vacancyCount(sourceIds[0])).toBe(DISCORD_BOARD_SIZE);
+  });
+
+  it("refuses while the user's general check is running", async () => {
+    const { userId, companyId } = await withoutPages("Acme");
+    await testDb.insert(checkRuns).values({ userId, startedAt: CHECKED_AT });
+
+    expect(await check(userId, companyId)).toEqual({
+      ok: false,
+      reason: "check-running",
+    });
+    expect(await testDb.select().from(careerSources)).toEqual([]);
+  });
+
+  it("finds no company when it is deleted during the search", async () => {
+    const { userId, companyId } = await withoutPages("Acme");
+
+    const result = await checkCompany(testDb, clientDeleting(companyId), {
+      userId,
+      companyId,
+      checkedAt: CHECKED_AT,
+    });
+
+    expect(result).toEqual({ ok: false, reason: "not-found" });
+    expect(await testDb.select().from(careerSources)).toEqual([]);
   });
 });

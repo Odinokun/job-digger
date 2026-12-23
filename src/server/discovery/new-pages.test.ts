@@ -41,17 +41,16 @@ const SILENT_BOARD: Finding = {
 
 const none = new Set<string>();
 const base = { siteFailed: false, taken: none, owned: none };
+/** A decision that writes no pages. */
+const nothing = { add: [], startReading: [] };
 
 describe("decideNewPages", () => {
   it("adds a reliable readable finding and leaves the status alone", () => {
-    expect(
-      decideNewPages({
-        findings: [SITE_BOARD],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [SITE_BOARD.url], status: null });
+    expect(decideNewPages({ ...base, findings: [SITE_BOARD] })).toEqual({
+      ...nothing,
+      add: [SITE_BOARD.url],
+      status: null,
+    });
   });
 
   it("adds a board found by name once it links to the company site", () => {
@@ -60,106 +59,72 @@ describe("decideNewPages", () => {
       ownership: { kind: "confirmed" },
     };
 
-    expect(
-      decideNewPages({
-        findings: [confirmed],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [confirmed.url], status: null });
+    expect(decideNewPages({ ...base, findings: [confirmed] })).toEqual({
+      ...nothing,
+      add: [confirmed.url],
+      status: null,
+    });
   });
 
   it("leaves out an own page next to a readable board", () => {
     expect(
-      decideNewPages({
-        findings: [SITE_BOARD, OWN_PAGE],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [SITE_BOARD.url], status: null });
+      decideNewPages({ ...base, findings: [SITE_BOARD, OWN_PAGE] }),
+    ).toEqual({ ...nothing, add: [SITE_BOARD.url], status: null });
   });
 
   it("does not add a board found by name alone but says there may be a page", () => {
-    expect(
-      decideNewPages({
-        findings: [NAME_BOARD],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [], status: "possible_page" });
+    expect(decideNewPages({ ...base, findings: [NAME_BOARD] })).toEqual({
+      ...nothing,
+      status: "possible_page",
+    });
   });
 
   it("calls the company unsupported for an own page but does not add it", () => {
     // An unread page puts the company into Needs attention, and a page the user
     // has deleted would come back with every search.
-    expect(
-      decideNewPages({
-        findings: [OWN_PAGE],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [], status: "unsupported" });
+    expect(decideNewPages({ ...base, findings: [OWN_PAGE] })).toEqual({
+      ...nothing,
+      status: "unsupported",
+    });
   });
 
   it("adds a page on a known ATS without a parser", () => {
     // It shows which parser is missing (task 5.15).
-    expect(
-      decideNewPages({
-        findings: [KNOWN_ATS_PAGE],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [KNOWN_ATS_PAGE.url], status: "unsupported" });
+    expect(decideNewPages({ ...base, findings: [KNOWN_ATS_PAGE] })).toEqual({
+      ...nothing,
+      add: [KNOWN_ATS_PAGE.url],
+      status: "unsupported",
+    });
   });
 
   it("calls a check failed when a board did not answer", () => {
     expect(
-      decideNewPages({
-        findings: [SILENT_BOARD, OWN_PAGE],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [], status: "check_failed" });
+      decideNewPages({ ...base, findings: [SILENT_BOARD, OWN_PAGE] }),
+    ).toEqual({ ...nothing, status: "check_failed" });
   });
 
   it("calls a check failed when the company site did not answer", () => {
-    expect(
-      decideNewPages({
-        findings: [],
-        siteFailed: true,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [], status: "check_failed" });
+    expect(decideNewPages({ ...base, findings: [], siteFailed: true })).toEqual(
+      { ...nothing, status: "check_failed" },
+    );
   });
 
   it("says not found when there is nothing", () => {
-    expect(
-      decideNewPages({
-        findings: [],
-        siteFailed: false,
-        taken: none,
-        owned: none,
-      }),
-    ).toEqual({ add: [], status: "not_found" });
+    expect(decideNewPages({ ...base, findings: [] })).toEqual({
+      ...nothing,
+      status: "not_found",
+    });
   });
 
   it("never takes a page another company already tracks", () => {
     // Save would refuse it with `source-taken` anyway (task 5.08).
     expect(
       decideNewPages({
+        ...base,
         findings: [SITE_BOARD, NAME_BOARD],
-        siteFailed: false,
         taken: new Set([SITE_BOARD.url, NAME_BOARD.url]),
-        owned: none,
       }),
-    ).toEqual({ add: [], status: "not_found" });
+    ).toEqual({ ...nothing, status: "not_found" });
   });
 
   it("counts a page the company already has without adding it again", () => {
@@ -169,6 +134,27 @@ describe("decideNewPages", () => {
         findings: [OWN_PAGE],
         owned: new Set([OWN_PAGE.url]),
       }),
-    ).toEqual({ add: [], status: "unsupported" });
+    ).toEqual({ ...nothing, status: "unsupported" });
+  });
+
+  it("starts reading a saved page once it can be read", () => {
+    expect(
+      decideNewPages({
+        ...base,
+        findings: [SITE_BOARD],
+        owned: new Set([SITE_BOARD.url]),
+      }),
+    ).toEqual({ ...nothing, startReading: [SITE_BOARD.url], status: null });
+  });
+
+  it("needs no proof for a saved page found by name", () => {
+    // It is already the company's page, whoever saved it.
+    expect(
+      decideNewPages({
+        ...base,
+        findings: [NAME_BOARD],
+        owned: new Set([NAME_BOARD.url]),
+      }),
+    ).toEqual({ ...nothing, startReading: [NAME_BOARD.url], status: null });
   });
 });

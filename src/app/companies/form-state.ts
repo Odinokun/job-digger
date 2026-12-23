@@ -1,6 +1,7 @@
 import type { CheckStatus } from "@/lib/checks/check-status";
 import type { CompanyListItem } from "@/lib/companies/company-list";
 import type { Cursor } from "@/lib/pagination/cursor";
+import type { PageSearchResult } from "@/server/checks/check-company";
 import type { AddCompanyResult } from "@/server/companies/add";
 import type { DeleteCompanyResult } from "@/server/companies/delete";
 import type { AddCareerSourceResult } from "@/server/companies/sources";
@@ -162,14 +163,23 @@ export type LoadMoreCompaniesResult =
 
 /**
  * The company row after Check now, or the fact of a failure. `company: null` -
- * the company is no longer in the tab (it was deleted in another browser tab),
- * and the list removes it. Failed sources are not a failure: the check happened,
- * and their state is in the row itself.
+ * the company is no longer in the tab (it got a page and moved to Tracked, or was
+ * deleted in another browser tab), and the list removes it. Failed sources are not
+ * a failure: the check happened, and their state is in the row itself.
  */
 export type CheckCompanyNowResult =
-  | { ok: true; company: CompanyListItem | null }
-  /** `check-running` - a general check is running; no reason - an unexpected failure. */
-  | { ok: false; reason?: "check-running" };
+  | {
+      ok: true;
+      company: CompanyListItem | null;
+      /** How the page search ended, or `null`: the company had pages to read. */
+      search: PageSearchResult | null;
+    }
+  /**
+   * `check-running` - a general check is running; `search-running` - the company
+   * has nothing to read, and Find new pages is looking for its pages; no reason - an
+   * unexpected failure.
+   */
+  | { ok: false; reason?: "check-running" | "search-running" };
 
 /**
  * The result of Check all: how many sources were queued and the check state

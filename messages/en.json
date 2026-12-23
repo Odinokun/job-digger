@@ -234,6 +234,13 @@
       "save": "Save",
       "cancel": "Cancel"
     },
+    "pageSearch": {
+      "found": "{count, plural, one {# career page found.} other {# career pages found.}} The company is now in Tracked.",
+      "unsupported": "Only pages the app cannot read were found.",
+      "unsupportedNotSaved": "Only pages the app cannot read were found. Find pages shows their addresses.",
+      "checkFailed": "The company site or its job board did not answer. Try again later.",
+      "possiblePage": "A page was found by name only. Check it in Find pages."
+    },
     "sourceTaken": "This career page already belongs to {name}.",
     "loading": "Loading companies…",
     "companyRead": {

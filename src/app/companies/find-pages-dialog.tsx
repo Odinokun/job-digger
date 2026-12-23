@@ -106,7 +106,7 @@ export function FindPagesDialog({
         onSaved(company.id, state.company);
         overlay.close();
         void checkCompanyNowAction(company.id, tab).then((result) => {
-          if (!result.ok && result.reason !== "check-running") {
+          if (!result.ok && result.reason === undefined) {
             showActionFailed();
           }
         });

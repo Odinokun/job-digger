@@ -23,6 +23,7 @@ import {
   findCompanyWithSource,
   type CompanyWithSource,
 } from "./source-duplicates.ts";
+import { recogniseSources } from "./sources.ts";
 
 /** What the user changed in the Edit modal. */
 export type UpdateCompanyInput = {
@@ -270,7 +271,11 @@ export async function updateCompany(
       await applyOwnPageRecipe(tx, { userId, companyId, sourceId, prefix });
     }
 
-    await redetectPlatforms(tx, companyId);
+    // The platform is stored when a page is added, so a page saved before its
+    // parser existed would stay unread forever (task redetect-platform-on-save).
+    // Only by address: recognising by page content (`platformsByPage`) would fetch
+    // someone else's site on every Save.
+    await recogniseSources(tx, companyId, detectPlatform);
 
     for (const newSource of newSources) {
       await tx.insert(careerSources).values({
@@ -301,46 +306,6 @@ export async function updateCompany(
 
     return { ok: true };
   });
-}
-
-/**
- * Gives the company's `unsupported` sources the platform their address names
- * now (task redetect-platform-on-save). The platform is stored when a page is
- * added, so a page saved before its parser existed would stay unread forever.
- *
- * Only by address: recognising by page content (`platformsByPage`) would fetch
- * someone else's site on every Save. A recognised source is tracked, and its
- * Link only mark goes, since that mark exists only for `unsupported`.
- */
-async function redetectPlatforms(
-  db: NodePgDatabase,
-  companyId: string,
-): Promise<void> {
-  const unread = await db
-    .select({
-      id: careerSources.id,
-      normalizedUrl: careerSources.normalizedUrl,
-    })
-    .from(careerSources)
-    .where(
-      and(
-        eq(careerSources.companyId, companyId),
-        eq(careerSources.platform, "unsupported"),
-      ),
-    );
-
-  for (const source of unread) {
-    const platform = detectPlatform(source.normalizedUrl);
-
-    if (platform === "unsupported") {
-      continue;
-    }
-
-    await db
-      .update(careerSources)
-      .set({ platform, isTracked: true, isReferenceOnly: false })
-      .where(eq(careerSources.id, source.id));
-  }
 }
 
 /**

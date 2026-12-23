@@ -180,3 +180,43 @@ test("a page found from a card is ticked and saved to the company", async ({
   await expect(dialog).toBeHidden();
   await expect(card).toContainText(`https://${BOARD.url}`);
 });
+
+test("Check now finds a page for a company without one and moves it to Tracked", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await resetDatabase();
+
+  const db = drizzle(e2eDatabaseUrl);
+  try {
+    const user = await seedSystemUser(db);
+    await db.insert(companies).values({
+      userId: user.id,
+      name: "Acme",
+      url: `https://${SITE}`,
+      normalizedUrl: SITE,
+    });
+  } finally {
+    await db.$client.end();
+  }
+
+  await page.goto("/companies?tab=not-tracked");
+  const card = companyCard(page, "Acme");
+  await card.getByRole("button", { name: "Check now" }).click();
+
+  // The card leaves the tab, so the notification says where the company went.
+  await expect(
+    page.getByText("1 career page found. The company is now in Tracked."),
+  ).toBeVisible({ timeout: 30_000 });
+  await expect(card).toBeHidden();
+
+  // The found board has been read in the same action.
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main" })
+      .getByRole("link", { name: /^Jobs/ }),
+  ).toHaveText(`Jobs ${BOARD.jobs}`);
+  await page.getByRole("link", { name: "Tracked (1)", exact: true }).click();
+  await expect(card).toContainText(`https://${BOARD.url}`);
+  await expect(card).toContainText(`${BOARD.jobs} vacancies`);
+});

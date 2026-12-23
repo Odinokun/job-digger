@@ -32,7 +32,7 @@ time, and the worker sets one moment per step.
 | `run-task.ts`                  | `runTask(db, client, claimed)` - check a source and record the result |
 | `run-task.integration.test.ts` | Success, a site failure, a platform without a parser, an exception, a deleted source, handing off a search |
 | `discover-task.ts` | `runDiscoverTask` - the Find new pages task for one company |
-| `discover-task.integration.test.ts` | An added board and its first check, every status, another company's and the company's own page, one page per known ATS, a deleted company |
+| `discover-task.integration.test.ts` | An added board and its first check, every status, another company's and the company's own page, one page per known ATS, a saved page that can be read now, a deleted company |
 | `worker.ts`                    | `createQueueWorker(options)` - the worker loop with `start` and `stop` |
 | `worker.integration.test.ts`   | A run from tasks to closing; nothing is claimed after `stop` |
 | `start.ts`                     | `startQueueWorker()` - one loop per server process, the limit from ENV |
@@ -101,11 +101,15 @@ A `discover` task (Find new pages, task 5.10) is claimed, brought back and cappe
 shared limit the same way as a check - only running it differs. `runTask` hands it to
 `runDiscoverTask`:
 
-- the search is the same as Find pages (`discoverCompany`), and `decideNewPages` decides
-  what to add and which status to set ([`discovery/README.md`](../discovery/README.md));
-- the added sources, the status and the first check of the added boards are written in
-  one transaction. The first check is background `check` tasks without a run: it is
-  neither a manual action nor a general check, so it does not reach History;
+- the search and writing its result are in
+  [`checks/search-company.ts`](../checks/README.md#files). The search is the same as Find
+  pages (`discoverCompany`), and `decideNewPages` decides what to add, which saved pages
+  to start reading and which status to set ([`discovery/README.md`](../discovery/README.md));
+- the sources, the status and the first check of the pages are written in one
+  transaction. The first check is background `check` tasks without a run: it is neither a
+  manual action nor a general check, so it does not reach History;
+- a page that Check now has added to the same company meanwhile is not added twice
+  ([`checks/README.md`](../checks/README.md#find-new-pages));
 - an exception (including a refused insert, if another company took the page in the
   meantime) makes the task `crashed`, and the company gets Check failed;
 - a company deleted after the claim took the task with it by cascade - the result is

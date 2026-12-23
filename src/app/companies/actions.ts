@@ -328,12 +328,14 @@ export async function reloadCompaniesAction(
 
 /**
  * Check now for one company: checks its sources and returns the updated list
- * row.
+ * row. For a company with nothing to read it looks for pages first, and `search`
+ * says how that ended.
  *
  * The arguments are untrusted input, as in `loadMoreCompaniesAction`: the
  * company is looked up by the user from the server, so someone else's cannot be
- * checked. The action waits until all the sources are read. During a general
- * check it refuses with `check-running`: the company is being checked anyway.
+ * checked. The action waits until all the sources are read. It refuses when the
+ * same work is already going on: `check-running` during a general check,
+ * `search-running` when Find new pages is looking for the company's pages.
  */
 export async function checkCompanyNowAction(
   companyId: unknown,
@@ -353,32 +355,35 @@ export async function checkCompanyNowAction(
       checkedAt: new Date(),
     });
 
-    if (!checked.ok && checked.reason === "check-running") {
-      return "check-running" as const;
+    if (!checked.ok) {
+      return checked.reason === "not-found"
+        ? // The company is gone, and `null` removes its row.
+          { ok: true as const, company: null, search: null }
+        : { ok: false as const, reason: checked.reason };
     }
 
-    // `not-found` - the company is gone, and `null` removes its row.
-    return checked.ok
-      ? findCompanyInTab(db, {
-          userId: user.id,
-          companyId,
-          tab: parseCompaniesTab(tab),
-        })
-      : null;
+    return {
+      ok: true as const,
+      company: await findCompanyInTab(db, {
+        userId: user.id,
+        companyId,
+        tab: parseCompaniesTab(tab),
+      }),
+      search: checked.search,
+    };
   });
 
   if (!outcome.ok) {
     return { ok: false };
   }
 
-  if (outcome.value === "check-running") {
-    return { ok: false, reason: "check-running" };
+  if (outcome.value.ok) {
+    // A check adds and removes vacancies - the unread counter in the header. A
+    // found page moves the company to Tracked - the tab counters.
+    revalidateHeaderCounts();
   }
 
-  // A check adds and removes vacancies - the unread counter in the header.
-  revalidateHeaderCounts();
-
-  return { ok: true, company: outcome.value };
+  return outcome.value;
 }
 
 /**

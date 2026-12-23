@@ -258,6 +258,42 @@ describe("runDiscoverTask", () => {
     expect(await taskRow(id)).toMatchObject({ status: "succeeded" });
   });
 
+  it("starts reading a saved page once the search can read it", async () => {
+    // Saved while nothing could read it, for example by a CSV import, which does
+    // not look at the page content.
+    const companyId = await companyToDiscover(testDb, "Vandelay");
+    const saved = "https://peopleforce.vandelay.example/careers";
+    const [source] = await testDb
+      .insert(careerSources)
+      .values({
+        companyId,
+        url: saved,
+        normalizedUrl: normalizedSourceUrl(saved),
+        platform: "unsupported",
+        isTracked: false,
+        isReferenceOnly: true,
+      })
+      .returning();
+    const { claimed } = await claimedDiscovery(companyId);
+
+    await run(claimed);
+
+    expect(await testDb.select().from(careerSources)).toEqual([
+      {
+        ...source,
+        platform: "peopleforce",
+        isTracked: true,
+        // The mark exists only for a page nothing can read.
+        isReferenceOnly: false,
+      },
+    ]);
+    const [check] = await testDb
+      .select()
+      .from(checkTasks)
+      .where(eq(checkTasks.kind, "check"));
+    expect(check).toMatchObject({ sourceId: source.id, status: "queued" });
+  });
+
   it("drops the result when the company is gone", async () => {
     const companyId = await companyToDiscover(testDb, "Acme");
     const { claimed } = await claimedDiscovery(companyId);

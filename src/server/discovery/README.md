@@ -1,12 +1,14 @@
 # src/server/discovery - finding career pages
 
-Finds a company's career sources from its site address, for Find pages and Find new pages.
-Every request goes through the single HTTP client ([`src/server/http`](../http/README.md)).
+Finds a company's career sources from its site address, for Find pages, Find new pages and
+Check now of a company with nothing to read. Every request goes through the single HTTP
+client ([`src/server/http`](../http/README.md)).
 
 - The search runs whenever an address of any kind is added, even a ready career page:
   the company may have one more board.
-- Regular vacancy checks do not repeat the search. Only Find new pages looks for new
-  pages of companies without a source.
+- Regular vacancy checks do not repeat the search. Companies without a page to read are
+  searched again by Find new pages, all of them at once, and by
+  [Check now](../checks/README.md#check-now), one at a time.
 - **There is no external search API:** no reliable free options are left (the Google
   Custom Search API is closed to new customers and shuts down on 1 January 2027). If
   nothing is found, the career address is pasted by hand in the same dialog. If many
@@ -17,7 +19,7 @@ Every request goes through the single HTTP client ([`src/server/http`](../http/R
 | File                | Role                                                          |
 | ------------------- | ------------------------------------------------------------- |
 | `discover.ts` | `discoverSources` - the search for Find pages (`discoverCompany` - the same, together with whether the company site answered): three methods, a trial read of every finding (only the first page, `more` means "there is more", task 6.16), one finding per board, ownership of findings by name. Whether a finding can be relied on without a person (`isReliableFinding`) lives in [`lib/companies/findings.ts`](../../lib/companies/findings.ts): the Add company modal needs it too |
-| `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person and which status to set (task 5.10) |
+| `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person, which saved pages to start reading and which status to set (task 5.10) |
 | `new-pages.test.ts` | Unit tests of `decideNewPages` |
 | `discover.integration.test.ts` | `discoverSources` and `discoverCompany` through the fake web server, including a confirmed and a foreign board by name, a site that did not answer and an Ashby board linked in upper case |
 | `ownership.ts` | `boardOwnership` - whether a board page leads to the company site (confirmed), to another site, or unknown |
@@ -85,13 +87,19 @@ with a parser.
 `decideNewPages` adds a page without a person in two cases: a reliable finding
 (`isReliableFinding`) was read, or the page is on a known ATS without a parser. The
 company gets one page per such ATS: the link on the site is often a vacancy, it changes
-when the vacancy closes, and every search would add one more address.
+when the vacancy closes, and every search would add one more address. Check now of a
+company with nothing to read follows the same rules.
 
 An own page of the company site is not added (task
 [find-new-pages-own-pages](../../../tasks/find-new-pages-own-pages.md)). The app cannot
 read it until a person chooses its list, so a saved one puts the company into Needs
 attention, and a page the user has deleted would come back with every search. The company
 gets Unsupported, and Find pages shows the address.
+
+A page saved as Unsupported that the search can read now is not added again but starts
+being read (`startReading`): PeopleForce on the company's domain after a CSV import, which
+does not look at the page content. The page is already the company's, so a finding by name
+is enough here.
 
 ## Links from the site to an ATS
 

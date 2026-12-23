@@ -34,8 +34,10 @@ the [queue](../queue/README.md), which runs the Check all tasks.
 | `auto-check-schedule.integration.test.ts` | The last general check - including the one in progress |
 | `history.ts`                        | `listCheckRuns` - finished checks for History, 20 at a time with a cursor |
 | `history.integration.test.ts`       | Five figures, order, the cursor, other users' and unfinished runs stay hidden |
-| `check-company.ts`                  | `checkCompany(db, client, { userId, companyId, checkedAt })` - Check now |
+| `check-company.ts`                  | `checkCompany(db, client, { userId, companyId, checkedAt })` - Check now; a company with nothing to read gets a page search first |
 | `check-company.integration.test.ts` | Integration tests on a real database and the fake web server      |
+| `search-company.ts` | `searchCompanyPages(db, client, company)` - the page search for one company, writes nothing; `savePageSearch(tx, company, search)` - writes its result, `false` if the company was deleted meanwhile. The [queue](../queue/README.md#page-search) runs both for Find new pages, and Check now for one company |
+| `search-company.integration.test.ts` | Two searches of one company that end together, a company deleted during the search |
 
 ## Read depth
 
@@ -61,6 +63,12 @@ itself even on the first page.
   already has a parser ([`parsers/read-source.ts`](../parsers/read-source.ts)). The rest
   are skipped silently: a source nothing can read yet is not a failed check. Sources of a
   new parser start being checked without changes here.
+- **A company without tracked sources** gets a page search first (task
+  [check-now-every-card](../../../tasks/check-now-every-card.md)). It is the search of
+  Find new pages, for this company only, and adds pages
+  [by the same rules](../discovery/README.md#what-find-new-pages-adds). The pages it adds
+  are saved and then read in the same action. `search` in the result says how it ended:
+  how many pages the company has now, or the status for the Not tracked tab.
 - Sources are read **at the same time**. The shared HTTP client keeps politeness towards
   sites (two requests per host, a pause between starts), not the order here.
 - After a check the source gets `last_checked_at`. A success also sets `last_success_at`,
@@ -68,11 +76,15 @@ itself even on the first page.
   `consecutive_failures + 1` and the parser error in `last_error` (the card shows it,
   task source-error-visible), and the vacancies stay (the lifecycle does not touch
   them).
-- Another user's company - `{ ok: false, reason: "not-found" }`, nothing is checked.
+- Another user's company - `{ ok: false, reason: "not-found" }`, nothing is checked. The
+  same reason when the company was deleted during the page search.
 - While the user's general check runs - `{ ok: false, reason: "check-running" }`: the
   company is being checked anyway, and we do not create duplicates. The button is
   disabled at that time, so this protects against a request that arrived after the check
   started.
+- While Find new pages runs, a company without tracked sources gets
+  `{ ok: false, reason: "search-running" }`: that search goes over it too. The button is
+  disabled here as well.
 - If the company or the source was deleted while the site was answering, the result is
   discarded without an error (the source lock in `syncSourceVacancies`).
 - The check is synchronous: the Server Action waits until every source is read. For a
@@ -83,7 +95,9 @@ itself even on the first page.
 - On Vercel a Server Action gets 300 s, which is both the default and the maximum on Hobby
   ([docs](https://vercel.com/docs/functions/configuring-functions/duration)), so the page
   sets no `maxDuration`. The longest list the default vacancy limit allows, 500 PeopleForce
-  vacancies, is 50 pages 2 s apart, about 100 s.
+  vacancies, is 50 pages 2 s apart, about 100 s. A page search comes on top of that. Its
+  result is written before the pages are read, so if the time runs out, the company is
+  already in Tracked and the next check reads them.
 
 ## Check all
 
@@ -214,3 +228,9 @@ passed even without the lock.
 
 Check all and Find new pages do not get in each other's way: different tabs, sharing only
 the limit of simultaneous queue tasks.
+
+[Check now](#check-now) of a company without tracked sources runs the same search outside
+the queue, so two searches of one company can end at the same moment: Find new pages
+started while Check now was already searching, or Check now was pressed in two browser
+tabs. `savePageSearch` locks the company row first, and the later search does not add the
+pages the earlier one has already added.

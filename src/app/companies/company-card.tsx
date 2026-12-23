@@ -2,7 +2,6 @@ import { Card } from "@heroui/react";
 
 import {
   isNotReadSource,
-  isTrackedCompany,
   type CompaniesTab,
   type CompanyListItem,
   type CompanySource,
@@ -162,8 +161,8 @@ export function CompanyCard({
           Check now and the icons go under each other. A column, not `flex-wrap`:
           with that the buttons would be in a different place on every card. */}
       <Card.Footer className="flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-        {/* On the left: the status on Not tracked, or the last check time on
-            Tracked - on Not tracked there is nothing to check. */}
+        {/* On the left: how the page search ended for a company without tracked
+            pages, otherwise the check status and the last check time. */}
         {statusLabel !== undefined ? (
           <div className="flex flex-wrap items-center gap-2">
             <NotReadChip sources={company.sources} />
@@ -180,17 +179,15 @@ export function CompanyCard({
           </div>
         )}
         <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
-          {/* The company decides the actions, not the tab: Needs attention
-              mixes Tracked and Not tracked (task 6.11). */}
-          {isTrackedCompany(company.sources) ? (
-            <CheckNowButton
-              companyId={company.id}
-              tab={tab}
-              onChecked={onSaved}
-              startsCheck={startsCheck}
-              onCheckStarted={onCheckStarted}
-            />
-          ) : null}
+          {/* On every card: a company without tracked pages gets a search for
+              them (task check-now-every-card). */}
+          <CheckNowButton
+            company={company}
+            tab={tab}
+            onChecked={onSaved}
+            startsCheck={startsCheck}
+            onCheckStarted={onCheckStarted}
+          />
           <div className="flex items-center gap-2">
             {/* Every company can look for new pages: after a new parser, a
                 tracked one may have a board nobody added yet (task
