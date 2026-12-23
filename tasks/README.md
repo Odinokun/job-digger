@@ -258,4 +258,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Hide Read as list on a Link only page](read-as-list-link-only.md)                         | done      |
 | [Company card buttons on a phone](company-card-actions-mobile.md)                          | done      |
 | [A visible close button on notifications](toast-close-button.md)                           | done      |
-| [A tooltip on the drawer close buttons](drawer-close-tooltip.md)                           | todo      |
+| [A tooltip on the drawer close buttons](drawer-close-tooltip.md)                           | done      |
