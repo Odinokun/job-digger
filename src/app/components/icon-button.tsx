@@ -23,13 +23,15 @@ interface WithTooltipProps {
  * not see it (src/app/README.md, "Icon-only buttons").
  *
  * For a regular icon button use `IconButton`; this component is for buttons
- * HeroUI draws itself, like the `CloseTrigger` cross in dialogs.
+ * HeroUI draws itself, like the `CloseTrigger` cross in dialogs and drawers.
  */
 export function WithTooltip({ label, children }: WithTooltipProps) {
   return (
     <Tooltip delay={TOOLTIP_DELAY_MS}>
       {children}
-      <Tooltip.Content>
+      {/* As wide as the text: next to the edge of the window there may be a pixel too
+          little for it, and HeroUI then breaks the word (`break-all`). */}
+      <Tooltip.Content className="w-max">
         <p>{label}</p>
       </Tooltip.Content>
     </Tooltip>

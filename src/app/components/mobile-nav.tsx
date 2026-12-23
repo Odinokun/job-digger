@@ -2,9 +2,10 @@
 
 import { Bars } from "@gravity-ui/icons";
 import { Drawer } from "@heroui/react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
-import { IconButton } from "./icon-button";
+import { IconButton, WithTooltip } from "./icon-button";
 import { NavLink, type NavLinkProps } from "./nav-link";
 
 interface MobileNavProps {
@@ -21,6 +22,7 @@ interface MobileNavProps {
  * `md` width there is the regular menu in the header (`app-header.tsx`).
  */
 export function MobileNav({ label, items }: MobileNavProps) {
+  const tCommon = useTranslations("Common");
   const [isOpen, setOpen] = useState(false);
 
   return (
@@ -36,7 +38,9 @@ export function MobileNav({ label, items }: MobileNavProps) {
       <Drawer.Backdrop isOpen={isOpen} onOpenChange={setOpen}>
         <Drawer.Content placement="right">
           <Drawer.Dialog>
-            <Drawer.CloseTrigger />
+            <WithTooltip label={tCommon("close")}>
+              <Drawer.CloseTrigger aria-label={tCommon("close")} />
+            </WithTooltip>
             <Drawer.Header>
               <Drawer.Heading>{label}</Drawer.Heading>
             </Drawer.Header>

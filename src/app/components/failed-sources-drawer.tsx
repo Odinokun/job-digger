@@ -12,6 +12,7 @@ import {
 } from "@/lib/checks/failed-sources";
 
 import { retryFailedSourcesAction } from "./check-actions";
+import { WithTooltip } from "./icon-button";
 import { useActionFailedToast } from "./use-action-failed-toast";
 
 /** How often to re-read the list while some Retry is still queued. */
@@ -37,6 +38,7 @@ export function FailedSourcesDrawer({
   onOpenChange,
 }: FailedSourcesDrawerProps) {
   const t = useTranslations("FailedSources");
+  const tCommon = useTranslations("Common");
   const router = useRouter();
   const showActionFailed = useActionFailedToast();
   const [list, setList] = useState<FailedSourcesList | null>(null);
@@ -107,7 +109,9 @@ export function FailedSourcesDrawer({
     <Drawer.Backdrop isOpen={isOpen} onOpenChange={onOpenChange}>
       <Drawer.Content placement="right">
         <Drawer.Dialog>
-          <Drawer.CloseTrigger />
+          <WithTooltip label={tCommon("close")}>
+            <Drawer.CloseTrigger aria-label={tCommon("close")} />
+          </WithTooltip>
           <Drawer.Header>
             <Drawer.Heading>{t("title")}</Drawer.Heading>
           </Drawer.Header>
