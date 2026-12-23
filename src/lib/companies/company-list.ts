@@ -241,8 +241,9 @@ export function compareRecentCompanyRows(
 
 /**
  * A company is tracked if at least one of its sources is tracked - the same rule
- * that splits the Tracked and Not tracked tabs. Needed on the Needs attention tab,
- * where both are mixed: the company, not the tab, decides the card's actions.
+ * that splits the Tracked and Not tracked tabs. Needed on Needs attention and All,
+ * where both are mixed: the company, not the tab, decides which status the card shows
+ * and whether Check now waits for Find new pages.
  */
 export function isTrackedCompany(sources: CompanySource[]): boolean {
   return sources.some((source) => source.isTracked);

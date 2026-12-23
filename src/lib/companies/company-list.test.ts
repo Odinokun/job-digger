@@ -200,8 +200,8 @@ describe("company sources", () => {
     isTracked: false,
   });
 
-  // The Needs attention tab mixes both lists, so the company itself, not the tab,
-  // decides the card's actions (Check now or Find pages).
+  // Needs attention and All mix both lists, so the company itself, not the tab,
+  // decides which status the card shows.
   it("calls a company tracked when any of its sources is tracked", () => {
     expect(isTrackedCompany([unsupported, source({})])).toBe(true);
     expect(isTrackedCompany([unsupported])).toBe(false);
