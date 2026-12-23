@@ -188,8 +188,11 @@ In `components/`:
   back-to-top-button). It sits in `layout.tsx`, so every page has it, and shows up once
   the page is scrolled down by more than the window height. The bottom right corner is
   free because HeroUI toasts appear at the bottom centre. After the press the button
-  disappears, so focus moves to `<main>` instead of falling back to `<body>`; under
+  disappears, so focus moves to `<main>` (`focus-main.ts`); under
   `prefers-reduced-motion` the jump is instant. Checked in `e2e/back-to-top.spec.ts`.
+- `focus-main.ts` - `focusMain`: moves focus to `<main>`, without a focus ring around the
+  page. For a button that disappears once it is pressed: otherwise focus falls back to
+  `<body>`. Used by Back to top and by the check summary.
 - `time-zone-sync.tsx` - writes the browser's time zone into the `time-zone` cookie
   (task 7.18); renders nothing. See "Time zone of the discovery date".
 - `info-hint.tsx` - `InfoHint`, an ⓘ button next to a field label whose press opens the
@@ -215,7 +218,9 @@ In `components/`:
 - `check-summary.tsx` - the summary of a general check as a "Check finished" toast
   with the numbers; a client component in the root layout. A successful one closes by
   itself after 20 s (paused while the mouse is over it); one with failed sources stays,
-  because it holds the button to Retry (task 6.19). It pops up once: as soon as it is
+  because it holds the button to Retry (task 6.19). Show failed sources closes it and
+  opens the drawer in its place; when the drawer closes, focus goes to `<main>`, since
+  the button is gone (task toast-close-button). It pops up once: as soon as it is
   shown, a Server Action from `check-actions.ts` (`markCheckSummaryShownAction`) marks
   it, so the next page load does not repeat it. Which summary is offered is decided in
   [`server/checks/README.md`](../server/checks/README.md#check-summary).
@@ -732,13 +737,24 @@ After the UI audit ([rules](#ui-rules)) three more were added:
 - **`--backdrop` in the dark scheme** - 80% black instead of 60%: over an already dark
   page 60% is barely visible.
 
+The last one is `.toast__close-button`, the cross of a notification (task
+toast-close-button). It is always visible and as big as a small icon button, 36 px on a
+phone and 32 px from `md`, with the fill of the dialog cross. HeroUI hangs a 20 px cross
+over the corner and shows it only on hover: on a phone the notification had to be tapped
+first. Ours is a cell of the notification's grid, so the text wraps next to it instead of
+running under it. From `sm`, where there is room, the notification is wider by what the
+cross takes: 490 px instead of the library's 460 (`width` of `Toast.Provider` in
+`layout.tsx`). The block is in `@layer components`, so HeroUI's more specific rules still
+hide the cross of the notifications under the top one in a stack. In the same block, a
+long word without spaces in a vacancy title breaks.
+
 A separate `text-hint` size (13 px) in `@theme` is for hints under fields and for
 metadata (the vacancy row, "Last checked").
 
 **Only in these blocks do we change the library's classes rather than the theme.** On a
 HeroUI update, re-read them against `node_modules/@heroui/styles/dist/components/`
 (`card.css`, `toggle-button.css`, `button.css`, `modal.css`, `alert-dialog.css`,
-`drawer.css`).
+`drawer.css`, `toast.css`).
 
 **Hover is set explicitly.** The derived `--accent-hover` mixes in only 10%
 `accent-foreground`, and on an almost black button the change is invisible. So

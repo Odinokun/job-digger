@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import { resetDatabase } from "./database.ts";
 import { companyCard } from "./locators.ts";
@@ -55,6 +55,15 @@ async function addCompany(
 
   await dialog.getByRole("button", { name: "Save" }).click();
   await expect(dialog).toBeHidden();
+}
+
+/** Where an element is on the screen, in px. */
+async function edges(
+  locator: Locator,
+): Promise<{ left: number; right: number; width: number }> {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("the element is not visible");
+  return { left: box.x, right: box.x + box.width, width: box.width };
 }
 
 test("Check all checks every tracked source and reports the failed one", async ({
@@ -120,10 +129,33 @@ test("Check all checks every tracked source and reports the failed one", async (
   // The counter next to Jobs is the same: the same vacancies, nothing disappeared.
   await expect(jobsLink).toHaveText(`Jobs ${VACANCIES}`);
 
-  // The failed source is in the Failed Sources Drawer, and only it.
-  await summary.getByRole("button", { name: "Show failed sources" }).click();
+  // A summary with a failure stays until it is closed, so its cross is visible without
+  // hover and is as big as a small icon button (task toast-close-button).
+  const showFailed = summary.getByRole("button", {
+    name: "Show failed sources",
+  });
+  const close = summary.getByRole("button", { name: "Close" });
+  await expect(close).toHaveCSS("opacity", "1");
+  expect((await edges(close)).width).toBe(32);
+
+  // On the narrowest phone the cross is bigger, and neither the text nor the button
+  // runs under it or out of the notification.
+  await page.setViewportSize({ width: 320, height: 720 });
+  const toast = await edges(summary);
+  const cross = await edges(close);
+  const text = await edges(summary.getByRole("alert"));
+  expect(cross.width).toBe(36);
+  expect(cross.right).toBeLessThanOrEqual(toast.right);
+  expect(text.right).toBeLessThanOrEqual(cross.left);
+  expect((await edges(showFailed)).right).toBeLessThanOrEqual(toast.right);
+  await page.setViewportSize({ width: 1280, height: 720 });
+
+  // The failed source is in the Failed Sources Drawer, and only it. The drawer replaces
+  // the notification. It is opened from the keyboard because of the focus check below.
+  await showFailed.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Failed sources" });
   await expect(drawer.getByRole("listitem")).toHaveCount(1);
+  await expect(summary).toHaveCount(0);
   const failed = drawer.getByRole("listitem").filter({ hasText: BROKEN.name });
   await expect(failed).toContainText(BROKEN.url);
 
@@ -134,6 +166,10 @@ test("Check all checks every tracked source and reports the failed one", async (
   await expect(failed).toContainText(BROKEN.url);
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
+  // The button that opened the drawer went away with the notification, so focus goes to
+  // the page content instead of falling back to <body>, without a ring around the page.
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.getByRole("main")).toHaveCSS("outline-style", "none");
 
   // History: one row per general check. Retry does not change it and does not add
   // a new one.

@@ -114,8 +114,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             </CheckStatusProvider>
           )}
           {/* The notification region. Without the `queue` prop it takes the
-              global queue - the same one `toast` writes to from any component. */}
-          <Toast.Provider />
+              global queue - the same one `toast` writes to from any component.
+              The width is HeroUI's 460 px plus the 30 px our cross takes next to
+              the text (`.toast__close-button` in globals.css). */}
+          <Toast.Provider width={490} />
           <BackToTop />
           <TimeZoneSync />
         </NextIntlClientProvider>

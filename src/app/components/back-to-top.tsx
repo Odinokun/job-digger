@@ -4,6 +4,7 @@ import { ArrowUp } from "@gravity-ui/icons";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 
+import { focusMain } from "./focus-main";
 import { IconButton } from "./icon-button";
 
 /**
@@ -12,8 +13,7 @@ import { IconButton } from "./icon-button";
  * has been scrolled down by more than one window height: a short page such as
  * Settings never shows it.
  *
- * After the press the button disappears, so focus moves to `<main>`; otherwise
- * it would fall back to `<body>` and a keyboard user would lose their place.
+ * After the press the button disappears, so focus moves to `<main>`.
  */
 export function BackToTop() {
   const t = useTranslations("Nav");
@@ -37,11 +37,7 @@ export function BackToTop() {
       "(prefers-reduced-motion: reduce)",
     ).matches;
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-    const main = document.querySelector("main");
-    if (main) {
-      main.tabIndex = -1;
-      main.focus({ preventScroll: true });
-    }
+    focusMain();
   };
 
   return (
