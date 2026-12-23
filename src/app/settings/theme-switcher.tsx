@@ -55,7 +55,9 @@ export function ThemeSwitcher({ selected, onChange }: ThemeSwitcherProps) {
           return (
             <ToggleButton key={preference} id={preference}>
               {index > 0 ? <ToggleButtonGroup.Separator /> : null}
-              <Icon />
+              {/* With the icons the Ukrainian buttons are 320 px wide, and a phone
+                  of 360 px has 312 px for them: narrow phones get the words only. */}
+              <Icon className="max-[24rem]:hidden" />
               {t(preference)}
             </ToggleButton>
           );

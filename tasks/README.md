@@ -256,5 +256,5 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Fresh screenshots in the README](readme-screenshots.md)                                   | done      |
 | [Ashby boards the API does not return](ashby-board-page.md)                                | done      |
 | [Hide Read as list on a Link only page](read-as-list-link-only.md)                         | done      |
-| [Company card buttons on a phone](company-card-actions-mobile.md)                          | todo      |
+| [Company card buttons on a phone](company-card-actions-mobile.md)                          | done      |
 | [A visible close button on notifications](toast-close-button.md)                           | todo      |

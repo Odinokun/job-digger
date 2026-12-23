@@ -37,10 +37,12 @@ export default async function CompaniesLoading() {
         {Array.from({ length: CARDS }, (_, card) => (
           <li key={card} className="flex flex-col gap-4 rounded-2xl border p-4">
             <Skeleton className="h-5 w-40 rounded" />
-            <Skeleton className="h-4 w-64 rounded" />
-            <div className="flex justify-between">
+            <Skeleton className="h-4 w-full max-w-64 rounded" />
+            {/* On a phone Check now and the icons take a line each. */}
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-between">
               <Skeleton className="h-4 w-32 rounded" />
-              <Skeleton className="h-8 w-36 rounded" />
+              <Skeleton className="h-9 w-24 rounded sm:hidden" />
+              <Skeleton className="h-9 w-53 rounded sm:h-8 sm:w-36" />
             </div>
           </li>
         ))}

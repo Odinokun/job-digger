@@ -540,7 +540,8 @@ The Settings page is in `settings/` ([Theme switching](#theme-switching)):
   actions. Light and Dark show that scheme's palettes, System shows both side by side.
   A client component, because the look changes without waiting for the network.
 - `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`,
-  controlled by the section above.
+  controlled by the section above. Below 384 px the buttons show the words only: with the
+  icons the Ukrainian ones do not fit a narrow phone (rule 7 in [UI rules](#ui-rules)).
 - `settings/palette-picker.tsx` - the palettes of one scheme as HeroUI radio cards. The
   miniature on each card carries `data-theme` and `data-palette`, so it is painted by
   the palette's own tokens ([Palettes](#palettes)), not by colours repeated in code.
@@ -593,13 +594,17 @@ Every new UI change follows them.
 6. **A source address on a card is one line** with "…" and the full address in a
    tooltip; below the status line, not next to it. The full address is visible only in
    Edit company.
-7. **Phone (390 px) - no horizontal scrolling**, the menu opens from a burger. Company
-   cards are one column at any width, the page container is `max-w-5xl`. In a vacancy
-   row below `sm` the company over the date, with the actions beside them at the
-   right edge, come above the title, and the location goes under it: Mark as read is
-   at the same spot of every row whatever the title's length. From `sm` the date and
-   the actions are on the right of the title. The Closed badge stands by the date at
-   both widths (checked in `e2e/mobile.spec.ts`).
+7. **Phone (390 px, and down to 320 px) - no horizontal scrolling** in either language:
+   Ukrainian texts are longer, so check them first. The menu opens from a burger.
+   Company cards are one column at any width, the page container is `max-w-5xl`. In a
+   company card below `sm` the status, Check now and the icons go under each other,
+   each from the left edge; from `sm` all the buttons are in one line, on the right of
+   the status where there is room. In a vacancy row below `sm` the company over the
+   date, with the actions beside them at the right edge, come above the title, and the
+   location goes under it: Mark as read is at the same spot of every row whatever the
+   title's length. From `sm` the date and the actions are on the right of the title.
+   The Closed badge stands by the date at both widths (checked in
+   `e2e/mobile.spec.ts`).
 8. **After any UI change** - screenshots in both themes at 1280 and 390 px before the PR.
 9. **Accessibility - WCAG 2.2 AA**, details in [Accessibility](#accessibility).
 

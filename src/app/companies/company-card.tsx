@@ -158,8 +158,10 @@ export function CompanyCard({
         )}
       </Card.Content>
 
-      {/* Card actions. */}
-      <Card.Footer className="flex flex-wrap items-center justify-between gap-2">
+      {/* Card actions. Below `sm` one line does not hold them all, so the status,
+          Check now and the icons go under each other. A column, not `flex-wrap`:
+          with that the buttons would be in a different place on every card. */}
+      <Card.Footer className="flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         {/* On the left: the status on Not tracked, or the last check time on
             Tracked - on Not tracked there is nothing to check. */}
         {statusLabel !== undefined ? (
@@ -177,7 +179,7 @@ export function CompanyCard({
             )}
           </div>
         )}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center">
           {/* The company decides the actions, not the tab: Needs attention
               mixes Tracked and Not tracked (task 6.11). */}
           {isTrackedCompany(company.sources) ? (
@@ -189,30 +191,32 @@ export function CompanyCard({
               onCheckStarted={onCheckStarted}
             />
           ) : null}
-          {/* Every company can look for new pages: after a new parser, a
-              tracked one may have a board nobody added yet (task
-              find-pages-on-every-card). */}
-          <FindPagesDialog
-            company={company}
-            tab={tab}
-            platformLabels={platformLabels}
-            onSaved={onSaved}
-          />
-          {/* Mark all as read / unread - only when there is something to mark. */}
-          {company.vacancies.total > 0 ? (
-            <CompanyReadButtons
-              companyId={company.id}
-              companyName={company.name}
+          <div className="flex items-center gap-2">
+            {/* Every company can look for new pages: after a new parser, a
+                tracked one may have a board nobody added yet (task
+                find-pages-on-every-card). */}
+            <FindPagesDialog
+              company={company}
+              tab={tab}
+              platformLabels={platformLabels}
+              onSaved={onSaved}
             />
-          ) : null}
-          <EditCompanyDialog
-            company={company}
-            tab={tab}
-            platformLabels={platformLabels}
-            onSaved={onSaved}
-            onRecipeApplied={onRecipeApplied}
-          />
-          <DeleteCompanyDialog company={company} onDeleted={onDeleted} />
+            {/* Mark all as read / unread - only when there is something to mark. */}
+            {company.vacancies.total > 0 ? (
+              <CompanyReadButtons
+                companyId={company.id}
+                companyName={company.name}
+              />
+            ) : null}
+            <EditCompanyDialog
+              company={company}
+              tab={tab}
+              platformLabels={platformLabels}
+              onSaved={onSaved}
+              onRecipeApplied={onRecipeApplied}
+            />
+            <DeleteCompanyDialog company={company} onDeleted={onDeleted} />
+          </div>
         </div>
       </Card.Footer>
     </Card>
