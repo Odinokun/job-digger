@@ -322,13 +322,21 @@ access to iCloud Drive to each program separately: on its first backup the `laun
 waits until the system window is answered, and a terminal without access fails with
 `EPERM` (on 22.12.2026 the terminal in VS Code did, Terminal did not).
 
-**A check every two weeks.** The author runs
-`tail -n 5 ~/Library/Logs/job-digger/backup.log`: auto mode does not let Claude read that
-file. The log has no timestamps of its own, but a successful backup prints a
-`Database backup: <path>` line whose file name carries the UTC time
-(`neon-job_digger-2026-12-22T17-07-12Z.dump`); runs that were not due print nothing. If
-the last such line is older than two days (Docker was off, the job stopped running), the
-author makes a backup by hand with `npm run db:backup:neon` and exports a CSV in Settings.
+**A check every two weeks.** The author runs this command, because auto mode does not let
+Claude read the log:
+
+```sh
+grep "Database backup:" ~/Library/Logs/job-digger/backup.log | tail -n 2
+```
+
+A successful backup prints `Database backup: <path>`, and the file name carries the UTC
+time (`neon-job_digger-2026-12-23T18-02-22Z.dump`), since the log has no timestamps of
+its own. A plain `tail` misses that line: the job tries every hour, and each try writes
+the header of `npm run` even when no backup is due. A backup made by hand prints to the
+terminal, not to the log, and postpones the next one by a day. A last line older than two
+days, with no backup by hand since, means that Docker was off or the job stopped running:
+the author then makes a backup with `npm run db:backup:neon` and exports a CSV in
+Settings.
 
 How the dump is made:
 
