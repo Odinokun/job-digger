@@ -36,6 +36,7 @@ the [queue](../queue/README.md), which runs the Check all tasks.
 | `history.integration.test.ts`       | Five figures, order, the cursor, other users' and unfinished runs stay hidden |
 | `check-company.ts`                  | `checkCompany(db, client, { userId, companyId, checkedAt })` - Check now |
 | `check-company.integration.test.ts` | Integration tests on a real database and the fake web server      |
+| `search-company.ts` | `searchCompanyPages(db, client, company)` - the page search for one company, writes nothing; `savePageSearch(tx, company, search)` - writes its result. The [queue](../queue/README.md#page-search) runs both for Find new pages |
 
 ## Read depth
 

@@ -101,9 +101,10 @@ A `discover` task (Find new pages, task 5.10) is claimed, brought back and cappe
 shared limit the same way as a check - only running it differs. `runTask` hands it to
 `runDiscoverTask`:
 
-- the search is the same as Find pages (`discoverCompany`), and `decideNewPages` decides
-  what to add, which saved pages to start reading and which status to set
-  ([`discovery/README.md`](../discovery/README.md));
+- the search and writing its result are in
+  [`checks/search-company.ts`](../checks/README.md#files). The search is the same as Find
+  pages (`discoverCompany`), and `decideNewPages` decides what to add, which saved pages
+  to start reading and which status to set ([`discovery/README.md`](../discovery/README.md));
 - the sources, the status and the first check of the pages are written in one
   transaction. The first check is background `check` tasks without a run: it is neither a
   manual action nor a general check, so it does not reach History;
