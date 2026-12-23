@@ -261,5 +261,6 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [A tooltip on the drawer close buttons](drawer-close-tooltip.md)                           | done      |
 | [Find new pages stops bringing back deleted pages](find-new-pages-own-pages.md)            | done      |
 | [Check now on every company card](check-now-every-card.md)                                 | done      |
-| [React Aria texts in the app's language](react-aria-locale.md)                             | todo      |
+| [React Aria texts in the app's language](react-aria-locale.md)                             | backlog   |
 | [Read as list does not take a button for the title](own-page-button-title.md)              | done      |
+| [Consistent wording in the Ukrainian texts](uk-texts-wording.md)                           | backlog   |
