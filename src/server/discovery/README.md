@@ -17,7 +17,7 @@ Every request goes through the single HTTP client ([`src/server/http`](../http/R
 | File                | Role                                                          |
 | ------------------- | ------------------------------------------------------------- |
 | `discover.ts` | `discoverSources` - the search for Find pages (`discoverCompany` - the same, together with whether the company site answered): three methods, a trial read of every finding (only the first page, `more` means "there is more", task 6.16), one finding per board, ownership of findings by name. Whether a finding can be relied on without a person (`isReliableFinding`) lives in [`lib/companies/findings.ts`](../../lib/companies/findings.ts): the Add company modal needs it too |
-| `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person and which status to set (task 5.10) |
+| `new-pages.ts` | `decideNewPages` - Find new pages for one company: which findings to add without a person, which saved pages to start reading and which status to set (task 5.10) |
 | `new-pages.test.ts` | Unit tests of `decideNewPages` |
 | `discover.integration.test.ts` | `discoverSources` and `discoverCompany` through the fake web server, including a confirmed and a foreign board by name, a site that did not answer and an Ashby board linked in upper case |
 | `ownership.ts` | `boardOwnership` - whether a board page leads to the company site (confirmed), to another site, or unknown |
@@ -92,6 +92,11 @@ An own page of the company site is not added (task
 read it until a person chooses its list, so a saved one puts the company into Needs
 attention, and a page the user has deleted would come back with every search. The company
 gets Unsupported, and Find pages shows the address.
+
+A page saved as Unsupported that the search can read now is not added again but starts
+being read (`startReading`): PeopleForce on the company's domain after a CSV import, which
+does not look at the page content. The page is already the company's, so a finding by name
+is enough here.
 
 ## Links from the site to an ATS
 

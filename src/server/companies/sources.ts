@@ -5,6 +5,7 @@ import {
   prepareCareerSource,
   type PreparedCareerSource,
 } from "../../lib/companies/career-source.ts";
+import type { CareerPlatform } from "../../lib/companies/platform.ts";
 import type { UrlRefusalReason } from "../../lib/companies/url.ts";
 import { careerSources, companies } from "../db/schema.ts";
 import { withPagePlatform, type PagePlatforms } from "./page-platform.ts";
@@ -151,6 +152,47 @@ export async function addCareerSources(
 
     return { ok: true };
   });
+}
+
+/**
+ * Starts reading the company's `unsupported` sources whose platform is known now.
+ * `platformOf` names it by the normalized address; `undefined` and `unsupported`
+ * leave the source as it is.
+ *
+ * A recognised source is tracked, and its Link only mark goes, since that mark
+ * exists only for `unsupported`. Access is not checked here, as in
+ * `companySources`.
+ */
+export async function recogniseSources(
+  db: NodePgDatabase,
+  companyId: string,
+  platformOf: (normalizedUrl: string) => CareerPlatform | undefined,
+): Promise<void> {
+  const unread = await db
+    .select({
+      id: careerSources.id,
+      normalizedUrl: careerSources.normalizedUrl,
+    })
+    .from(careerSources)
+    .where(
+      and(
+        eq(careerSources.companyId, companyId),
+        eq(careerSources.platform, "unsupported"),
+      ),
+    );
+
+  for (const source of unread) {
+    const platform = platformOf(source.normalizedUrl);
+
+    if (platform === undefined || platform === "unsupported") {
+      continue;
+    }
+
+    await db
+      .update(careerSources)
+      .set({ platform, isTracked: true, isReferenceOnly: false })
+      .where(eq(careerSources.id, source.id));
+  }
 }
 
 /**

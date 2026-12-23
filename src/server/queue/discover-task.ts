@@ -10,7 +10,11 @@ import type { CareerPlatform } from "../../lib/companies/platform.ts";
 import { normalizeCompanyUrl } from "../../lib/companies/url.ts";
 import type { PagePlatforms } from "../companies/page-platform.ts";
 import { findCompaniesWithSources } from "../companies/source-duplicates.ts";
-import { addCareerSources, companySources } from "../companies/sources.ts";
+import {
+  addCareerSources,
+  companySources,
+  recogniseSources,
+} from "../companies/sources.ts";
 import { careerSources, checkTasks, companies } from "../db/schema.ts";
 import { discoverCompany, type Finding } from "../discovery/discover.ts";
 import { decideNewPages } from "../discovery/new-pages.ts";
@@ -103,35 +107,40 @@ export async function runDiscoverTask(
         if (!added.ok) {
           throw new Error(`Found pages were refused: ${added.problem}`);
         }
-
-        // The first check of the added boards, as after Save (5.09), but in the
-        // background and outside History: it is neither a manual action nor a
-        // general check.
-        const tracked = await tx
-          .select({ id: careerSources.id })
-          .from(careerSources)
-          .where(
-            and(
-              eq(careerSources.companyId, company.id),
-              eq(careerSources.isTracked, true),
-            ),
-          );
-        if (tracked.length > 0) {
-          await tx.insert(checkTasks).values(
-            tracked.map((source) => ({
-              kind: "check" as const,
-              sourceId: source.id,
-              priority: "background" as const,
-            })),
-          );
-        }
       }
+
+      const readNow = platformsOf(
+        findings.filter(({ url }) => decision.startReading.includes(url)),
+      );
+      await recogniseSources(tx, company.id, (url) => readNow.get(url));
 
       if (decision.status !== null) {
         await tx
           .update(companies)
           .set({ discoveryStatus: decision.status })
           .where(eq(companies.id, company.id));
+        return;
+      }
+
+      // The first check of the pages, as after Save (5.09), but in the background
+      // and outside History: it is neither a manual action nor a general check.
+      const tracked = await tx
+        .select({ id: careerSources.id })
+        .from(careerSources)
+        .where(
+          and(
+            eq(careerSources.companyId, company.id),
+            eq(careerSources.isTracked, true),
+          ),
+        );
+      if (tracked.length > 0) {
+        await tx.insert(checkTasks).values(
+          tracked.map((source) => ({
+            kind: "check" as const,
+            sourceId: source.id,
+            priority: "background" as const,
+          })),
+        );
       }
     });
   } catch (error) {

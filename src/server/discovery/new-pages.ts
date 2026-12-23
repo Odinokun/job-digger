@@ -27,7 +27,12 @@ export interface NewPagesDecision {
   /** Addresses that become the company's sources. */
   add: string[];
   /**
-   * The new `discovery_status`, or `null`: a company with an added board moves to
+   * Findings that are already the company's sources and can be read now: a page
+   * saved as `unsupported` gets the platform of the finding and is tracked.
+   */
+  startReading: string[];
+  /**
+   * The new `discovery_status`, or `null`: a company with a page to read moves to
    * Tracked, and the Not tracked tab status no longer concerns it.
    */
   status: DiscoveryStatus | null;
@@ -42,7 +47,10 @@ export interface NewPagesDecision {
  * finding another company already tracks is never added: Save would refuse it
  * with `source-taken` anyway (task 5.08).
  *
- * The status when no board was added, from the most useful for a person:
+ * A saved page that can be read now is not added but starts being read, also when
+ * only its name led to it: it is already the company's page.
+ *
+ * The status when there is still nothing to read, from the most useful for a person:
  * `possible_page` (there is something to confirm through Find pages),
  * `check_failed` (the site or a board did not answer - worth retrying),
  * `unsupported` (there is only a page nothing can read), `not_found`.
@@ -65,18 +73,26 @@ export function decideNewPages({
   const add = [...boards, ...onKnownAts]
     .map((finding) => finding.url)
     .filter((url) => !owned.has(url));
+  const startReading = free
+    .filter((finding) => finding.trial.kind === "read")
+    .map((finding) => finding.url)
+    .filter((url) => owned.has(url));
 
-  if (boards.length > 0) {
-    return { add, status: null };
+  if (boards.length > 0 || startReading.length > 0) {
+    return { add, startReading, status: null };
   }
 
   if (free.some((finding) => finding.trial.kind === "read")) {
-    return { add, status: "possible_page" };
+    return { add, startReading, status: "possible_page" };
   }
 
   if (siteFailed || free.some((finding) => finding.trial.kind === "failed")) {
-    return { add, status: "check_failed" };
+    return { add, startReading, status: "check_failed" };
   }
 
-  return { add, status: unread.length > 0 ? "unsupported" : "not_found" };
+  return {
+    add,
+    startReading,
+    status: unread.length > 0 ? "unsupported" : "not_found",
+  };
 }

@@ -15,7 +15,7 @@ in [`db`](../db/README.md), the add-company flow in
 | `list.ts`       | `listCompanies`, `findCompanyInTab` and `countCompaniesByTab`; the Needs attention tab - `needsAttentionSubquery` (task 6.11) |
 | `add.ts`        | `addCompany` - adding a company with the career page from the field and the chosen Find pages findings |
 | `update.ts`     | `updateCompany` - renaming, removing and adding career sources   |
-| `sources.ts`    | `addCareerSource` - a source for an existing company; `addCareerSources` - several in one Save, all or nothing (Find pages on Not tracked); `companySources` |
+| `sources.ts`    | `addCareerSource` - a source for an existing company; `addCareerSources` - several in one Save, all or nothing (Find pages on Not tracked); `recogniseSources` - starts reading Unsupported pages whose platform is known now; `companySources` |
 | `reference-only.ts` | `setSourceReferenceOnly` - the "link only" mark on an Unsupported page (task 6.17) |
 | `own-page.ts` | `previewOwnPage` - the link groups of an own page to choose from and the one it is read by now; `applyOwnPageRecipe` - saves the chosen prefix as a recipe (task 6.21) |
 | `page-platform.ts` | `platformsByPage` - a page's platform by its content, for addresses that are `unsupported` by host (task 5.13); `withPagePlatform` - applies it to a source before the insert |
@@ -178,7 +178,9 @@ is stored when a page is added, so a page saved before its parser existed would 
 `unsupported` for good. Every Save gives the company's `unsupported` sources the platform
 their address names now (`detectPlatform`), tracks the recognised ones and drops their
 Link only mark, which exists only for `unsupported`. Only by address: recognising by page
-content (`platformsByPage`) would fetch someone else's site on every Save.
+content (`platformsByPage`) would fetch someone else's site on every Save. Find new pages
+reads the pages anyway, so it does the same for a page recognised by its content
+(`recogniseSources` serves both).
 
 **Pages of other companies are looked for before the first write** of the transaction. A
 refusal returns from the transaction callback, and Drizzle commits on return, so the
