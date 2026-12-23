@@ -259,6 +259,6 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [Company card buttons on a phone](company-card-actions-mobile.md)                          | done      |
 | [A visible close button on notifications](toast-close-button.md)                           | done      |
 | [A tooltip on the drawer close buttons](drawer-close-tooltip.md)                           | done      |
-| [Find new pages stops bringing back deleted pages](find-new-pages-own-pages.md)            | todo      |
+| [Find new pages stops bringing back deleted pages](find-new-pages-own-pages.md)            | done      |
 | [Check now on every company card](check-now-every-card.md)                                 | todo      |
 | [React Aria texts in the app's language](react-aria-locale.md)                             | todo      |
