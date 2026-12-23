@@ -128,15 +128,28 @@ describe("runDiscoverTask", () => {
     ]);
   });
 
-  it("saves an own career page and calls the company unsupported", async () => {
+  it("calls the company unsupported for an own career page but does not save it", async () => {
     const companyId = await companyToDiscover(testDb, "Initech");
+    const { claimed } = await claimedDiscovery(companyId);
+
+    await run(claimed);
+
+    expect(await sourcesOf(companyId)).toEqual([]);
+    expect(await companyRow(companyId)).toMatchObject({
+      discoveryStatus: "unsupported",
+    });
+    expect(await testDb.select().from(checkTasks)).toHaveLength(1);
+  });
+
+  it("saves a page on a known ATS without a parser", async () => {
+    const companyId = await companyToDiscover(testDb, "Hooli");
     const { claimed } = await claimedDiscovery(companyId);
 
     await run(claimed);
 
     expect(await sourcesOf(companyId)).toEqual([
       {
-        url: "https://initech.example/careers",
+        url: "https://hooli.teamtailor.com/jobs/56-product-manager",
         platform: "unsupported",
         isTracked: false,
       },
@@ -144,7 +157,32 @@ describe("runDiscoverTask", () => {
     expect(await companyRow(companyId)).toMatchObject({
       discoveryStatus: "unsupported",
     });
+    // Nothing can read the page, so there is no first check.
     expect(await testDb.select().from(checkTasks)).toHaveLength(1);
+  });
+
+  it("does not add a second page on the same known ATS", async () => {
+    // The site links to a vacancy: when it closes, the link leads to another one.
+    const companyId = await companyToDiscover(testDb, "Hooli");
+    const saved = "https://hooli.teamtailor.com/jobs/12-designer";
+    await testDb.insert(careerSources).values({
+      companyId,
+      url: saved,
+      normalizedUrl: normalizedSourceUrl(saved),
+      platform: "unsupported",
+      isTracked: false,
+      isReferenceOnly: true,
+    });
+    const { claimed } = await claimedDiscovery(companyId);
+
+    await run(claimed);
+
+    expect(await sourcesOf(companyId)).toEqual([
+      { url: saved, platform: "unsupported", isTracked: false },
+    ]);
+    expect(await companyRow(companyId)).toMatchObject({
+      discoveryStatus: "unsupported",
+    });
   });
 
   it("leaves a board found by name alone for a person to confirm", async () => {
