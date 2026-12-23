@@ -128,15 +128,28 @@ describe("runDiscoverTask", () => {
     ]);
   });
 
-  it("saves an own career page and calls the company unsupported", async () => {
+  it("calls the company unsupported for an own career page but does not save it", async () => {
     const companyId = await companyToDiscover(testDb, "Initech");
+    const { claimed } = await claimedDiscovery(companyId);
+
+    await run(claimed);
+
+    expect(await sourcesOf(companyId)).toEqual([]);
+    expect(await companyRow(companyId)).toMatchObject({
+      discoveryStatus: "unsupported",
+    });
+    expect(await testDb.select().from(checkTasks)).toHaveLength(1);
+  });
+
+  it("saves a page on a known ATS without a parser", async () => {
+    const companyId = await companyToDiscover(testDb, "Hooli");
     const { claimed } = await claimedDiscovery(companyId);
 
     await run(claimed);
 
     expect(await sourcesOf(companyId)).toEqual([
       {
-        url: "https://initech.example/careers",
+        url: "https://hooli.teamtailor.com/jobs/56-product-manager",
         platform: "unsupported",
         isTracked: false,
       },
@@ -144,6 +157,7 @@ describe("runDiscoverTask", () => {
     expect(await companyRow(companyId)).toMatchObject({
       discoveryStatus: "unsupported",
     });
+    // Nothing can read the page, so there is no first check.
     expect(await testDb.select().from(checkTasks)).toHaveLength(1);
   });
 

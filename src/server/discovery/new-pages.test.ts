@@ -19,6 +19,11 @@ const OWN_PAGE: Finding = {
   ownership: null,
 };
 
+const KNOWN_ATS_PAGE: Finding = {
+  ...OWN_PAGE,
+  url: "https://acme.teamtailor.com/jobs/56-product-manager",
+};
+
 const NAME_BOARD: Finding = {
   url: "https://jobs.ashbyhq.com/acme",
   platform: "ashby",
@@ -65,8 +70,7 @@ describe("decideNewPages", () => {
     ).toEqual({ add: [confirmed.url], status: null });
   });
 
-  it("keeps an own page as an untracked source next to a readable board", () => {
-    // The own page's address is kept.
+  it("leaves out an own page next to a readable board", () => {
     expect(
       decideNewPages({
         findings: [SITE_BOARD, OWN_PAGE],
@@ -74,7 +78,7 @@ describe("decideNewPages", () => {
         taken: none,
         owned: none,
       }),
-    ).toEqual({ add: [SITE_BOARD.url, OWN_PAGE.url], status: null });
+    ).toEqual({ add: [SITE_BOARD.url], status: null });
   });
 
   it("does not add a board found by name alone but says there may be a page", () => {
@@ -88,7 +92,9 @@ describe("decideNewPages", () => {
     ).toEqual({ add: [], status: "possible_page" });
   });
 
-  it("saves an own page and calls the company unsupported", () => {
+  it("calls the company unsupported for an own page but does not add it", () => {
+    // An unread page puts the company into Needs attention, and a page the user
+    // has deleted would come back with every search.
     expect(
       decideNewPages({
         findings: [OWN_PAGE],
@@ -96,7 +102,19 @@ describe("decideNewPages", () => {
         taken: none,
         owned: none,
       }),
-    ).toEqual({ add: [OWN_PAGE.url], status: "unsupported" });
+    ).toEqual({ add: [], status: "unsupported" });
+  });
+
+  it("adds a page on a known ATS without a parser", () => {
+    // It shows which parser is missing (task 5.15).
+    expect(
+      decideNewPages({
+        findings: [KNOWN_ATS_PAGE],
+        siteFailed: false,
+        taken: none,
+        owned: none,
+      }),
+    ).toEqual({ add: [KNOWN_ATS_PAGE.url], status: "unsupported" });
   });
 
   it("calls a check failed when a board did not answer", () => {
@@ -107,7 +125,7 @@ describe("decideNewPages", () => {
         taken: none,
         owned: none,
       }),
-    ).toEqual({ add: [OWN_PAGE.url], status: "check_failed" });
+    ).toEqual({ add: [], status: "check_failed" });
   });
 
   it("calls a check failed when the company site did not answer", () => {

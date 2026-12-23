@@ -80,6 +80,17 @@ itself without the query string and the anchor, and there is one finding per pla
 page that leads to such a platform is not an own career page, the same as for boards
 with a parser.
 
+## What Find new pages adds
+
+`decideNewPages` adds a page without a person in two cases: a reliable finding
+(`isReliableFinding`) was read, or the page is on a known ATS without a parser.
+
+An own page of the company site is not added (task
+[find-new-pages-own-pages](../../../tasks/find-new-pages-own-pages.md)). The app cannot
+read it until a person chooses its list, so a saved one puts the company into Needs
+attention, and a page the user has deleted would come back with every search. The company
+gets Unsupported, and Find pages shows the address.
+
 ## Links from the site to an ATS
 
 The most reliable method (task 5.02): the company's home page is loaded, and board

@@ -5,6 +5,7 @@
  */
 import type { DiscoveryStatus } from "../../lib/companies/company-list.ts";
 import { isReliableFinding } from "../../lib/companies/findings.ts";
+import { knownAtsName } from "../../lib/companies/known-ats.ts";
 import type { Finding } from "./discover.ts";
 
 export interface NewPagesInput {
@@ -15,8 +16,8 @@ export interface NewPagesInput {
   taken: ReadonlySet<string>;
   /**
    * Finding addresses that are already sources of the company itself: they
-   * affect the status (an own page saved last time is still Unsupported) but are
-   * not added a second time.
+   * affect the status (a saved page nothing can read is still Unsupported) but
+   * are not added a second time.
    */
   owned: ReadonlySet<string>;
 }
@@ -33,15 +34,17 @@ export interface NewPagesDecision {
 
 /**
  * Only reliable findings (`isReliableFinding`) that can be read are added without
- * a human, plus own pages from the company site: nothing can read them yet, but
- * the address is kept for when a parser appears. A finding another company
- * already tracks is never added: Save would refuse it with `source-taken` anyway
- * (task 5.08).
+ * a human, plus a page on a known ATS without a parser: it shows which parser is
+ * missing (task 5.15). An own page of the company site is not added: a saved page
+ * nothing can read puts the company into Needs attention, and one the user has
+ * deleted would come back with every search (task find-new-pages-own-pages). A
+ * finding another company already tracks is never added: Save would refuse it
+ * with `source-taken` anyway (task 5.08).
  *
  * The status when no board was added, from the most useful for a person:
  * `possible_page` (there is something to confirm through Find pages),
  * `check_failed` (the site or a board did not answer - worth retrying),
- * `unsupported` (there is only an own page), `not_found`.
+ * `unsupported` (there is only a page nothing can read), `not_found`.
  */
 export function decideNewPages({
   findings,
@@ -52,10 +55,13 @@ export function decideNewPages({
   const free = findings.filter((finding) => !taken.has(finding.url));
   const reliable = free.filter(isReliableFinding);
   const boards = reliable.filter((finding) => finding.trial.kind === "read");
-  const ownPages = reliable.filter(
+  const unread = reliable.filter(
     (finding) => finding.trial.kind === "unsupported",
   );
-  const add = [...boards, ...ownPages]
+  const onKnownAts = unread.filter(
+    (finding) => knownAtsName(finding.url) !== null,
+  );
+  const add = [...boards, ...onKnownAts]
     .map((finding) => finding.url)
     .filter((url) => !owned.has(url));
 
@@ -71,5 +77,5 @@ export function decideNewPages({
     return { add, status: "check_failed" };
   }
 
-  return { add, status: ownPages.length > 0 ? "unsupported" : "not_found" };
+  return { add, status: unread.length > 0 ? "unsupported" : "not_found" };
 }
