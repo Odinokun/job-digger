@@ -138,6 +138,23 @@ describe("findLinkGroups", () => {
     ]);
   });
 
+  it("does not take a vacancy details button for the title", () => {
+    // Webflow: the title is a plain paragraph with no title class, and the link
+    // under it says the same on every card.
+    const html = `<html><body>
+      <div><div><p>Керівник виробництва</p><div>Full time</div><div>Office</div></div>
+        <a href="/vacancies/vacancy-1">Деталі вакансії</a></div>
+      <div><div><p>Embedded Developer</p><div>Full time</div><div>Office</div></div>
+        <a href="/vacancies/embedded-developer-2">Деталі вакансії</a></div>
+    </body></html>`;
+
+    expect(
+      findLinkGroups(html, "https://acme.example/career")[0].vacancies.map(
+        (vacancy) => vacancy.title,
+      ),
+    ).toEqual(["Керівник виробництва", "Embedded Developer"]);
+  });
+
   it("offers at most three groups", () => {
     expect(
       findLinkGroups(ALISTWARE.html, ALISTWARE.url).length,
