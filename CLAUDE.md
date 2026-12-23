@@ -27,7 +27,7 @@ The default app theme is "Ink": tokens in `src/app/globals.css`, fonts in `src/a
 
 **UI rules** (type scale, buttons, placeholders, state colours, phone layout) are in [src/app/README.md](src/app/README.md#ui-rules). Read them before changing the UI, and take screenshots in both themes at 1280 and 390 px afterwards.
 
-**Every icon-only button shows a tooltip on hover**: use `IconButton` from `src/app/components/icon-button.tsx`, not `Button isIconOnly`. Details in [src/app/README.md](src/app/README.md#icon-only-buttons).
+**Every icon-only button shows a tooltip on hover**: use `IconButton` from `src/app/components/icon-button.tsx`, not `Button isIconOnly`. Details and the one exception are in [src/app/README.md](src/app/README.md#icon-only-buttons).
 
 Light, dark or system theme is stored in the `theme` cookie, like the language. The `data-theme` attribute belongs to an inline script, not to React. Why, and what that means for changes to the layout, is in [src/app/README.md](src/app/README.md#theme-switching).
 

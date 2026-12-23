@@ -115,6 +115,37 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
   });
 });
 
+// Task drawer-close-tooltip: the cross had no tooltip, and with no label of its own it
+// was "Close" in Ukrainian too, the default of HeroUI.
+test("the cross of the menu has a tooltip in the language of the app", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  for (const [locale, menuName, closeName] of [
+    ["en", "Menu", "Close"],
+    ["uk", "Меню", "Закрити"],
+  ]) {
+    await test.step(locale, async () => {
+      await page
+        .context()
+        .addCookies([
+          { name: localeCookieName, value: locale, url: page.url() },
+        ]);
+      await page.reload();
+      await page.getByRole("button", { name: menuName }).click();
+
+      const menu = page.getByRole("dialog", { name: menuName });
+      await menu.getByRole("button", { name: closeName }).hover();
+      const tooltip = page.getByRole("tooltip");
+      await expect(tooltip).toHaveText(closeName);
+      // One line is 32 px high, two are 48: this close to the edge of the window the
+      // last letter of the Ukrainian word went to a line of its own.
+      expect((await tooltip.boundingBox())?.height).toBeLessThan(40);
+    });
+  }
+});
+
 // Task vacancy-row-mobile: the date and the actions used to sit next to a short title
 // and drop under a long one, pressed to the left - in a different place on every row.
 // Then they went under the title, and the buttons still moved with its line count.

@@ -906,19 +906,28 @@ becomes noticeable on Vercel.
 
 ### Icon-only buttons
 
-**Every button without text shows a tooltip on hover** - an app rule, without
-exceptions. `aria-label` gives a screen reader a name, but a sighted user does not see
+**Every button without text shows a tooltip on hover** - an app rule, with one
+exception. `aria-label` gives a screen reader a name, but a sighted user does not see
 it, and an envelope or a trash can without a tooltip is a riddle.
 
 - A regular icon button is always `IconButton` (`components/icon-button.tsx`), not
   `Button isIconOnly`: one `label` prop gives both the `aria-label` and the tooltip
   text, so they cannot drift apart.
-- Buttons HeroUI draws itself (the `CloseTrigger` cross in dialogs) are wrapped in
-  `WithTooltip` with the same text as their `aria-label` - "Close" / "Закрити" from
-  `Common`.
+- Buttons HeroUI draws itself (the `CloseTrigger` cross in dialogs and drawers) are
+  wrapped in `WithTooltip` with the same text as their `aria-label` - "Close" /
+  "Закрити" from `Common`. Without an `aria-label` HeroUI calls the cross "Close" in
+  Ukrainian too.
+- The exception is the cross of a notification (task drawer-close-tooltip). HeroUI draws
+  it inside its own template of a notification, and a tooltip would mean keeping a copy
+  of that template.
 - The tooltip is HeroUI's `Tooltip` (docs, Tooltip - Usage) and appears after 300 ms:
   React Aria's default 1.5 s is too long, and 0 flickers while the pointer passes by. It
   also appears on keyboard focus.
+- The tooltip is as wide as its text (`w-max`). Next to the right edge of the window it
+  can be a pixel short, and HeroUI breaks a word anywhere (`break-all`): "Закрити" left
+  its last letter on a second line.
+- While a tooltip is open, Escape closes the tooltip, and only the next press closes the
+  dialog under it. That is how React Aria works, in every dialog.
 
 **Colours come from HeroUI tokens, not from the Tailwind palette.** `@heroui/styles`
 exposes its variables as utilities (`text-muted`, `text-foreground`, `border-border`,

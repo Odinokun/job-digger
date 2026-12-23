@@ -159,6 +159,11 @@ test("Check all checks every tracked source and reports the failed one", async (
   const failed = drawer.getByRole("listitem").filter({ hasText: BROKEN.name });
   await expect(failed).toContainText(BROKEN.url);
 
+  // The cross is the first stop of Tab and names itself in a tooltip (task
+  // drawer-close-tooltip).
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("tooltip")).toHaveText("Close");
+
   // Retry: the board still does not exist, so the source fails again and stays in
   // the list, and the drawer does not close.
   await failed.getByRole("button", { name: "Retry" }).click();
