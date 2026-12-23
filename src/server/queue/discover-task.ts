@@ -5,11 +5,12 @@
 import { and, eq } from "drizzle-orm";
 import type { NodePgDatabase } from "drizzle-orm/node-postgres";
 
+import { knownAtsName } from "../../lib/companies/known-ats.ts";
 import type { CareerPlatform } from "../../lib/companies/platform.ts";
 import { normalizeCompanyUrl } from "../../lib/companies/url.ts";
 import type { PagePlatforms } from "../companies/page-platform.ts";
 import { findCompaniesWithSources } from "../companies/source-duplicates.ts";
-import { addCareerSources } from "../companies/sources.ts";
+import { addCareerSources, companySources } from "../companies/sources.ts";
 import { careerSources, checkTasks, companies } from "../db/schema.ts";
 import { discoverCompany, type Finding } from "../discovery/discover.ts";
 import { decideNewPages } from "../discovery/new-pages.ts";
@@ -70,6 +71,18 @@ export async function runDiscoverTask(
     const owned = new Set<string>();
     for (const [url, owner] of owners) {
       (owner.id === company.id ? owned : taken).add(url);
+    }
+    // On a known ATS without a parser the finding is the link the site has now,
+    // often to a vacancy. The link changes when the vacancy closes, so any saved
+    // page on the same ATS stands for it.
+    const savedAts = new Set(
+      (await companySources(db, company.id)).map((source) =>
+        knownAtsName(source.url),
+      ),
+    );
+    for (const { url } of findings) {
+      const ats = knownAtsName(url);
+      if (ats !== null && savedAts.has(ats)) owned.add(url);
     }
     const decision = decideNewPages({ findings, siteFailed, taken, owned });
 

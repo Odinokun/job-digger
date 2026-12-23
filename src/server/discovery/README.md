@@ -83,7 +83,9 @@ with a parser.
 ## What Find new pages adds
 
 `decideNewPages` adds a page without a person in two cases: a reliable finding
-(`isReliableFinding`) was read, or the page is on a known ATS without a parser.
+(`isReliableFinding`) was read, or the page is on a known ATS without a parser. The
+company gets one page per such ATS: the link on the site is often a vacancy, it changes
+when the vacancy closes, and every search would add one more address.
 
 An own page of the company site is not added (task
 [find-new-pages-own-pages](../../../tasks/find-new-pages-own-pages.md)). The app cannot

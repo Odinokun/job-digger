@@ -161,6 +161,30 @@ describe("runDiscoverTask", () => {
     expect(await testDb.select().from(checkTasks)).toHaveLength(1);
   });
 
+  it("does not add a second page on the same known ATS", async () => {
+    // The site links to a vacancy: when it closes, the link leads to another one.
+    const companyId = await companyToDiscover(testDb, "Hooli");
+    const saved = "https://hooli.teamtailor.com/jobs/12-designer";
+    await testDb.insert(careerSources).values({
+      companyId,
+      url: saved,
+      normalizedUrl: normalizedSourceUrl(saved),
+      platform: "unsupported",
+      isTracked: false,
+      isReferenceOnly: true,
+    });
+    const { claimed } = await claimedDiscovery(companyId);
+
+    await run(claimed);
+
+    expect(await sourcesOf(companyId)).toEqual([
+      { url: saved, platform: "unsupported", isTracked: false },
+    ]);
+    expect(await companyRow(companyId)).toMatchObject({
+      discoveryStatus: "unsupported",
+    });
+  });
+
   it("leaves a board found by name alone for a person to confirm", async () => {
     // The `linear.example` site does not answer, and the `linear` board found by
     // name leads to another site.

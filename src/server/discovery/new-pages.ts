@@ -15,9 +15,10 @@ export interface NewPagesInput {
   /** Finding addresses that another of the user's companies already tracks. */
   taken: ReadonlySet<string>;
   /**
-   * Finding addresses that are already sources of the company itself: they
-   * affect the status (a saved page nothing can read is still Unsupported) but
-   * are not added a second time.
+   * Findings the company itself already has as sources: the same address or, on a
+   * known ATS without a parser, any page on the same ATS. They affect the status
+   * (a saved page nothing can read is still Unsupported) but are not added a
+   * second time.
    */
   owned: ReadonlySet<string>;
 }
