@@ -1,22 +1,69 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { localeCookieName, locales } from "../src/i18n/config.ts";
 import { resetDatabase } from "./database.ts";
 import { companyCard } from "./locators.ts";
 
 /**
- * Phone (UI audit, A1): at 390 px no page is wider than the screen, and the menu
- * hides behind a burger. Before, the header menu and a card with a long address
- * stretched the page to 413-484 px, and it scrolled sideways.
+ * Phone (UI audit, A1): no page is wider than the screen, and the menu hides behind a
+ * burger. Before, at 390 px, the header menu and a card with a long address stretched
+ * the page to 413-484 px, and it scrolled sideways.
  *
  * A long address with filters, like real sources have (mozilla.org, Sigma): it has
  * to be cut with "…" inside the card rather than pull the card past the edge.
  */
 
 test.use({ viewport: { width: 390, height: 844 } });
-test.beforeAll(resetDatabase);
+// Before each test, not once: two of them add the same company.
+test.beforeEach(resetDatabase);
 
 const LONG_CAREER_PAGE =
   "acme.example/careers/listings/?direction=engineering&location=north-america%2Ceurope&seniority=senior%2Clead&workplace=remote";
+
+/** Adds a company with a board of 26 vacancies and waits for its first check. */
+async function addDiscord(page: Page) {
+  await page.goto("/companies");
+  await page
+    .getByRole("main")
+    .getByRole("button", { name: "Add company" })
+    .click();
+  const addDialog = page.getByRole("dialog", { name: "Add company" });
+  await addDialog
+    .getByLabel("Company website")
+    .fill("job-boards.greenhouse.io/discord");
+  await addDialog.getByLabel("Company website").blur();
+  await addDialog.getByLabel("Company website").fill("discord.com");
+  await addDialog.getByRole("button", { name: "Save" }).click();
+  await expect(addDialog).toBeHidden();
+
+  // The card starts the first check right after Save, so the page stays open until it
+  // ends: leaving now could drop the request before it is sent. The header menu is
+  // hidden behind the burger here, so the end is read from the card.
+  await expect(
+    companyCard(page, "Discord").getByText(/Last checked/),
+  ).toBeVisible({ timeout: 15_000 });
+}
+
+/**
+ * Runs the check in every language, because Ukrainian texts are longer, at 390 px and
+ * at 320 px, the narrowest screen a page has to fit (WCAG 1.4.10 Reflow).
+ */
+async function onEveryPhone(page: Page, check: () => Promise<void>) {
+  const url = page.url();
+
+  for (const locale of locales) {
+    await page
+      .context()
+      .addCookies([{ name: localeCookieName, value: locale, url }]);
+
+    for (const width of [390, 320]) {
+      await test.step(`${locale}, ${width} px`, async () => {
+        await page.setViewportSize({ width, height: 844 });
+        await check();
+      });
+    }
+  }
+}
 
 async function expectNoSideScroll(page: Page) {
   const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -46,15 +93,6 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
   await addDialog.getByRole("button", { name: "Save" }).click();
   await expect(addDialog).toBeHidden();
 
-  await page.goto("/companies?tab=not-tracked");
-  await expect(companyCard(page, "Acme")).toBeVisible();
-  await expectNoSideScroll(page);
-
-  for (const path of ["/", "/companies", "/history", "/settings"]) {
-    await page.goto(path);
-    await expectNoSideScroll(page);
-  }
-
   // The header menu is not visible on a phone - only the burger; navigating closes the panel.
   await expect(
     page.getByRole("navigation", { name: "Main" }).first(),
@@ -64,6 +102,17 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
   await menu.getByRole("link", { name: "History" }).click();
   await expect(page).toHaveURL(/\/history$/);
   await expect(menu).toBeHidden();
+
+  await onEveryPhone(page, async () => {
+    await page.goto("/companies?tab=not-tracked");
+    await expect(companyCard(page, "Acme")).toBeVisible();
+    await expectNoSideScroll(page);
+
+    for (const path of ["/", "/companies", "/history", "/settings"]) {
+      await page.goto(path);
+      await expectNoSideScroll(page);
+    }
+  });
 });
 
 // Task vacancy-row-mobile: the date and the actions used to sit next to a short title
@@ -75,28 +124,7 @@ test("no page scrolls sideways on a phone, and the menu opens from the burger", 
 test("on a phone Mark as read is at the same spot of every vacancy row", async ({
   page,
 }) => {
-  await page.goto("/companies");
-  await page
-    .getByRole("main")
-    .getByRole("button", { name: "Add company" })
-    .click();
-  const addDialog = page.getByRole("dialog", { name: "Add company" });
-  await addDialog
-    .getByLabel("Company website")
-    .fill("job-boards.greenhouse.io/discord");
-  await addDialog.getByLabel("Company website").blur();
-  await addDialog.getByLabel("Company website").fill("discord.com");
-  await addDialog.getByRole("button", { name: "Save" }).click();
-  await expect(addDialog).toBeHidden();
-
-  // The first check runs right after Save; the Discord board has 26 vacancies with
-  // both short and long titles.
-  // The header menu is hidden behind the burger here, so the end of the check is read
-  // from the company card.
-  await page.goto("/companies");
-  await expect(
-    companyCard(page, "Discord").getByText(/Last checked/),
-  ).toBeVisible({ timeout: 15_000 });
+  await addDiscord(page);
 
   await page.goto("/");
   const markAll = page.getByRole("button", { name: "Mark all as read" });
@@ -132,6 +160,36 @@ test("on a phone Mark as read is at the same spot of every vacancy row", async (
   // The board has titles of one line and of several, and the button did not move.
   expect(titleLines.size).toBeGreaterThan(1);
   expect([...offsets]).toHaveLength(1);
+});
+
+// Task company-card-actions-mobile: Check now and the five icons stood in one line,
+// wider than the card. At 390 px the last icon stuck out of the card, and in Ukrainian,
+// where Check now is longer, almost all of Delete was past the edge of the screen.
+test("on a phone the buttons of a company card fit in it, the icons under Check now", async ({
+  page,
+}) => {
+  await addDiscord(page);
+
+  await onEveryPhone(page, async () => {
+    await page.goto("/companies");
+
+    // Check now, Find pages, Mark all as read, Mark all as unread, Edit, Delete.
+    const card = companyCard(page, "Discord");
+    const buttons = card.getByRole("button");
+    await expect(buttons).toHaveCount(6);
+
+    const cardRight = await rightEdge(card);
+    const tops: number[] = [];
+    for (const button of await buttons.all()) {
+      expect(await rightEdge(button)).toBeLessThan(cardRight);
+      tops.push((await button.boundingBox())?.y ?? NaN);
+    }
+    await expectNoSideScroll(page);
+
+    const [checkNow, ...icons] = tops;
+    expect(new Set(icons).size).toBe(1);
+    expect(icons[0]).toBeGreaterThan(checkNow);
+  });
 });
 
 async function rightEdge(
