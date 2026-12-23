@@ -83,7 +83,8 @@ itself even on the first page.
   disabled at that time, so this protects against a request that arrived after the check
   started.
 - While Find new pages runs, a company without tracked sources gets
-  `{ ok: false, reason: "search-running" }`: that search goes over it too.
+  `{ ok: false, reason: "search-running" }`: that search goes over it too. The button is
+  disabled here as well.
 - If the company or the source was deleted while the site was answering, the result is
   discarded without an error (the source lock in `syncSourceVacancies`).
 - The check is synchronous: the Server Action waits until every source is read. For a

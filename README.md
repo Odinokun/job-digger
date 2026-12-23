@@ -32,10 +32,11 @@ served by the local fake web server the E2E tests use.
   CleverStaff, Hurma, Personio, softgarden, Workable, BambooHR, Pinpoint, TalentAdore
   and SmartRecruiters. A company's own career page without an ATS can be read too, once you
   confirm which links on it are vacancies.
-- **Check on a schedule.** Scheduled auto-checks (every 3-24 h), Check all, Check now
-  and Retry go through one queue in PostgreSQL: at most 5 sources at once, at most 2
-  requests at a time to one site, with a 2 s pause, 3 attempts per request and respect
-  for `429 Retry-After`.
+- **Check on a schedule.** Scheduled auto-checks (every 3-24 h), Check all and Retry go
+  through one queue in PostgreSQL: at most 5 sources at once, at most 2 requests at a time
+  to one site, with a 2 s pause, 3 attempts per request and respect for `429 Retry-After`.
+  Check now on a card reads one company right away. If the app reads none of its pages yet,
+  it looks for them first.
 - **Keep track of vacancies.** Unread, Read, Favorites and All, with Undo. A vacancy that
   disappears from the site is removed, unless it is a favorite: then it stays, marked
   Closed.
@@ -223,9 +224,10 @@ or to stop a running `npm run dev`: E2E work next to it.
   the app.
 
 The scenarios cover adding, editing and deleting a company, a Greenhouse board turning
-into unread vacancies, Check all and its summary, Find pages, CSV there and back, a check
-started in another tab, an own page read by a recipe and the recipe changed in Edit,
-search, theme switching, the phone layout and accessibility.
+into unread vacancies, Check all and its summary, Find pages, Check now that finds a page
+for a company without one, CSV there and back, a check started in another tab, an own page
+read by a recipe and the recipe changed in Edit, search, theme switching, the phone layout
+and accessibility.
 
 **The red scenario of a stage.** The scenario that defines a stage as done is written at
 its start and stays red until the end, so it carries the `@pending` tag.
