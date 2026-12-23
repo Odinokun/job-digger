@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { markCheckSummaryShownAction } from "./check-actions";
 import { useCheckStatus } from "./check-status-provider";
 import { FailedSourcesDrawer } from "./failed-sources-drawer";
+import { focusMain } from "./focus-main";
 
 /**
  * The summary of a general check (src/server/checks/README.md): it pops up when
@@ -17,7 +18,8 @@ import { FailedSourcesDrawer } from "./failed-sources-drawer";
  * 6.19): 20 s is enough to read the numbers, and a hovering mouse pauses the
  * timer - HeroUI does that itself (`toast.js`: "Interacting with the stack
  * pauses every timer"). A summary with failed sources stays until it is closed:
- * it holds the Show failed button that leads to Retry.
+ * it holds the Show failed sources button that leads to Retry. That button closes
+ * it too: the drawer takes its place (task toast-close-button).
  *
  * Being shown is recorded on the server, so the next load does not repeat it.
  * `shown` prevents a repeat in this tab while the mark is still on its way.
@@ -36,7 +38,7 @@ export function CheckSummary() {
     if (summary === null || shown.current.has(summary.runId)) return;
     shown.current.add(summary.runId);
 
-    toast(t("title"), {
+    const key = toast(t("title"), {
       description: t("description", {
         checked: summary.checked,
         ok: summary.checked - summary.failed,
@@ -51,7 +53,13 @@ export function CheckSummary() {
         summary.failed > 0
           ? {
               children: t("showFailed"),
-              onPress: () => setDrawerOpen(true),
+              onPress: () => {
+                // Before the drawer opens: on closing it returns focus to the
+                // element that had it, and this button will be gone by then.
+                focusMain();
+                toast.close(key);
+                setDrawerOpen(true);
+              },
             }
           : undefined,
     });

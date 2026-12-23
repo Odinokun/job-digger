@@ -543,11 +543,11 @@ html {
 
 /* Notifications: the cross is always visible and as big as a small icon button, 36 px
    on a phone and 32 px from `md` (task toast-close-button). HeroUI hangs a 20 px cross
-   over the corner and shows it only on hover, and a phone has no hover. Here the cross
-   is a cell of the notification's own grid, so it takes its room and the text does not
-   run under it. In the library's layer: HeroUI's more specific rules still hide the
-   cross of a notification under the top one and of one that is closing. Source:
-   components/toast.css; reread when HeroUI is updated. */
+   over the corner and shows it only on hover: on a phone the notification had to be
+   tapped first. Here the cross is a cell of the notification's own grid, so it takes its
+   room and the text does not run under it. In the library's layer: HeroUI's more
+   specific rules still hide the cross of a notification under the top one and of one
+   that is closing. Source: components/toast.css; reread when HeroUI is updated. */
 @layer components {
   .toast__close-button {
     position: static;

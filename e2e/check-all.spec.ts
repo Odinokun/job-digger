@@ -150,10 +150,12 @@ test("Check all checks every tracked source and reports the failed one", async (
   expect((await edges(showFailed)).right).toBeLessThanOrEqual(toast.right);
   await page.setViewportSize({ width: 1280, height: 720 });
 
-  // The failed source is in the Failed Sources Drawer, and only it.
-  await showFailed.click();
+  // The failed source is in the Failed Sources Drawer, and only it. The drawer replaces
+  // the notification. It is opened from the keyboard because of the focus check below.
+  await showFailed.press("Enter");
   const drawer = page.getByRole("dialog", { name: "Failed sources" });
   await expect(drawer.getByRole("listitem")).toHaveCount(1);
+  await expect(summary).toHaveCount(0);
   const failed = drawer.getByRole("listitem").filter({ hasText: BROKEN.name });
   await expect(failed).toContainText(BROKEN.url);
 
@@ -164,6 +166,10 @@ test("Check all checks every tracked source and reports the failed one", async (
   await expect(failed).toContainText(BROKEN.url);
   await page.keyboard.press("Escape");
   await expect(drawer).toBeHidden();
+  // The button that opened the drawer went away with the notification, so focus goes to
+  // the page content instead of falling back to <body>, without a ring around the page.
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.getByRole("main")).toHaveCSS("outline-style", "none");
 
   // History: one row per general check. Retry does not change it and does not add
   // a new one.
