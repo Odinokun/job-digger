@@ -732,13 +732,24 @@ After the UI audit ([rules](#ui-rules)) three more were added:
 - **`--backdrop` in the dark scheme** - 80% black instead of 60%: over an already dark
   page 60% is barely visible.
 
+The last one is `.toast__close-button`, the cross of a notification (task
+toast-close-button). It is always visible and as big as a small icon button, 36 px on a
+phone and 32 px from `md`, with the fill of the dialog cross. HeroUI hangs a 20 px cross
+over the corner and shows it only on hover, which a phone does not have. Ours is a cell
+of the notification's grid, so the text wraps next to it instead of running under it.
+From `sm`, where there is room, the notification is wider by what the cross takes: 490 px
+instead of the library's 460 (`width` of `Toast.Provider` in `layout.tsx`). The block is
+in `@layer components`, so HeroUI's more specific rules still hide the cross of the
+notifications under the top one in a stack. In the same block, a long word without spaces
+in a vacancy title breaks.
+
 A separate `text-hint` size (13 px) in `@theme` is for hints under fields and for
 metadata (the vacancy row, "Last checked").
 
 **Only in these blocks do we change the library's classes rather than the theme.** On a
 HeroUI update, re-read them against `node_modules/@heroui/styles/dist/components/`
 (`card.css`, `toggle-button.css`, `button.css`, `modal.css`, `alert-dialog.css`,
-`drawer.css`).
+`drawer.css`, `toast.css`).
 
 **Hover is set explicitly.** The derived `--accent-hover` mixes in only 10%
 `accent-foreground`, and on an almost black button the change is invisible. So

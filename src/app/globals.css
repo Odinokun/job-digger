@@ -540,3 +540,64 @@ html {
 .drawer__body {
   color: var(--foreground);
 }
+
+/* Notifications: the cross is always visible and as big as a small icon button, 36 px
+   on a phone and 32 px from `md` (task toast-close-button). HeroUI hangs a 20 px cross
+   over the corner and shows it only on hover, and a phone has no hover. Here the cross
+   is a cell of the notification's own grid, so it takes its room and the text does not
+   run under it. In the library's layer: HeroUI's more specific rules still hide the
+   cross of a notification under the top one and of one that is closing. Source:
+   components/toast.css; reread when HeroUI is updated. */
+@layer components {
+  .toast__close-button {
+    position: static;
+    grid-row-start: 1;
+    grid-column-start: 3;
+    width: 2.25rem;
+    height: 2.25rem;
+    /* Into the padding: the row counts 24 px of the cross, as much as the icon on the
+       left, and a one-line notification stays as low as it was. */
+    margin-block: -0.375rem;
+    margin-inline-end: -0.625rem;
+    border-width: 0;
+    background-color: var(--default);
+    opacity: 1;
+    pointer-events: auto;
+
+    [data-slot="close-button-icon"] {
+      width: 1rem;
+      height: 1rem;
+    }
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        background-color: var(--default-hover);
+      }
+    }
+
+    /* From `sm` the third column holds the action button. */
+    @variant sm {
+      grid-column-start: 4;
+    }
+
+    @variant md {
+      width: 2rem;
+      height: 2rem;
+      margin-block: -0.25rem;
+      margin-inline-end: -0.5rem;
+    }
+  }
+
+  /* Next to the action button the cross stands on the button's middle line. */
+  .toast:has(.toast__action) .toast__close-button {
+    @variant sm {
+      margin-block: 0.125rem;
+    }
+  }
+
+  /* A long word without spaces breaks: titles come from websites. */
+  .toast__content {
+    overflow-wrap: anywhere;
+  }
+}
