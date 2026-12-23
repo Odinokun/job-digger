@@ -535,7 +535,8 @@ The Settings page is in `settings/` ([Theme switching](#theme-switching)):
   actions. Light and Dark show that scheme's palettes, System shows both side by side.
   A client component, because the look changes without waiting for the network.
 - `settings/theme-switcher.tsx` - Light / Dark / System on HeroUI `ToggleButtonGroup`,
-  controlled by the section above.
+  controlled by the section above. Below 384 px the buttons show the words only: with the
+  icons the Ukrainian ones do not fit a narrow phone (rule 7 in [UI rules](#ui-rules)).
 - `settings/palette-picker.tsx` - the palettes of one scheme as HeroUI radio cards. The
   miniature on each card carries `data-theme` and `data-palette`, so it is painted by
   the palette's own tokens ([Palettes](#palettes)), not by colours repeated in code.
