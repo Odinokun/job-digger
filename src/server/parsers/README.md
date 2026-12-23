@@ -683,12 +683,13 @@ link leads to the same vacancy. In order:
 | An `h1-h6` heading | kinggroup (Framer: an `h2` in the link), delasport (an `h3` next to "View & Apply") |
 | An element with a title class (`title`, `position`, `name`) | ncube (`vacancies__title`, the link is empty), a-listware (`career-item__position` among the department and the location) |
 | The link's own text on one line | headway (Teamtailor: the title is the link, the department below is longer) |
-| The first line of the card | codebridge (the class `career-postiton` with a typo, the description below is longer) |
+| The first line of the card | codebridge (the class `career-postiton` with a typo, the description below is longer), a Webflow list with the title in a plain `p` above a "Деталі вакансії" link |
 | The end of the address | an empty card: `senior-react-developer` → "senior react developer" |
 
-Button text ("View & Apply", "See more", "Детальніше") is never a title. The location is not
-taken: every site keeps it in a different place, and a guess would sometimes be the
-department and sometimes a button.
+Button text ("View & Apply", "See more", "Детальніше") is never a title. The known texts are
+in `ACTION_TEXTS`; one that is missing there is easy to spot, because the dialog repeats it
+instead of the titles. The location is not taken: every site keeps it in a different place,
+and a guess would sometimes be the department and sometimes a button.
 
 **Checked on 13 real pages** from the analysis of 20.11.2026 (kinggroup, a-listware, xenoss,
 eleks, intellias, ncube, codebridge, delasport, bspark, avenga, headway, boosters, growe): the
