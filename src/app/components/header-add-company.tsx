@@ -50,7 +50,7 @@ export function HeaderAddCompany({ platformLabels }: HeaderAddCompanyProps) {
       }
 
       void checkCompanyNowAction(firstCheck, "all").then((result) => {
-        if (!result.ok && result.reason !== "check-running") {
+        if (!result.ok && result.reason === undefined) {
           showActionFailed();
         }
       });

@@ -1,6 +1,7 @@
 /**
  * The career page search for one company without a page to read. The queue runs it
- * for Find new pages (`queue/discover-task.ts`). The rules of what is added are in
+ * for Find new pages (`queue/discover-task.ts`), and Check now for the company of
+ * one card (`check-company.ts`). The rules of what is added are in
  * src/server/discovery/README.md, "What Find new pages adds".
  */
 import { eq } from "drizzle-orm";
@@ -83,17 +84,36 @@ export async function searchCompanyPages(
  * Writes the search result: the new sources, the saved pages that can be read now
  * and the status of the Not tracked tab. The caller gives its transaction, so that
  * the first check can be queued in the same one.
+ *
+ * Returns `false` if the company was deleted during the search: nothing is written.
  */
 export async function savePageSearch(
   tx: NodePgDatabase,
   company: SearchedCompany,
   { findings, decision }: PageSearch,
-): Promise<void> {
-  if (decision.add.length > 0) {
+): Promise<boolean> {
+  // Another search of the same company may end at the same moment: Check now in a
+  // second tab, or Find new pages. The lock puts them in line, and the later one
+  // sees the pages of the earlier.
+  const [existing] = await tx
+    .select({ id: companies.id })
+    .from(companies)
+    .where(eq(companies.id, company.id))
+    .for("update");
+
+  if (existing === undefined) return false;
+
+  const owners = await findCompaniesWithSources(tx, {
+    userId: company.userId,
+    urls: decision.add,
+  });
+  const add = decision.add.filter((url) => owners.get(url)?.id !== company.id);
+
+  if (add.length > 0) {
     const added = await addCareerSources(tx, {
       userId: company.userId,
       companyId: company.id,
-      sources: decision.add.map((url) => ({ url })),
+      sources: add.map((url) => ({ url })),
       // The search already knows the finding's platform, including one
       // recognised by the page content (PeopleForce on the company's domain,
       // task 5.13): the address will not name it, and there is no point in
@@ -118,6 +138,8 @@ export async function savePageSearch(
       .set({ discoveryStatus: decision.status })
       .where(eq(companies.id, company.id));
   }
+
+  return true;
 }
 
 /** Finding platforms by cleaned address - the way `addCareerSources` expects them. */

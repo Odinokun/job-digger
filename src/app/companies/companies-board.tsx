@@ -316,7 +316,7 @@ export function CompaniesBoard({
       }
 
       void checkCompanyNowAction(firstCheck, tab).then((result) => {
-        if (!result.ok && result.reason !== "check-running") {
+        if (!result.ok && result.reason === undefined) {
           showActionFailed();
         }
       });

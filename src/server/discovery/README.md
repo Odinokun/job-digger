@@ -1,12 +1,14 @@
 # src/server/discovery - finding career pages
 
-Finds a company's career sources from its site address, for Find pages and Find new pages.
-Every request goes through the single HTTP client ([`src/server/http`](../http/README.md)).
+Finds a company's career sources from its site address, for Find pages, Find new pages and
+Check now of a company with nothing to read. Every request goes through the single HTTP
+client ([`src/server/http`](../http/README.md)).
 
 - The search runs whenever an address of any kind is added, even a ready career page:
   the company may have one more board.
-- Regular vacancy checks do not repeat the search. Only Find new pages looks for new
-  pages of companies without a source.
+- Regular vacancy checks do not repeat the search. Companies without a page to read are
+  searched again by Find new pages, all of them at once, and by
+  [Check now](../checks/README.md#check-now), one at a time.
 - **There is no external search API:** no reliable free options are left (the Google
   Custom Search API is closed to new customers and shuts down on 1 January 2027). If
   nothing is found, the career address is pasted by hand in the same dialog. If many
@@ -85,7 +87,8 @@ with a parser.
 `decideNewPages` adds a page without a person in two cases: a reliable finding
 (`isReliableFinding`) was read, or the page is on a known ATS without a parser. The
 company gets one page per such ATS: the link on the site is often a vacancy, it changes
-when the vacancy closes, and every search would add one more address.
+when the vacancy closes, and every search would add one more address. Check now of a
+company with nothing to read follows the same rules.
 
 An own page of the company site is not added (task
 [find-new-pages-own-pages](../../../tasks/find-new-pages-own-pages.md)). The app cannot

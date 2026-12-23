@@ -58,10 +58,11 @@ export async function runDiscoverTask(
     const search = await searchCompanyPages(db, client, company);
 
     await db.transaction(async (tx) => {
-      await savePageSearch(tx, company, search);
+      const saved = await savePageSearch(tx, company, search);
 
-      // The status says why there is still nothing to read.
-      if (search.decision.status !== null) return;
+      // There is nothing to check: the company was deleted, or the status says why
+      // there is still no page to read.
+      if (!saved || search.decision.status !== null) return;
 
       // The first check of the pages, as after Save (5.09), but in the background
       // and outside History: it is neither a manual action nor a general check.

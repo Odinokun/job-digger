@@ -108,6 +108,8 @@ shared limit the same way as a check - only running it differs. `runTask` hands 
 - the sources, the status and the first check of the pages are written in one
   transaction. The first check is background `check` tasks without a run: it is neither a
   manual action nor a general check, so it does not reach History;
+- a page that Check now has added to the same company meanwhile is not added twice
+  ([`checks/README.md`](../checks/README.md#find-new-pages));
 - an exception (including a refused insert, if another company took the page in the
   meantime) makes the task `crashed`, and the company gets Check failed;
 - a company deleted after the claim took the task with it by cascade - the result is

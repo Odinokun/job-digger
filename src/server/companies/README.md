@@ -35,7 +35,7 @@ site may take until the timeout to answer. Find new pages does not load the page
 time: the search already knows the finding's platform. Addresses of known ATSs are not
 loaded at all, and `pagePlatforms` does not overwrite their platform. CSV import does not
 load pages: a file is dozens of addresses, and the import would drag on for minutes; such
-a page stays Unsupported until Find new pages finds it.
+a page stays Unsupported until Find new pages or Check now finds it.
 
 **Three kinds of conflict, of different strength.** `exact` (the same site) blocks adding.
 `same-domain` only warns: several different companies can live on one domain. The same

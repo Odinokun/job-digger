@@ -23,6 +23,9 @@ export interface NewPagesInput {
   owned: ReadonlySet<string>;
 }
 
+/** What a finished search says about a company with nothing to read. */
+export type SearchStatus = Exclude<DiscoveryStatus, "not_checked">;
+
 export interface NewPagesDecision {
   /** Addresses that become the company's sources. */
   add: string[];
@@ -35,7 +38,7 @@ export interface NewPagesDecision {
    * The new `discovery_status`, or `null`: a company with a page to read moves to
    * Tracked, and the Not tracked tab status no longer concerns it.
    */
-  status: DiscoveryStatus | null;
+  status: SearchStatus | null;
 }
 
 /**
