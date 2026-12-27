@@ -54,7 +54,7 @@ export default async function JobsLoading() {
                 <Skeleton className="h-3 w-20 rounded" />
               </div>
               <Skeleton className="hidden h-3 w-24 rounded sm:block" />
-              <Skeleton className="h-8 w-16 rounded" />
+              <Skeleton className="h-9 w-22 rounded md:h-8 md:w-20" />
             </div>
           </li>
         ))}

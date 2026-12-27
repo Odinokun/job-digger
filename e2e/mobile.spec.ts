@@ -193,6 +193,45 @@ test("on a phone Mark as read is at the same spot of every vacancy row", async (
   expect([...offsets]).toHaveLength(1);
 });
 
+// Task vacancy-actions-gap: the buttons were 4 px apart, and a finger going for Mark as
+// read sometimes hit Favorite. Favorites has the widest set, three buttons.
+test("on a phone the buttons of a vacancy row are a finger apart", async ({
+  page,
+}) => {
+  await addDiscord(page);
+  await page.goto("/");
+  const saved = page.waitForResponse(
+    (response) => response.request().headers()["next-action"] !== undefined,
+  );
+  await page.getByRole("button", { name: "Favorite" }).first().click();
+  await (await saved).finished();
+
+  await onEveryPhone(page, async () => {
+    for (const [path, count] of [
+      ["/", 2],
+      ["/?tab=favorites", 3],
+    ] as const) {
+      await page.goto(path);
+      const row = page.getByRole("main").getByRole("listitem").first();
+      const buttons = row.getByRole("button");
+      await expect(buttons).toHaveCount(count);
+
+      // Three buttons at 320 px are closer, so that the date next to them fits.
+      const isTight = count === 3 && page.viewportSize()?.width === 320;
+      let previousRight = -Infinity;
+      for (const button of await buttons.all()) {
+        const left = (await button.boundingBox())?.x ?? NaN;
+        expect(left - previousRight).toBeGreaterThanOrEqual(isTight ? 8 : 16);
+        previousRight = await rightEdge(button);
+      }
+
+      const firstLeft = (await buttons.first().boundingBox())?.x ?? NaN;
+      expect(await rightEdge(row.locator("time"))).toBeLessThan(firstLeft);
+      await expectNoSideScroll(page);
+    }
+  });
+});
+
 // Task company-card-actions-mobile: Check now and the five icons stood in one line,
 // wider than the card. At 390 px the last icon stuck out of the card, and in Ukrainian,
 // where Check now is longer, almost all of Delete was past the edge of the screen.
