@@ -8,6 +8,7 @@ import {
   Star,
   StarFill,
 } from "@gravity-ui/icons";
+import { cn } from "@heroui/react";
 import { useTranslations } from "next-intl";
 
 import { IconButton } from "@/app/components/icon-button";
@@ -44,7 +45,15 @@ export function VacancyActions({
   const t = useTranslations("JobsPage");
 
   return (
-    <div className="flex items-center gap-1">
+    // 16px apart, so that a finger going for one button does not hit its neighbour.
+    // Three buttons on a screen under 384px are 8px apart: with 16 the Ukrainian
+    // date beside them does not fit on one line.
+    <div
+      className={cn(
+        "flex items-center gap-4",
+        showsApplied && "max-[24rem]:gap-2",
+      )}
+    >
       <IconButton
         size="sm"
         variant="tertiary"

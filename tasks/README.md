@@ -264,3 +264,4 @@ and READMEs (task [remove-docs-plan](remove-docs-plan.md)). Its last version is 
 | [React Aria texts in the app's language](react-aria-locale.md)                             | backlog   |
 | [Read as list does not take a button for the title](own-page-button-title.md)              | done      |
 | [Consistent wording in the Ukrainian texts](uk-texts-wording.md)                           | backlog   |
+| [More room between the vacancy buttons](vacancy-actions-gap.md)                            | done      |

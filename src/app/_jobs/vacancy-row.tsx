@@ -107,11 +107,12 @@ export function VacancyRow({ vacancy, onMark, showsApplied }: VacancyRowProps) {
           "Last checked". The time zone is the one next-intl passes from the
           server, so server and client text match. Closed is a status of the
           vacancy, so it stands by the date and never breaks the title off its
-          company. */}
-      <div className="col-start-2 row-start-2 flex items-center gap-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:ml-4 sm:h-8 sm:self-start">
+          company. On the narrowest phones it goes under the date instead of
+          breaking the date into several lines. */}
+      <div className="col-start-2 row-start-2 flex flex-wrap items-center gap-x-2 sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:ml-4 sm:h-8 sm:self-start">
         <time
           dateTime={vacancy.firstDetectedAt.toISOString()}
-          className="text-hint text-muted tabular-nums"
+          className="text-hint whitespace-nowrap text-muted tabular-nums"
         >
           {format.dateTime(vacancy.firstDetectedAt, { dateStyle: "medium" })}
         </time>
