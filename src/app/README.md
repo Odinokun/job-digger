@@ -615,10 +615,9 @@ Every new UI change follows them.
    location goes under it: Mark as read is at the same spot of every row whatever the
    title's length. From `sm` the date and the actions are on the right of the title.
    The Closed badge stands by the date at both widths, and goes under it only where
-   both do not fit on one line (320 px, Favorites). The buttons of a vacancy row are
-   16 px apart at any width, so that a finger does not hit the neighbour; only the
-   three buttons of Favorites are 8 px apart below 384 px (checked in
-   `e2e/mobile.spec.ts`).
+   both do not fit on one line (320 px, Favorites). The buttons of a vacancy row and
+   of the header are 8 px apart at any width: at 4 px a finger hit the neighbour, and
+   16 px was too much (checked in `e2e/mobile.spec.ts`).
 8. **After any UI change** - screenshots in both themes at 1280 and 390 px before the PR.
 9. **Accessibility - WCAG 2.2 AA**, details in [Accessibility](#accessibility).
 

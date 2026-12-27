@@ -194,8 +194,9 @@ test("on a phone Mark as read is at the same spot of every vacancy row", async (
 });
 
 // Task vacancy-actions-gap: the buttons were 4 px apart, and a finger going for Mark as
-// read sometimes hit Favorite. Favorites has the widest set, three buttons.
-test("on a phone the buttons of a vacancy row are a finger apart", async ({
+// read sometimes hit Favorite. 16 px turned out too much, so 8 px here and in the header
+// (task button-gap-8px). Favorites has the widest set, three buttons.
+test("on a phone the buttons of a vacancy row and of the header are 8 px apart", async ({
   page,
 }) => {
   await addDiscord(page);
@@ -216,14 +217,11 @@ test("on a phone the buttons of a vacancy row are a finger apart", async ({
       const buttons = row.getByRole("button");
       await expect(buttons).toHaveCount(count);
 
-      // Three buttons at 320 px are closer, so that the date next to them fits.
-      const isTight = count === 3 && page.viewportSize()?.width === 320;
-      let previousRight = -Infinity;
-      for (const button of await buttons.all()) {
-        const left = (await button.boundingBox())?.x ?? NaN;
-        expect(left - previousRight).toBeGreaterThanOrEqual(isTight ? 8 : 16);
-        previousRight = await rightEdge(button);
-      }
+      await expectButtonGap(buttons, 8);
+      // Add company and Menu; locally there is no Sign out.
+      const headerButtons = page.getByRole("banner").getByRole("button");
+      await expect(headerButtons).toHaveCount(2);
+      await expectButtonGap(headerButtons, 8);
 
       const firstLeft = (await buttons.first().boundingBox())?.x ?? NaN;
       expect(await rightEdge(row.locator("time"))).toBeLessThan(firstLeft);
@@ -261,6 +259,20 @@ test("on a phone the buttons of a company card fit in it, the icons under Check 
     expect(icons[0]).toBeGreaterThan(checkNow);
   });
 });
+
+/** Every two neighbours in a line of buttons are `gap` px apart, within half a pixel. */
+async function expectButtonGap(
+  buttons: ReturnType<Page["locator"]>,
+  gap: number,
+): Promise<void> {
+  const [first, ...others] = await buttons.all();
+  let previousRight = await rightEdge(first);
+  for (const button of others) {
+    const left = (await button.boundingBox())?.x ?? NaN;
+    expect(left - previousRight).toBeCloseTo(gap, 0);
+    previousRight = await rightEdge(button);
+  }
+}
 
 async function rightEdge(
   locator: ReturnType<Page["locator"]>,

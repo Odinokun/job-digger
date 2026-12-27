@@ -82,24 +82,27 @@ export async function AppHeader() {
         </nav>
         {/* One group on the right edge: `ml-auto` on the indicator alone lost its
             effect where the indicator is hidden. `relative` holds the indicator
-            that only screen readers see below lg. */}
+            that only screen readers see below lg. The buttons are 8px apart, as in a
+            vacancy row; the indicator is text and stands further from them. */}
         <div className="relative ml-auto flex items-center gap-4">
           <CheckProgress />
-          <HeaderAddCompany platformLabels={platformLabels} />
-          <MobileNav label={t("menu")} items={items} />
-          {/* Only online, with a session: locally there is no sign-in. */}
-          {viewer.signInOn && viewer.user && (
-            <form action={signOutAction}>
-              <IconButton
-                type="submit"
-                label={t("signOut")}
-                variant="tertiary"
-                size="sm"
-              >
-                <ArrowRightFromSquare />
-              </IconButton>
-            </form>
-          )}
+          <div className="flex items-center gap-2">
+            <HeaderAddCompany platformLabels={platformLabels} />
+            <MobileNav label={t("menu")} items={items} />
+            {/* Only online, with a session: locally there is no sign-in. */}
+            {viewer.signInOn && viewer.user && (
+              <form action={signOutAction}>
+                <IconButton
+                  type="submit"
+                  label={t("signOut")}
+                  variant="tertiary"
+                  size="sm"
+                >
+                  <ArrowRightFromSquare />
+                </IconButton>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </header>
