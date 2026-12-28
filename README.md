@@ -536,17 +536,15 @@ AI coding agent, and the author reviews every change:
 - **Logic is test-first**, and each stage started with a red E2E scenario as its
   definition of done.
 - **The rules for the agent** - process, language, tests, security, Git - are in
-  [`CLAUDE.md`](CLAUDE.md); hooks and skills are in [`.claude/`](.claude/README.md).
+  [`CLAUDE.md`](CLAUDE.md); hooks are in [`.claude/`](.claude/README.md).
 
 The old task files and early pull requests are in Ukrainian, the author's working
 language; everything in the code and the documentation is in English.
 
 ## License
 
-The project's code is [MIT](LICENSE). Not under MIT: the agent skills in `.agents/skills/`
-(third-party code with its own licenses, details in [.claude/README.md](.claude/README.md#skills))
-and the saved website responses in `src/server/http/testing/responses/` (copies of public
-pages for tests only,
+The project's code is [MIT](LICENSE). Not under MIT: the saved website responses in
+`src/server/http/testing/responses/` (copies of public pages for tests only,
 [src/server/http/testing/README.md](src/server/http/testing/README.md#saved-responses)).
 
 ## Documentation
