@@ -94,6 +94,7 @@ Screens: **Jobs** (Unread / Read / Favorites / All), **Companies** (Tracked / No
 ## Tests and TDD
 
 - **Logic is strictly TDD:** a failing test first, then the code. This covers parsers, vacancy lifecycle rules, URL cleanup and duplicates, SSRF protection, the next auto-check time, CSV and the queue.
+- **How the cycle runs and what a good test is:** the author's personal skill `mrd-tdd`, kept outside this repository. The rules in this section come first.
 - **Layout and small UI details** do not need strict TDD.
 - **E2E is TDD at stage level:** the scenario is written at the start of a stage as its definition of done (red) and has to be green at the end. The exceptions are stage 2 (`e2e/companies.spec.ts`) and stage 6 (`e2e/csv.spec.ts`), whose scenarios were written at the end as a final check of finished features. Until the stage is done, the scenario carries the `@pending` tag: CI and `npm run test:e2e` skip it, and `npm run test:e2e:pending` shows the step where it fails. Run it in every task of the stage. The last task of the stage removes the tag.
 - Three levels: Vitest (pure logic), Vitest + PostgreSQL in Docker on a separate test database (the queue, conditional deletes, concurrent changes), Playwright Test (a handful of key scenarios).
